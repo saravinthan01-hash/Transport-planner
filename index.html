@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDEKA Truck Ops: simulators</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@300;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#123150 0,#071422 60%);color:#EEF3FA;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:64px 20px;box-sizing:border-box}
+h1{font-family:Sora,sans-serif;font-weight:600;font-size:34px;margin:0 0 8px}h1 span{color:#FFD500}
+p.sub{color:#929AA4;margin:0 0 40px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;max-width:860px;width:100%}
+a.card{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:26px;transition:.2s}
+a.card:hover{border-color:#FFD500;transform:translateY(-3px);background:rgba(255,255,255,.08)}
+.tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4C9BFF}
+h2{font-family:Sora,sans-serif;font-weight:600;font-size:21px;margin:8px 0 10px}
+.card p{color:#929AA4;line-height:1.5;margin:0 0 16px}.go{color:#FFD500;font-weight:600}
+footer{margin-top:48px;color:#929AA4;font-size:13px}
+</style></head><body>
+<h1><span>EDEKA</span> Truck Ops</h1>
+<p class="sub">Two interactive simulators for the Lauenau logistics centre (EDEKA Minden-Hannover)</p>
+<div class="grid">
+<a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag">Part 1 · Transport</div><h2>CO&#8322; Truck Planner</h2><p>Find the share of full trucks (FTL vs LTL) that cuts CO&#8322; without hurting freshness or causing out-of-stocks.</p><span class="go">Open planner &rarr;</span></a>
+<a class="card" href="EDEKA_Store_Flow_Simulator.html"><div class="tag">Part 2 · Store delivery</div><h2>Store Flow Simulator</h2><p>Follow a truck from Lauenau to one supermarket: buffers, unloading bay, workers, Little's Law and Kingman.</p><span class="go">Open simulator &rarr;</span></a>
+</div>
+<footer>Study project. Not an official EDEKA tool.</footer>
+</body></html>
