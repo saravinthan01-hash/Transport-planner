@@ -124,6 +124,9 @@ footer a{color:#9cc4ff}
 .formula{font-family:Sora;font-size:17px;background:rgba(255,213,0,.07);border:1px solid rgba(255,213,0,.25);border-radius:12px;padding:10px 14px;margin:8px 0}
 .formula b{color:var(--yel)}
 @media(max-width:1100px){.k4{grid-template-columns:1fr 1fr}.g21{grid-template-columns:1fr}}
+.flowwrap{width:100%}
+@media(max-width:760px){.g21{grid-template-columns:1fr!important}.k4{grid-template-columns:1fr!important}.g21>*,.k4>*{min-width:0}.flowwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.flowwrap #flow{min-width:900px;display:block}.ctrl{flex-wrap:wrap;justify-content:flex-end}table{display:block;overflow-x:auto}}
+@media(max-width:760px){.top{gap:10px;padding:14px}.nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{white-space:nowrap;flex:0 0 auto;padding:8px 14px}.pill{white-space:nowrap}.pill .seg button{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -151,7 +154,7 @@ footer a{color:#9cc4ff}
           <button class="btn3" id="bNew">New morning</button>
         </div>
       </div>
-      <svg id="flow" viewBox="0 110 1400 300"></svg>
+      <div class="flowwrap"><svg id="flow" viewBox="0 110 1400 300"></svg></div>
       <div style="display:flex;gap:22px;padding:0 18px 14px;flex-wrap:wrap;color:#C8D2DE;font-size:13px" id="live"></div>
     </div>
   <div class="g21" style="margin-top:16px;grid-template-columns:1fr 2fr">
@@ -352,12 +355,16 @@ function simDay(D,seed,record){
 function simMany(D,n=400){let s={avgWait:0,avgTime:0,timeL:0,slaShare:0,slaL:0,maxQ:0,uW:0};
   for(let i=0;i<n;i++){const d=simDay(D,1000+i*7919,false);for(const k in s)s[k]+=(+d[k])/n;}return s;}
 
-
 const $=id=>document.getElementById(id);
-const fmt=(x,d=0)=>(+x).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(x,d=0)=>!isFinite(+x)?(+x<0?'−∞':'∞'):(+x).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 const NS='http://www.w3.org/2000/svg';
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
-const tip=$('tip');function showTip(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';}function hideTip(){tip.style.display='none';}
+const tip=$('tip');let tipOwner=null,lastPt=null;
+function showTip(e,h){tipOwner=e.currentTarget||null;tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tipOwner=null;tip.style.display='none';}
+['pointermove','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{lastPt=[e.clientX,e.clientY];if(tipOwner&&(!tipOwner.isConnected||!tipOwner.contains(e.target)))hideTip();},true));
+document.documentElement.addEventListener('mouseleave',()=>{lastPt=null;hideTip();});['scroll','blur','resize'].forEach(ev=>addEventListener(ev,hideTip,true));
+setInterval(()=>{if(tipOwner&&!tipOwner.isConnected)hideTip();},250);
 const TODAY={b:1,n:2,slots:0,cages:0};
 let D={...TODAY}, mode='today', seed=7, day=null, simT=0, playing=false, speed=1, lastTs=null, many=null;
 const hhmm=m=>{const t=360+m;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');};
@@ -426,7 +433,9 @@ function drawFrame(t){
   SC.trucks.innerHTML='';
   tr.forEach(x=>{let qi=inQ.indexOf(x);if(qi<0&&x.arr>t)qi=inQ.length+onRoad.indexOf(x);const p=truckPos(x,t,Math.max(0,qi));if(!p)return;
     const g=truckShape(SC.trucks,p.x,p.y,x.L,p.a);
-    g.addEventListener('mousemove',e=>showTip(e,`<b>${x.L?'Lauenau truck':'Supplier truck'}</b><br>${fmt(x.pal,1)} pallets · arrives ${hhmm(x.arr)}<br>Waits ${fmt(x.start-x.arr,0)} min · unloads ${fmt(x.leave-x.start,0)} min`));g.addEventListener('mouseleave',hideTip);});
+    g.style.cursor='pointer';g._tip=`<b>${x.L?'Lauenau truck':'Supplier truck'}</b><br>${fmt(x.pal,1)} pallets · arrives ${hhmm(x.arr)}<br>Waits ${fmt(x.start-x.arr,0)} min · unloads ${fmt(x.leave-x.start,0)} min`;
+    g.addEventListener('mousemove',e=>showTip(e,g._tip));g.addEventListener('mouseleave',hideTip);});
+  if(tipOwner&&!tipOwner.isConnected){const u=lastPt&&document.elementFromPoint(lastPt[0],lastPt[1]);let k=u;while(k&&k!==SC.trucks&&!k._tip)k=k.parentNode;if(k&&k._tip&&SC.trucks.contains(k)){tipOwner=k;tip.innerHTML=k._tip;}else hideTip();}
   // lauenau late bubble
   SC.bubble.innerHTML='';const L=tr.find(x=>x.L);
   if(L&&t>L.arr-START&&t<L.arr&&L.late>0.5){const p=truckPos(L,t,inQ.length+onRoad.indexOf(L));if(p){el('rect',{x:p.x-50,y:p.y-56,width:100,height:24,rx:12,fill:'#FF6B6B'},SC.bubble);el('text',{x:p.x,y:p.y-40,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#fff'},SC.bubble).textContent=`traffic +${fmt(L.late,0)} min`;}}
@@ -454,11 +463,12 @@ function drawFrame(t){
 }
 function loop(ts){
   if(!playing){lastTs=null;return;}
-  if(lastTs!==null){simT+=(ts-lastTs)/1000*6*speed;}
+  if(lastTs!==null){simT+=Math.min(0.1,(ts-lastTs)/1000)*6*speed;}
   lastTs=ts;
   if(simT>=day.end+6){simT=day.end+6;playing=false;$('bPlay').textContent='Replay';}
-  drawFrame(simT);requestAnimationFrame(loop);
+  drawFrame(simT);if(playing)rafId=requestAnimationFrame(loop);
 }
+let rafId=0;function startLoop(){cancelAnimationFrame(rafId);lastTs=null;rafId=requestAnimationFrame(loop);}
 function newDay(){day=simDay(D,seed,true);simT=0;drawFrame(0);truckChart();}
 
 /* ---------- charts ---------- */
@@ -519,7 +529,8 @@ function render(rebuild=true){
   const bx=[...Array(41).keys()];lineChart('chB1',bx,bx.map(b=>phi(b/r.sig)*100),{ymax:100,yf:v=>fmt(v,0)+'%',xt:[0,10,20,30,40],xf:v=>v+' min',xl:'Buffer 1: extra minutes planned · chance to arrive on time',px:SP.buf1,py:r.onTime*100,pl:'you: '+fmt(r.onTime*100,0)+'%',tf:(x,y)=>`<b>${x} min buffer</b><br>${fmt(y,0)}% on time`});
   const ux=[];for(let u=0.30;u<=0.97;u+=0.01)ux.push(+u.toFixed(2));
   const wq=u=>r.V*Math.pow(u,Math.sqrt(2*(r.c+1))-1)/(r.c*(1-u))*r.p;
-  lineChart('chB2',ux,ux.map(wq),{ymax:Math.max(60,r.Wq*1.3),yf:v=>fmt(v,0),xt:[0.3,0.5,0.7,0.85,0.95],xf:v=>fmt(v*100,0)+'%',xl:'Utilisation of the busiest resource · wait in minutes',band:[0.85,0.97],px:Math.min(0.97,r.u),py:r.Wq,pl:'you: '+fmt(r.Wq,1)+' min',tf:(x,y)=>`<b>u = ${fmt(x*100,0)}%</b><br>wait ≈ ${fmt(y,1)} min`});
+  const fin=isFinite(r.Wq);const ym2=Math.max(60,fin?r.Wq*1.3:0);
+  lineChart('chB2',ux,ux.map(wq),{ymax:ym2,yf:v=>fmt(v,0),xt:[0.3,0.5,0.7,0.85,0.95],xf:v=>fmt(v*100,0)+'%',xl:'Utilisation of the busiest resource · wait in minutes',band:[0.85,0.97],px:Math.min(0.97,r.u),py:fin?r.Wq:ym2,pl:fin?'you: '+fmt(r.Wq,1)+' min':'you: over 100%, queue never clears',tf:(x,y)=>`<b>u = ${fmt(x*100,0)}%</b><br>wait ≈ ${fmt(y,1)} min`});
   $('kgTxt').innerHTML=`${fmt(r.V,2)} × ${fmt(r.Uf,2)} × ${fmt(r.p,1)} min = <b>${fmt(r.Wq,1)} min</b>`;
   // formulas tab
   $('tCap').innerHTML=`<tr><th>Activity</th><th>Resource</th><th class="num">Time per unit</th><th class="num">Units</th><th class="num">Capacity</th><th class="num">Demand</th><th class="num">Utilisation</th></tr>
@@ -546,15 +557,16 @@ function render(rebuild=true){
   <tr class="grp"><td>Total per morning</td><td></td><td class="num">${fmt(r.cost,0)}</td></tr>`;
   if(rebuild){buildScene();newDay();}
 }
+const LIM={Ns:[1,30],palS:[0.2,10],W:[60,480],tU:[0.5,10],tS:[1,20],SLA:[15,240],nMax:[1,6],bMax:[1,2],buf1:[0,40]};
 function renderParams(){
   const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':'Assumption'}</span>`;
   let h='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
-  SEDIT.forEach(k=>{const d=SDEF[k];h+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" data-k="${k}" value="${SP[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;});
+  SEDIT.forEach(k=>{const d=SDEF[k];h+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${SP[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;});
   $('tPar').innerHTML=h;
   let f='<tr><th>Fixed value</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
   for(const k in SDEF){if(SEDIT.includes(k))continue;const d=SDEF[k];f+=`<tr><td>${d.l}</td><td class="num">${d.v}</td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
   $('tFix').innerHTML=f;
-  $('tPar').querySelectorAll('input').forEach(i=>i.addEventListener('change',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){SP[e.target.dataset.k]=v;render();}}));
+  $('tPar').querySelectorAll('input').forEach(i=>i.addEventListener('change',e=>{const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=SP[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['Ns','nMax','bMax'].includes(k))v=Math.round(v);e.target.value=v;SP[k]=v;render();}));
 }
 document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.st,d=+b.dataset.d;D[k]=Math.max(1,Math.min(k==='n'?6:2,D[k]+d));mode='custom';render();}));
 $('tSlots').addEventListener('click',()=>{D.slots=D.slots?0:1;mode='custom';render();});
@@ -564,12 +576,12 @@ $('b1').addEventListener('input',e=>{$('b1Read').textContent=e.target.value+' mi
 $('bBest').addEventListener('click',()=>{const b=bestFix();if(!b){$('bestNote').textContent='No setup keeps all 5 constraints. Relax one in Settings.';return;}D={...b.D};mode='best';render();$('bestNote').textContent='Cheapest setup that keeps all 5 constraints';});
 $('bToday').addEventListener('click',()=>{D={...TODAY};mode='today';render();});
 $('bReset').addEventListener('click',()=>{sReset();D={...TODAY};mode='today';renderParams();render();});
-$('bPlay').addEventListener('click',()=>{if(simT>=day.end+6)simT=0;playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';if(playing)requestAnimationFrame(loop);});
-$('bNew').addEventListener('click',()=>{seed+=101;newDay();if(!playing){playing=true;$('bPlay').textContent='Pause';requestAnimationFrame(loop);}});
+$('bPlay').addEventListener('click',()=>{if(simT>=day.end+6)simT=0;playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';if(playing)startLoop();});
+$('bNew').addEventListener('click',()=>{seed+=101;newDay();if(!playing){playing=true;$('bPlay').textContent='Pause';startLoop();}});
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));}));
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));}));
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));hideTip();}));
 renderParams();render();
-setTimeout(()=>{playing=true;$('bPlay').textContent='Pause';requestAnimationFrame(loop);},400);
+setTimeout(()=>{playing=true;$('bPlay').textContent='Pause';startLoop();},400);
 </script>
 </body>
 </html>

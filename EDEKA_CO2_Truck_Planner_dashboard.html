@@ -77,10 +77,10 @@ h3{font-family:Sora;font-weight:600;font-size:16px;margin:0 0 4px}
 .hint{color:var(--mut);font-size:12.5px;margin:0 0 10px}
 .legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:4px;flex-wrap:wrap}
 .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.rules .r{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.rules .r,.constraints .r{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .st{font:700 11.5px Inter;padding:3px 9px;border-radius:99px;min-width:46px;text-align:center}
 .st.ok{background:rgba(74,222,128,.15);color:var(--good)} .st.no{background:rgba(255,107,107,.15);color:var(--bad)}
-.rules .r .t{flex:1} .rules .r .n{color:var(--mut);font-size:12.5px;text-align:right}
+.rules .r .t,.constraints .r .t{flex:1} .rules .r .n,.constraints .r .n{color:var(--mut);font-size:12.5px;text-align:right}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
 th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
@@ -103,6 +103,20 @@ footer a{color:#9cc4ff}
 .btn2{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);padding:9px 14px;border-radius:10px;font:600 13px Inter;cursor:pointer}
 @media(max-width:1100px){.route{position:relative;right:auto;top:auto;width:auto;margin:16px 0}.g3,.g2{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.tag{display:none}.hero{min-height:0}#scene{opacity:.35}.nav{margin-left:0}}
 @media(max-width:640px){.cards{grid-template-columns:1fr}h1{font-size:40px}.big{font-size:48px}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.view.on .glass{animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) both}
+.view.on .glass:nth-of-type(2){animation-delay:.06s}.view.on .glass:nth-of-type(3){animation-delay:.12s}.view.on .glass:nth-of-type(4){animation-delay:.18s}
+.anim .grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.anim .drawn{animation:draw 1.1s ease-out both}
+#bF,#bL{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.popv{display:inline-block;animation:pop .45s ease-out}
+.tag{transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){.top{gap:10px;padding:14px}.nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{white-space:nowrap;flex:0 0 auto;padding:8px 14px}.pill{white-space:nowrap}.pill .seg button{white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -323,8 +337,12 @@ function feasibleUniform(a){return checks(plan(DAYS.map(()=>a),fuel).rows).every
 
 const EDIT=['N','d','km1','fleet','a0','Tmax','uMax','minL'];
 const tip=$('tip');
-function showTip(e,h){tip.innerHTML=h;tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+14)+'px';}
-function hideTip(){tip.style.display='none';}
+let tipOwner=null;
+function showTip(e,h){tipOwner=e.currentTarget||null;tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tipOwner=null;tip.style.display='none';}
+['pointermove','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{if(tipOwner&&(!tipOwner.isConnected||!tipOwner.contains(e.target)))hideTip();},true));
+document.documentElement.addEventListener('mouseleave',hideTip);['scroll','blur','resize'].forEach(ev=>addEventListener(ev,hideTip,true));
+setInterval(()=>{if(tipOwner&&!tipOwner.isConnected)hideTip();},250);
 const NS='http://www.w3.org/2000/svg';
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
 let mode='start'; const START=0.70; alphas=DAYS.map(()=>START);
@@ -417,8 +435,7 @@ function drawScene(pl,c){
     poly(g,[[BX+0.02,y-0.4,0.6],[BX+0.02,y+3,0.6],[BX+0.02,y+3,5],[BX+0.02,y-0.4,5]],'#F2B66D',{opacity:.9});
     planeText(g,'fx',BX+0.03,y+2.8,6.4,String(i+1).padStart(2,'0'),1.3,'#EEF3FA',600);
     const [cx,cy]=iso(BX+2,y+1.3,0);el('ellipse',{cx,cy,rx:30,ry:14,fill:'url(#glow)'},g);}
-  for(let i=0;i<nB;i++){const y=4+i*8.6,isF=i<nF;truckX(g,BX+0.6,y,isF?P.uF/100:lL,isF?'#4C9BFF':'#FFD500',isF?'#0050AA':'#E0A100');}
-  truck(g,BX+36.2,14,'y',P.uF/100,'#4C9BFF','#0050AA');
+  SCN={g:el('g',{},g),nF,nB,lL,BX};animScene(performance.now(),true);
   [[BX+24,-3],[BX+24,45],[BX+24,BY+3],[-3,BY+3]].forEach(([x,y])=>{box(g,x,y,0,0.3,0.3,9,{top:'#555',fy:'#3a4a5c',fx:'#334355'});const[cx,cy]=iso(x,y,9.2);el('circle',{cx,cy,r:22,fill:'url(#glow)'},g);el('circle',{cx,cy,r:2.5,fill:'#FFE3B0'},g);});
   const tg=el('g',{},svg);
   if(nF>0){const i=Math.min(nF-1,Math.max(0,nF-2));tagSvg(tg,BX+9,4+i*8.6+1.3,5.2,`Bay ${String(i+1).padStart(2,'0')} · Full truck <i>· ${fmt(P.uF/100*P.Q,0)} pallets · ${P.uF}%</i>`,'#4C9BFF');}
@@ -427,11 +444,42 @@ function drawScene(pl,c){
   tagSvg(tg,10,50,BZ+1,`Lauenau DC <i>· ${nF} full / ${nB-nF} part-full trucks</i>`,'#FFD500');
 }
 
+/* ---------- scene animation ---------- */
+let SCN=null,animOn=true,lastDraw=0;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function bayState(i,t){ // returns {dx,load,op} for bay i at time t (s)
+  const T=16,ph=((t+i*1.53)%T+T)%T;
+  if(ph<1.8){const f=ease(ph/1.8);return {dx:8*(1-f),load:0,op:Math.min(1,ph/0.6)};}
+  if(ph<10){return {dx:0,load:(ph-1.8)/8.2,op:1};}
+  if(ph<12.5)return {dx:0,load:1,op:1};
+  if(ph<14.6){const f=ease((ph-12.5)/2.1);return {dx:9*f,load:1,op:Math.min(1,(14.6-ph)/0.7)};}
+  return null;
+}
+function animScene(now,force){
+  if(!SCN)return;
+  if(!force&&now-lastDraw<33)return;lastDraw=now;
+  const t=RM||!animOn?11:now/1000, {g,nF,nB,lL,BX}=SCN; g.innerHTML='';
+  for(let i=0;i<nB;i++){const y=4+i*8.6,isF=i<nF,s=bayState(i,t);if(!s)continue;
+    const full=isF?P.uF/100:lL,tg=el('g',{opacity:s.op.toFixed(2)},g);
+    truckX(tg,BX+0.6+s.dx,y,full*s.load,isF?'#4C9BFF':'#FFD500',isF?'#0050AA':'#E0A100');
+    if(s.load>0&&s.load<1&&s.dx===0){const[cx,cy]=iso(BX+0.3,y+1.3,2.5);el('circle',{cx,cy,r:3+2*Math.abs(Math.sin(t*4+i)),fill:isF?'#4C9BFF':'#FFD500',opacity:.8},tg);}}
+  // road traffic: hub truck arriving (blue) and a store truck leaving (yellow cab)
+  const yA=-26+((t*9)%140), yB=-26+((t*9+70)%140);
+  truck(g,BX+36.2,yA,'y',P.uF/100,'#4C9BFF','#0050AA');
+  truck(g,BX+31.2,yB,'y',isFinite(lL)?lL:0.5,'#FFD500','#E0A100');
+}
+function loop(now){if(!document.hidden&&$('v-ov')&&$('v-ov').classList.contains('on'))animScene(now);requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+function tween(id,to,d){const e=$(id);const from=parseFloat((e.dataset.v||'0'));e.dataset.v=to;if(RM||Math.abs(from-to)<1e-9){e.textContent=fmt(to,d);return;}
+  cancelAnimationFrame(e._raf);const t0=performance.now(),dur=600;const st=n=>{const f=Math.min(1,(n-t0)/dur),k=1-Math.pow(1-f,3);e.textContent=fmt(from+(to-from)*k,d);if(f<1)e._raf=requestAnimationFrame(st);};e._raf=requestAnimationFrame(st);}
+let animCharts=true;
+
 /* ---------- charts ---------- */
 const AX='#7f8b99', GR='rgba(255,255,255,.07)';
 function chart1(){
   const W=470,H=250,m={l:44,r:10,t:12,b:36};
-  const box_=$('ch1');box_.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box_);
+  const box_=$('ch1');box_.innerHTML='';box_.classList.toggle('anim',animCharts);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box_);
   const ps=[];for(let a=0;a<=100;a++)ps.push({a,c:plan(DAYS.map(()=>a/100),fuel).co2,ok:feasibleUniform(a/100)});
   const today=plan(DAYS.map(()=>P.a0/100),'diesel').co2;
   const ymax=Math.max(today,...ps.map(p=>p.c))*1.1;
@@ -440,7 +488,7 @@ function chart1(){
   for(let k=0;k<=4;k++){const v=ymax*k/4;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:GR},svg);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':10.5,fill:AX},svg).textContent=fmt(v,0);}
   [0,25,50,75,100].forEach(a=>{el('text',{x:X(a),y:H-m.b+15,'text-anchor':'middle','font-size':10.5,fill:AX},svg).textContent=a+'%';});
   el('text',{x:W/2,y:H-4,'text-anchor':'middle','font-size':11,fill:AX},svg).textContent='α = share on full trucks · t CO₂ per week';
-  el('path',{d:ps.map((p,i)=>(i?'L':'M')+X(p.a)+','+Y(p.c)).join(''),fill:'none',stroke:'#FFD500','stroke-width':2},svg);
+  {const pth=el('path',{d:ps.map((p,i)=>(i?'L':'M')+X(p.a)+','+Y(p.c)).join(''),fill:'none',stroke:'#FFD500','stroke-width':2,class:'drawn'},svg);const L=pth.getTotalLength?pth.getTotalLength():1000;pth.style.strokeDasharray=L;pth.style.setProperty('--len',L);if(!animCharts)pth.style.strokeDasharray='none';}
   el('path',{d:`M${X(P.a0)},${Y(today)-7}l7,7l-7,7l-7,-7z`,fill:'#F2B66D',stroke:'#071422','stroke-width':2},svg);
   const avgA=alphas.reduce((s,a)=>s+a,0)/6*100;el('circle',{cx:X(avgA),cy:Y(plan(alphas,fuel).co2),r:6,fill:'#4C9BFF',stroke:'#071422','stroke-width':2},svg);
   const hl=el('line',{y1:m.t,y2:H-m.b,stroke:'#EEF3FA','stroke-dasharray':'3 3',opacity:0},svg);
@@ -450,12 +498,12 @@ function chart1(){
 }
 function bars(id,data,opts){
   const W=470,H=250,m={l:38,r:8,t:16,b:26};
-  const b=$(id);b.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},b);
+  const b=$(id);b.innerHTML='';b.classList.toggle('anim',animCharts);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},b);
   const ymax=opts.ymax*1.14,Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
   for(let k=0;k<=4;k++){const v=ymax*k/4;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:GR},svg);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':10.5,fill:AX},svg).textContent=fmt(v,0);}
   const bw=(W-m.l-m.r)/data.length;
   data.forEach((d,i)=>{const x=m.l+i*bw+bw*0.22,w=bw*0.56;let base=0;
-    d.parts.forEach((p,j)=>{const y0=Y(base),y1=Y(base+p.v);const r=el('rect',{x,y:y1,width:w,height:Math.max(0,y0-y1-(j?2:0)),fill:p.c,rx:3},svg);r.addEventListener('mousemove',e=>showTip(e,d.tip));r.addEventListener('mouseleave',hideTip);base+=p.v;});
+    d.parts.forEach((p,j)=>{const y0=Y(base),y1=Y(base+p.v);const r=el('rect',{x,y:y1,width:w,height:Math.max(0,y0-y1-(j?2:0)),fill:p.c,rx:3,class:'grow',style:`animation-delay:${i*60+j*120}ms`},svg);r.addEventListener('mousemove',e=>showTip(e,d.tip));r.addEventListener('mouseleave',hideTip);base+=p.v;});
     el('text',{x:x+w/2,y:Y(base)-5,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#EEF3FA'},svg).textContent=fmt(base,0);
     el('text',{x:x+w/2,y:H-m.b+15,'text-anchor':'middle','font-size':11,fill:AX},svg).textContent=d.lab;});
   if(opts.line!==undefined){el('line',{x1:m.l,x2:W-m.r,y1:Y(opts.line),y2:Y(opts.line),stroke:'#FF6B6B','stroke-width':2,'stroke-dasharray':'6 4'},svg);
@@ -470,10 +518,10 @@ function render(){
   const uniform=alphas.every(a=>Math.abs(a-alphas[0])<1e-9);
   const save=1-pl.co2/base.co2;
   $('alpha').value=Math.round(avgA*100);$('aRead').textContent=(uniform?'':'avg ')+fmt(avgA*100,0)+'%';
-  $('kCO2').textContent=fmt(pl.co2,1);
+  tween('kCO2',pl.co2,1);
   $('kDelta').textContent=(save>=0?'▼ ':'▲ ')+fmt(Math.abs(save)*100,1)+'%';$('kDelta').className='delta'+(save<0?' up':'');
   $('kCO2s').textContent=`vs today (${fmt(base.co2,1)} t) · ${fmt(Math.abs(base.co2-pl.co2)*P.wk,0)} t a year ${save>=0?'saved':'extra'}`;
-  $('kTr').textContent=pl.trucks;
+  tween('kTr',pl.trucks,0);
   $('kTrs').textContent=`busiest day · ${P.fleet-pl.trucks} of ${P.fleet} spare · today ${base.trucks}`;
   const top=pl.rows.map((r,i)=>({d:DAYS[i],t:r.trucks,p:r.D})).sort((a,b)=>b.t-a.t).slice(0,3);
   $('dayList').innerHTML=top.map(t=>`<div class="r"><b>${t.d}</b><span style="color:var(--mut)">${fmt(t.p,0)} pallets</span><span class="v">${t.t} trucks</span></div>`).join('');
@@ -508,30 +556,31 @@ function render(){
   const S_=k=>pl.rows.reduce((s,r)=>s+r[k],0);
   h+=`<tr class="grp"><td>Week</td><td></td><td class="num">${fmt(S_('D'),0)}</td><td></td><td class="num">${fmt(S_('x'),0)}</td><td class="num">${fmt(S_('y'),0)}</td><td class="num">${fmt(S_('nF'),0)}</td><td class="num">${fmt(S_('nL'),0)}</td><td class="num">${fmt(pl.co2,2)}</td><td class="num">${pl.trucks}</td></tr>`;
   $('tDec').innerHTML=h;
-  $('tDec').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{alphas[+e.target.dataset.day]=Math.max(0,Math.min(100,+e.target.value||0))/100;mode='custom';render();}));
+  $('tDec').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{animCharts=false;alphas[+e.target.dataset.day]=Math.max(0,Math.min(100,+e.target.value||0))/100;mode='custom';render();}));
   $('objVal').textContent=fmt(pl.co2,2)+' t CO₂ per week';
   const desc={1:'No out-of-stock: delivered = demand',2:'Freshness: avg minutes on truck',3:'Healthy load: fullest truck',4:'Keep LTL: LTL pallets ≥ minimum',5:'Driver time: tour hours ≤ fleet × shifts × 9 h'};
   let t='<tr><th>#</th><th>Constraint</th><th>Day</th><th class="num">Left side</th><th>Sign</th><th class="num">Right side</th><th>Unit</th><th class="num">Broken? (0/1)</th></tr>';
   [1,2,3,4,5].forEach(k=>{t+=`<tr class="grp"><td>${k}</td><td colspan="7">${desc[k]}</td></tr>`;ch.filter(x=>x.k===k).forEach(x=>{const dp=x.u==='min'||x.u==='% full'?1:0;t+=`<tr><td></td><td></td><td>${x.day}</td><td class="num">${fmt(x.lhs,dp)}</td><td>${x.s}</td><td class="num">${fmt(x.rhs,dp)}</td><td>${x.u}</td><td class="num ${x.ok?'f0':'f1'}">${x.ok?0:1}</td></tr>`;});});
   t+=`<tr class="grp"><td colspan="7">Sum of flags</td><td class="num">${broken}</td></tr>`;$('tCon').innerHTML=t;
 }
+const LIM={N:[1,2000],d:[1,33],km1:[1,300],fleet:[1,1000],a0:[0,100],Tmax:[30,600],uMax:[50,100],minL:[0,100]};
 function renderParams(){
   const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':'Assumption'}</span>`;
   let h='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
-  for(const k of EDIT){const d=DEF[k];h+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" data-k="${k}" value="${P[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
+  for(const k of EDIT){const d=DEF[k];h+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${P[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
   $('tPar').innerHTML=h;
   let f='<tr><th>Fixed value</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
   for(const k in DEF){if(EDIT.includes(k))continue;const d=DEF[k];f+=`<tr><td>${d.l}</td><td class="num">${d.v}</td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
   f+='<tr><td>Demand by weekday (Mon–Sat)</td><td class="num">0.90 · 0.90 · 0.95 · 1.00 · 1.10 · 1.15</td><td>× average</td><td><span class="src a">Assumption</span></td><td class="mini">Friday and Saturday are busier</td></tr>';
   $('tFix').innerHTML=f;
-  $('tPar').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){P[e.target.dataset.k]=v;render();}}));
+  $('tPar').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{animCharts=false;const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=P[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['N','fleet'].includes(k))v=Math.round(v);e.target.value=v;P[k]=v;render();}));
 }
-$('alpha').addEventListener('input',e=>{alphas=DAYS.map(()=>e.target.value/100);mode='custom';render();});
-$('bBest').addEventListener('click',()=>{const b=best(fuel);if(b.some(v=>v===null)){alphas=b.map(v=>v??alphas[0]);mode='custom';render();$('bestNote').textContent='No plan keeps all 5 constraints with these settings. Relax a constraint in Settings.';}else{alphas=b;mode='best';render();$('bestNote').textContent='Lowest CO₂ that keeps all 5 constraints on every day';}});
-$('bToday').addEventListener('click',()=>{alphas=DAYS.map(()=>P.a0/100);fuel='diesel';mode='today';document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='diesel'));render();});
-$('bReset').addEventListener('click',()=>{resetP();alphas=DAYS.map(()=>START);mode='start';renderParams();render();});
-document.querySelectorAll('#fuelSeg button').forEach(b=>b.addEventListener('click',()=>{fuel=b.dataset.f;document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x===b));render();}));
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));}));
+$('alpha').addEventListener('input',e=>{animCharts=false;alphas=DAYS.map(()=>e.target.value/100);mode='custom';render();});
+$('bBest').addEventListener('click',()=>{animCharts=true;const b=best(fuel);if(b.some(v=>v===null)){alphas=b.map(v=>v??alphas[0]);mode='custom';render();$('bestNote').textContent='No plan keeps all 5 constraints with these settings. Relax a constraint in Settings.';}else{alphas=b;mode='best';render();$('bestNote').textContent='Lowest CO₂ that keeps all 5 constraints on every day';}});
+$('bToday').addEventListener('click',()=>{animCharts=true;alphas=DAYS.map(()=>P.a0/100);fuel='diesel';mode='today';document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='diesel'));render();});
+$('bReset').addEventListener('click',()=>{animCharts=true;resetP();alphas=DAYS.map(()=>START);mode='start';renderParams();render();});
+document.querySelectorAll('#fuelSeg button').forEach(b=>b.addEventListener('click',()=>{animCharts=true;fuel=b.dataset.f;document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x===b));render();}));
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));hideTip();animCharts=true;render();}));
 renderParams();render();
 </script>
 </body>
