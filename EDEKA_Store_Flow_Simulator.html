@@ -173,7 +173,7 @@ footer a{color:#9cc4ff}
       <div class="mini" id="costSplit"></div>
       <button class="cta" id="bBest">Find the best fix</button>
       <button class="ghost" id="bToday">Back to today</button>
-      <div class="mini" id="bestNote" style="margin-top:8px;text-align:center">Cheapest setup that keeps all 5 constraints</div>
+      <div class="mini" id="bestNote" style="margin-top:8px;text-align:center">Cheapest setup that keeps all 3 constraints</div>
     </div>
     <div>
   <div class="k4" style="grid-template-columns:1fr 1fr">
@@ -199,7 +199,8 @@ footer a{color:#9cc4ff}
   <div class="glass"><h3>Buffer 1 · Traffic (a time buffer)</h3><p class="hint">The drive Lauenau → store takes <b id="trTxt">54</b> min on average but varies by about ±<b id="sgTxt">11</b> min. Planning extra minutes is a time buffer. It is not a queue, so Kingman does not apply here.</p>
     <div class="formula">On time ≈ chance that the delay is smaller than the buffer = <b id="otTxt">92%</b></div>
     <div id="chB1"></div>
-    <p class="mini">Rule of thumb: buffer = 1.3 × variation gives about 90% on time. More buffer = more on time, but the truck and driver stand still longer.</p></div>
+    <div class="formula" id="b1Need"></div>
+    <p class="mini">Same logic as safety stock: buffer = z × σ. More buffer = more on time, but the truck and driver are paid for the extra minutes, so the best buffer is the smallest one that meets the target.</p></div>
   <div class="glass"><h3>Buffer 2 · Waiting for bay or workers (a queue)</h3><p class="hint">This is a real queue. Kingman: the wait explodes as utilisation gets close to 100%.</p>
     <div class="formula">Wait ≈ <b>V</b> × <b>U</b> × <b>T</b> = <span id="kgTxt"></span></div>
     <div id="chB2"></div>
@@ -222,11 +223,13 @@ footer a{color:#9cc4ff}
 
 <!-- CONSTRAINTS -->
 <div class="view" id="v-con">
-<div class="pagehead"><div class="mini">WBR METHOD</div><h2>Constraints check <span class="st ok" id="feas" style="font-size:14px;vertical-align:middle">Feasible</span></h2><p class="hint">Decision variables: workers, bays, time slots (0/1), roll cages (0/1). Objective: minimise the cost per morning (workers + extras + truck waiting). 0 = kept, 1 = broken.</p></div>
+<div class="pagehead"><div class="mini">WBR METHOD</div><h2>Constraints check <span class="st ok" id="feas" style="font-size:14px;vertical-align:middle">Feasible</span></h2><p class="hint">Decisions: workers, bays, time slots (0/1), roll cages (0/1) and Buffer 1 minutes. Objective: lowest cost per morning (workers + extras + Buffer 1 + truck waiting). One constraint per buffer, plus stable flow. 0 = kept, 1 = broken.</p></div>
 <div class="lower"><div class="grid g2">
   <div class="glass"><h3>Constraint table</h3><table id="tCon"></table></div>
   <div class="glass"><h3>Objective: cost per morning</h3><table id="tObj"></table></div>
-</div></div>
+</div>
+  <div class="glass" style="margin-top:16px"><h3>Why this is the best: every possible setup</h3><p class="hint" id="whyTxt"></p><div style="overflow-x:auto"><table id="tAll"></table></div></div>
+</div>
 </div>
 
 <!-- SETTINGS -->
@@ -258,21 +261,24 @@ const SDEF={
  cva1:{v:0.5,l:'Arrival variability with time slots',u:'CVa',t:'s',n:'Day 2 slides: appointment slots cut CVa'},
  trans:{v:54,l:'Drive Lauenau → store',u:'min',t:'a',n:'Tool 1: 45 km at 50 km/h'},
  cvt:{v:0.2,l:'Traffic variability of the drive',u:'CV',t:'a',n:'±11 min typical'},
- buf1:{v:15,l:'Buffer 1: planned extra time for traffic',u:'min',t:'a',n:''},
+ buf1:{v:15,l:'Buffer 1 today: planned extra time for traffic',u:'min',t:'a',n:'Used for the "Today" setup'},
+ pOT:{v:90,l:'Buffer 1 target: chance the Lauenau truck is on time',u:'%',t:'s',n:'Common service level (z = 1.28), same logic as safety stock'},
  SLA:{v:60,l:'SLA: max time a truck spends at the store',u:'min',t:'a',n:'Tighter than the 2-hour industry free time'},
  uMax:{v:85,l:'Healthy utilisation limit',u:'%',t:'s',n:'Day 2 slides: above ~85% waits explode'},
- nMax:{v:4,l:'Workers available in the morning (max)',u:'workers',t:'a',n:''},
- bMax:{v:1,l:'Unloading bays possible at this store (max)',u:'bays',t:'a',n:'Most supermarkets have one ramp'},
+ nMax:{v:4,l:'Most workers the store can schedule in the morning',u:'workers',t:'a',n:'Choice range, not a constraint'},
+ bMax:{v:1,l:'Unloading bays possible at this store',u:'bays',t:'a',n:'Most supermarkets have one ramp. Choice range'},
  cW:{v:25,l:'Cost of one worker per hour',u:'€/h',t:'a',n:''},
  cT:{v:60,l:'Cost of a waiting truck + driver per hour',u:'€/h',t:'a',n:''},
  cBay:{v:40,l:'Cost of a 2nd bay per day',u:'€/day',t:'a',n:'Building cost spread over years'},
  cSlot:{v:5,l:'Cost of time-slot booking per day',u:'€/day',t:'a',n:''},
  cCage:{v:10,l:'Cost of roll cages per day',u:'€/day',t:'a',n:''}
 };
-const SEDIT=['Ns','palS','W','tU','tS','SLA','nMax','bMax','buf1'];
+const SEDIT=['Ns','palS','W','tU','tS','SLA','pOT','nMax','bMax'];
 let SP={};function sReset(){for(const k in SDEF)SP[k]=SDEF[k].v;}sReset();
 function phi(z){const t=1/(1+0.2316419*Math.abs(z));const d=0.3989423*Math.exp(-z*z/2);let p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
-function calc(D){ // D={b,n,slots,cages}
+function zOf(p){let lo=-6,hi=6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function reqBuf(){const sig=SP.cvt*SP.trans;return Math.max(0,Math.ceil(zOf(SP.pOT/100)*sig-1e-9));}
+function calc(D){ // D={b,n,slots,cages,buf}
   const P=SP, tU=D.cages?P.tUc:P.tU, N=1+P.Ns;
   const pL=P.prep+P.palL*tU, pS=P.prep+P.palS*tU;
   const p=(pL+P.Ns*pS)/N;
@@ -293,24 +299,22 @@ function calc(D){ // D={b,n,slots,cages}
   const Iq=lam*Wq, Istore=lam*avgT;       // Little
   const capP=Math.min(capBay*pal/N, capW); // pallets per hour
   const demP=lamP*60, R=Math.min(demP,capP);
-  const sig=P.cvt*P.trans, onTime=phi(P.buf1/sig);
+  const buf=D.buf??P.buf1, sig=P.cvt*P.trans, onTime=phi(buf/sig), z=zOf(P.pOT/100);
   const costW=D.n*P.cW*P.W/60, costOpt=(D.b>1?P.cBay*(D.b-1):0)+(D.slots?P.cSlot:0)+(D.cages?P.cCage:0);
-  const costWait=N*Wq/60*P.cT, cost=costW+costOpt+costWait;
+  const costWait=N*Wq/60*P.cT, costBuf=buf/60*P.cT, cost=costW+costOpt+costWait+costBuf;
   const checks=[
-    {k:1,n:'Stable flow (every resource below 100%)',lhs:u*100,s:'<',rhs:100,ok:u<1,unit:'%'},
-    {k:2,n:'Healthy utilisation',lhs:u*100,s:'≤',rhs:P.uMax,ok:u*100<=P.uMax+1e-9,unit:'%'},
-    {k:3,n:'SLA: Lauenau truck time at store',lhs:timeL,s:'≤',rhs:P.SLA,ok:timeL<=P.SLA+1e-9,unit:'min'},
-    {k:4,n:'Workers available',lhs:D.n,s:'≤',rhs:P.nMax,ok:D.n<=P.nMax,unit:'workers'},
-    {k:5,n:'Bays available',lhs:D.b,s:'≤',rhs:P.bMax,ok:D.b<=P.bMax,unit:'bays'}];
-  return {N,pL,pS,p,cvp,cva,lam,pal,lamP,c,capBay,capW,uBay,uW,u,bott,V,Uf,Wq,timeL,timeS,avgT,Iq,Istore,capP,demP,R,sig,onTime,costW,costOpt,costWait,cost,checks,ok:checks.every(x=>x.ok),tU,takt:P.W/N};
+    {k:1,n:'Buffer 1 (traffic): Lauenau truck on time',lhs:onTime*100,s:'≥',rhs:P.pOT,ok:onTime*100>=P.pOT-1e-9,unit:'%'},
+    {k:2,n:'Buffer 2 (queue): Lauenau truck done within SLA (wait + unload)',lhs:timeL,s:'≤',rhs:P.SLA,ok:timeL<=P.SLA+1e-9,unit:'min'},
+    {k:3,n:'Stable flow: busiest resource (bay or workers)',lhs:u*100,s:'≤',rhs:P.uMax,ok:u*100<=P.uMax+1e-9,unit:'%'}];
+  return {N,pL,pS,p,cvp,cva,lam,pal,lamP,c,capBay,capW,uBay,uW,u,bott,V,Uf,Wq,timeL,timeS,avgT,Iq,Istore,capP,demP,R,sig,onTime,buf,z,costW,costOpt,costWait,costBuf,cost,checks,ok:checks.every(x=>x.ok),tU,takt:P.W/N};
 }
-function bestFix(){
-  let best=null;
-  for(let b=1;b<=2;b++)for(let n=1;n<=4;n++)for(const slots of [0,1])for(const cages of [0,1]){
-    const D={b,n,slots,cages},r=calc(D);
-    if(!r.ok)continue; if(!best||r.cost<best.r.cost-1e-9)best={D,r};}
-  return best;
+function allSetups(){ // every allowed choice, Buffer 1 at the smallest size that meets its target
+  const buf=reqBuf(),out=[];
+  for(let b=1;b<=SP.bMax;b++)for(let n=1;n<=SP.nMax;n++)for(const slots of [0,1])for(const cages of [0,1]){
+    const D={b,n,slots,cages,buf};out.push({D,r:calc(D)});}
+  out.sort((a,b)=>(b.r.ok-a.r.ok)||(a.r.cost-b.r.cost));return out;
 }
+function bestFix(){const a=allSetups();return a.length&&a[0].r.ok?Object.assign({all:a},a[0]):null;}
 // ---------- simulation (one morning, time-stepped) ----------
 function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 function gamma1(r,cv){ // mean 1, given CV, via lognormal approx
@@ -325,7 +329,7 @@ function simDay(D,seed,record){
   const li=D.slots?0:Math.floor(r()*N);
   // Lauenau truck: planned arrival = arr[li]; traffic
   const z=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
-  const late=Math.max(0,z*P.cvt*P.trans-P.buf1);
+  const late=Math.max(0,z*P.cvt*P.trans-(D.buf??P.buf1));
   const trucks=arr.map((a,i)=>({id:i,L:i===li,arr:a+(i===li?late:0),pal:i===li?P.palL:P.palS,st:'road',start:null,leave:null,late:i===li?late:0}));
   trucks.forEach(t=>{t.unl=(P.prep+t.pal*tU)*gamma1(r,P.cvw);t.sto=t.pal*P.tS*gamma1(r,P.cvw);});
   const workers=Array.from({length:D.n},()=>({task:null,rem:0,busy:0}));
@@ -365,8 +369,9 @@ function hideTip(){tipOwner=null;tip.style.display='none';}
 ['pointermove','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{lastPt=[e.clientX,e.clientY];if(tipOwner&&(!tipOwner.isConnected||!tipOwner.contains(e.target)))hideTip();},true));
 document.documentElement.addEventListener('mouseleave',()=>{lastPt=null;hideTip();});['scroll','blur','resize'].forEach(ev=>addEventListener(ev,hideTip,true));
 setInterval(()=>{if(tipOwner&&!tipOwner.isConnected)hideTip();},250);
-const TODAY={b:1,n:2,slots:0,cages:0};
-let D={...TODAY}, mode='today', seed=7, day=null, simT=0, playing=false, speed=1, lastTs=null, many=null;
+const todaySetup=()=>({b:1,n:2,slots:0,cages:0,buf:SP.buf1});
+const startSetup=()=>{const b=bestFix();return b?{...b.D}:todaySetup();};
+let D=startSetup(), mode=bestFix()?'best':'today', seed=7, day=null, simT=0, playing=false, speed=1, lastTs=null, many=null;
 const hhmm=m=>{const t=360+m;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');};
 
 /* ---------- scene ---------- */
@@ -504,15 +509,15 @@ function lineChart(id,xs,ys,opt){
 
 /* ---------- render ---------- */
 function render(rebuild=true){
-  const r=calc(D),base=calc(TODAY);
+  const r=calc(D),base=calc(todaySetup());
   if(rebuild)many=simMany(D,300);
   const nm={today:'Today',best:'Best fix',custom:'Your setup'}[mode];
   $('planName').textContent=nm;$('setupChip').textContent=r.ok?nm:'Constraint broken';$('setupChip').className='chip'+(r.ok?'':' bad');
   $('heroSub').textContent=`Lauenau DC → one EDEKA supermarket · ${r.N} deliveries (1 Lauenau + ${SP.Ns} suppliers) · ${fmt(r.pal,1)} pallets · 6:00–${hhmm(SP.W)}`;
   $('vN').textContent=D.n;$('vB').textContent=D.b;$('tSlots').classList.toggle('on',!!D.slots);$('tCages').classList.toggle('on',!!D.cages);
-  $('b1').value=SP.buf1;$('b1Read').textContent=SP.buf1+' min';
+  $('b1').value=r.buf;$('b1Read').textContent=r.buf+' min';
   $('costTxt').textContent='€'+fmt(r.cost,0);
-  $('costSplit').textContent=`workers €${fmt(r.costW,0)} · extras €${fmt(r.costOpt,0)} · truck waiting €${fmt(r.costWait,0)}`;
+  $('costSplit').textContent=`workers €${fmt(r.costW,0)} · extras €${fmt(r.costOpt,0)} · Buffer 1 €${fmt(r.costBuf,0)} · truck waiting €${fmt(r.costWait,0)}`;
   // KPIs
   $('kW').textContent=fmt(r.Wq,1);$('kWs').textContent=`formula (Kingman) · simulation ${fmt(many.avgWait,1)} min · today ${fmt(base.Wq,1)} min`;
   $('kL').textContent=fmt(r.timeL,0);const okL=r.timeL<=SP.SLA;$('kLchip').textContent=okL?'within SLA':'over SLA';$('kLchip').className='delta'+(okL?'':' up');
@@ -520,13 +525,14 @@ function render(rebuild=true){
   $('kB').textContent=r.bott;$('kBs').textContent=`bay ${fmt(r.uBay*100,0)}% busy · workers ${fmt(r.uW*100,0)}% busy (limit ${SP.uMax}%)`;
   $('kR').textContent=fmt(r.R,1);$('kRs').textContent=`capacity ${fmt(r.capP,1)} pallets/h · Little: ${fmt(r.Iq,2)} trucks waiting on average`;
   // lever table
-  const levs=[['Today',TODAY],['+1 worker',{...TODAY,n:3}],['Time slots',{...TODAY,slots:1}],['Roll cages',{...TODAY,cages:1}],['2nd bay',{...TODAY,b:2}]];
+  const T0=todaySetup(),bf=bestFix();const levs=[['Today',T0],['+1 worker',{...T0,n:3}],['Time slots',{...T0,slots:1}],['Roll cages',{...T0,cages:1}],['2nd bay',{...T0,b:2}]];if(bf)levs.push(['Best fix (all combined)',bf.D]);
   let h='<tr><th>Fix</th><th class="num">Wait</th><th class="num">Lauenau truck</th><th class="num">Within SLA</th><th class="num">Cost</th><th>OK?</th></tr>';
-  levs.forEach(([n,d])=>{const x=calc(d),s=simMany(d,150);h+=`<tr><td>${n}</td><td class="num">${fmt(x.Wq,1)} min</td><td class="num">${fmt(x.timeL,0)} min</td><td class="num">${fmt(s.slaL*100,0)}%</td><td class="num">€${fmt(x.cost,0)}</td><td><span class="st ${x.ok?'ok':'no'}">${x.ok?'OK':'No'}</span></td></tr>`;});
+  levs.forEach(([n,d])=>{const x=calc(d),s=simMany(d,150);h+=`<tr><td>${n}</td><td class="num">${fmt(x.Wq,1)} min</td><td class="num">${fmt(x.timeL,0)} min</td><td class="num">${fmt(s.slaL*100,0)}%</td><td class="num">€${fmt(x.cost,0)}</td><td><span class="st ${x.ok&&d.b<=SP.bMax&&d.n<=SP.nMax?'ok':'no'}">${d.b>SP.bMax?'No room':d.n>SP.nMax?'No staff':x.ok?'OK':'No'}</span></td></tr>`;});
   $('tLev').innerHTML=h;
   // buffers tab
+  $('b1Need').innerHTML=`Buffer needed for ${fmt(SP.pOT,0)}% on time = z × σ = ${fmt(r.z,2)} × ${fmt(r.sig,1)} min = ${fmt(r.z*r.sig,1)} → <b>${reqBuf()} min</b>`;
   $('trTxt').textContent=SP.trans;$('sgTxt').textContent=fmt(r.sig,0);$('otTxt').textContent=fmt(r.onTime*100,0)+'%';
-  const bx=[...Array(41).keys()];lineChart('chB1',bx,bx.map(b=>phi(b/r.sig)*100),{ymax:100,yf:v=>fmt(v,0)+'%',xt:[0,10,20,30,40],xf:v=>v+' min',xl:'Buffer 1: extra minutes planned · chance to arrive on time',px:SP.buf1,py:r.onTime*100,pl:'you: '+fmt(r.onTime*100,0)+'%',tf:(x,y)=>`<b>${x} min buffer</b><br>${fmt(y,0)}% on time`});
+  const bx=[...Array(41).keys()];lineChart('chB1',bx,bx.map(b=>phi(b/r.sig)*100),{ymax:100,yf:v=>fmt(v,0)+'%',xt:[0,10,20,30,40],xf:v=>v+' min',xl:'Buffer 1: extra minutes planned · chance to arrive on time',px:r.buf,py:r.onTime*100,pl:'you: '+fmt(r.onTime*100,0)+'%',tf:(x,y)=>`<b>${x} min buffer</b><br>${fmt(y,0)}% on time`});
   const ux=[];for(let u=0.30;u<=0.97;u+=0.01)ux.push(+u.toFixed(2));
   const wq=u=>r.V*Math.pow(u,Math.sqrt(2*(r.c+1))-1)/(r.c*(1-u))*r.p;
   const fin=isFinite(r.Wq);const ym2=Math.max(60,fin?r.Wq*1.3:0);
@@ -552,12 +558,19 @@ function render(rebuild=true){
   $('feas').textContent=nb?'Not feasible':'Feasible';$('feas').className='st '+(nb?'no':'ok');
   $('tObj').innerHTML=`<tr><th>Part</th><th>Calculation</th><th class="num">€</th></tr>
   <tr><td>Workers</td><td>${D.n} × €${SP.cW}/h × ${fmt(SP.W/60,0)} h</td><td class="num">${fmt(r.costW,0)}</td></tr>
-  <tr><td>Extras</td><td>${D.b>1?'2nd bay ':''}${D.slots?'time slots ':''}${D.cages?'roll cages':''}${(!D.slots&&!D.cages&&D.b<2)?'none':''}</td><td class="num">${fmt(r.costOpt,0)}</td></tr>
+  <tr><td>Extras</td><td>${[D.b>1?'2nd bay':'',D.slots?'time slots':'',D.cages?'roll cages':''].filter(Boolean).join(' + ')||'none'}</td><td class="num">${fmt(r.costOpt,0)}</td></tr>
+  <tr><td>Buffer 1</td><td>${r.buf} min planned driver time × €${SP.cT}/h</td><td class="num">${fmt(r.costBuf,0)}</td></tr>
   <tr><td>Truck waiting</td><td>${r.N} trucks × ${fmt(r.Wq,1)} min × €${SP.cT}/h</td><td class="num">${fmt(r.costWait,0)}</td></tr>
   <tr class="grp"><td>Total per morning</td><td></td><td class="num">${fmt(r.cost,0)}</td></tr>`;
+  { const all=allSetups(),nOk=all.filter(x=>x.r.ok).length,yn=v=>v?'Yes':'–';
+    $('whyTxt').innerHTML=`All ${all.length} setups this store can choose (${SP.bMax} bay${SP.bMax>1?'s':''}, 1–${SP.nMax} workers, slots yes/no, roll cages yes/no). Buffer 1 is set to the smallest size that meets its target: <b>${reqBuf()} min</b>. Sorted: setups that keep all 3 constraints first, then by cost. <b>${nOk}</b> of ${all.length} keep all 3; the top row is the optimum.`;
+    let h='<tr><th>Rank</th><th class="num">Workers</th><th class="num">Bays</th><th>Slots</th><th>Roll cages</th><th class="num">Wait</th><th class="num">Lauenau truck</th><th class="num">Busiest</th><th class="num">1 · 2 · 3 broken?</th><th class="num">Cost</th><th></th></tr>';
+    all.forEach((x,i)=>{const f=x.r.checks.map(c=>c.ok?0:1).join(' · '),cur=x.D.b===D.b&&x.D.n===D.n&&!!x.D.slots===!!D.slots&&!!x.D.cages===!!D.cages;
+      h+=`<tr${i===0&&x.r.ok?' class="grp"':''}><td>${i+1}</td><td class="num">${x.D.n}</td><td class="num">${x.D.b}</td><td>${yn(x.D.slots)}</td><td>${yn(x.D.cages)}</td>${isFinite(x.r.Wq)?`<td class="num">${fmt(x.r.Wq,1)} min</td><td class="num">${fmt(x.r.timeL,0)} min</td>`:'<td class="num" colspan="2">overloaded: queue never clears</td>'}<td class="num">${fmt(x.r.u*100,0)}%</td><td class="num">${f}</td><td class="num">${isFinite(x.r.cost)?'€'+fmt(x.r.cost,0):'–'}</td><td>${i===0&&x.r.ok?'<span class="st ok">Optimum</span>':cur?'<span class="chip">yours</span>':''}</td></tr>`;});
+    $('tAll').innerHTML=h; }
   if(rebuild){buildScene();newDay();}
 }
-const LIM={Ns:[1,30],palS:[0.2,10],W:[60,480],tU:[0.5,10],tS:[1,20],SLA:[15,240],nMax:[1,6],bMax:[1,2],buf1:[0,40]};
+const LIM={Ns:[1,30],palS:[0.2,10],W:[60,480],tU:[0.5,10],tS:[1,20],SLA:[15,240],pOT:[50,99.9],nMax:[1,6],bMax:[1,2]};
 function renderParams(){
   const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':'Assumption'}</span>`;
   let h='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
@@ -566,16 +579,16 @@ function renderParams(){
   let f='<tr><th>Fixed value</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
   for(const k in SDEF){if(SEDIT.includes(k))continue;const d=SDEF[k];f+=`<tr><td>${d.l}</td><td class="num">${d.v}</td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
   $('tFix').innerHTML=f;
-  $('tPar').querySelectorAll('input').forEach(i=>i.addEventListener('change',e=>{const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=SP[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['Ns','nMax','bMax'].includes(k))v=Math.round(v);e.target.value=v;SP[k]=v;render();}));
+  $('tPar').querySelectorAll('input').forEach(i=>i.addEventListener('change',e=>{const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=SP[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['Ns','nMax','bMax'].includes(k))v=Math.round(v);e.target.value=v;SP[k]=v;D.n=Math.min(D.n,SP.nMax);D.b=Math.min(D.b,SP.bMax);if(mode==='best'){const b=bestFix();if(b)D={...b.D};}render();}));
 }
-document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.st,d=+b.dataset.d;D[k]=Math.max(1,Math.min(k==='n'?6:2,D[k]+d));mode='custom';render();}));
+document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.st,d=+b.dataset.d;D[k]=Math.max(1,Math.min(k==='n'?SP.nMax:SP.bMax,D[k]+d));mode='custom';render();}));
 $('tSlots').addEventListener('click',()=>{D.slots=D.slots?0:1;mode='custom';render();});
 $('tCages').addEventListener('click',()=>{D.cages=D.cages?0:1;mode='custom';render();});
-$('b1').addEventListener('change',e=>{SP.buf1=+e.target.value;render();});
+$('b1').addEventListener('change',e=>{D.buf=+e.target.value;mode='custom';render();});
 $('b1').addEventListener('input',e=>{$('b1Read').textContent=e.target.value+' min';});
-$('bBest').addEventListener('click',()=>{const b=bestFix();if(!b){$('bestNote').textContent='No setup keeps all 5 constraints. Relax one in Settings.';return;}D={...b.D};mode='best';render();$('bestNote').textContent='Cheapest setup that keeps all 5 constraints';});
-$('bToday').addEventListener('click',()=>{D={...TODAY};mode='today';render();});
-$('bReset').addEventListener('click',()=>{sReset();D={...TODAY};mode='today';renderParams();render();});
+$('bBest').addEventListener('click',()=>{const b=bestFix();if(!b){$('bestNote').textContent='No setup keeps all 3 constraints. Relax one in Settings.';return;}D={...b.D};mode='best';render();$('bestNote').textContent='Cheapest setup that keeps all 3 constraints';});
+$('bToday').addEventListener('click',()=>{D=todaySetup();mode='today';render();});
+$('bReset').addEventListener('click',()=>{sReset();D=startSetup();mode=bestFix()?'best':'today';renderParams();render();});
 $('bPlay').addEventListener('click',()=>{if(simT>=day.end+6)simT=0;playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';if(playing)startLoop();});
 $('bNew').addEventListener('click',()=>{seed+=101;newDay();if(!playing){playing=true;$('bPlay').textContent='Pause';startLoop();}});
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));}));
