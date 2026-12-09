@@ -139,6 +139,9 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 .nb{margin-top:14px}@media(max-width:520px){.nb td .mini{display:none}}.nb table{margin-top:6px}.nb th{text-align:right}.nb td{text-align:right}.nb tr.bst td{color:var(--yel);font-weight:700}
 .foot{text-align:right;margin:12px 4px}
 @media(max-width:760px){.op{display:none}.tsep{display:none}}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);font-size:12.5px;margin:0 0 4px}.lg{display:inline-block;width:18px;height:8px;border-radius:99px;margin-right:6px;vertical-align:middle}.lg.avg{background:var(--blue)}.lg.sp{background:var(--yel)}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.seg button{border:0;background:none;color:var(--soft);padding:7px 12px;border-radius:9px}.seg button.on{background:var(--yel);color:#0B1A2C}
+.dseg{margin:10px 0 2px;flex-wrap:wrap}.dseg button{padding:6px 14px}
 </style>
 </head>
 <body>
@@ -152,15 +155,16 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 <section class="hero glass">
   <div class="hhead"><h1>Next week's driver roster</h1><div class="total"><span id="tot" class="num">0</span><small>driver shifts</small><span class="tsep"></span><span id="totT" class="num tt">0</span><small id="totTs">trucks on the busiest day</small></div></div>
   <p class="say" id="say"></p>
+  <div class="legend"><span><i class="lg avg"></i>drivers needed on an average day</span><span><i class="lg sp"></i>spare drivers added for busy days</span><span class="mini">Click a day to see its details below</span></div>
   <div class="days" id="days"></div>
   <div class="playbar">
-    <button class="pri big" id="bPlay"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg> Play a week</button>
-    <div class="score" id="score">Simulate a random week and see what this roster costs compared with rostering just the average.</div>
+    <button class="pri big" id="bPlay"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg> Test with a random week</button>
+    <div class="score" id="score">Real weeks never match the average. Press to invent a random week and see, day by day, whether this roster has drivers left over or is short.</div>
   </div>
 </section>
 
 <section class="glass srcbar">
-  <div class="srchead"><b>Demand comes from</b>
+  <div class="srchead"><b>Where the numbers come from</b>
     <div class="seg" id="srcSeg"><button data-s="planner">CO₂ Truck Planner</button><button data-s="history">Your past weeks</button></div>
     <a class="link" id="openPlanner" href="EDEKA_CO2_Truck_Planner_dashboard.html" target="_blank">Open the CO₂ planner ↗</a></div>
   <div id="srcPlanner">
@@ -174,7 +178,7 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 </section>
 
 <section class="glass mathbar">
-  <h2>The math <span class="mini" id="mathDay"></span></h2>
+  <h2>How the number is calculated <span class="mini" id="mathDay"></span></h2>
   <div class="tiles">
     <div class="tile"><span>Idle driver costs</span><b id="mCo"></b><i>C<sub>o</sub> = wage × hours</i></div>
     <div class="op">vs</div>
@@ -190,8 +194,9 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 
 <div class="row2">
   <section class="glass">
-    <h2>How bad is being short?</h2>
-    <div class="slabels"><span>Overtime is fine</span><span>Late stores are very costly</span></div>
+    <h2>Overtime or idle drivers: which costs more?</h2>
+    <p class="hint">Every roster risks two mistakes: drivers sitting idle (you pay them for nothing) or too few drivers (overtime and late stores). Move the slider to say how bad being short is for you.</p>
+    <div class="slabels"><span>← Overtime is cheap: roster fewer</span><span>Late stores are costly: roster more →</span></div>
     <input type="range" id="risk" min="30" max="95" step="1">
     <p class="say2" id="riskTxt"></p>
     <button class="link" id="bCosts">Edit costs ▸</button>
@@ -207,8 +212,9 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
   </section>
 
   <section class="glass" id="curveCard">
-    <div class="chead"><h2 id="cTitle">Saturday</h2><button id="bSnap" class="small">Snap to best</button></div>
-    <p class="hint">Drag the yellow line to change the roster. Green = days covered, red = days short.</p>
+    <div class="chead"><h2 id="cTitle">Saturday</h2><button id="bSnap" class="small">Back to best</button></div>
+    <div class="seg dseg" id="dSeg"></div>
+    <p class="hint">The curve shows how many drivers this day might need: the middle is most likely, the edges are rare. The yellow line is your roster: <b class="g">green</b> = days you have enough, <b class="r">red</b> = days you are short. Drag the line to try another number.</p>
     <div id="curve"></div>
     <div class="cstats" id="cstats"></div>
     <div class="nb"><b>Why this number?</b> <span class="mini">Expected cost of the roster and its neighbours</span><div class="scroll"><table id="tNb"></table></div></div>
@@ -301,9 +307,9 @@ function render(){
     document.querySelectorAll('.tile b').forEach(b=>{if(b.dataset.o!==b.textContent){b.dataset.o=b.textContent;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}}); }
   // cost split
   { const ok=P.days.filter(d=>d.ok),idle=ok.reduce((a,d)=>a+d.cur.over,0)*P.Co,short=ok.reduce((a,d)=>a+d.cur.under,0)*P.Cu,tt=idle+short||1;
-    $('split').innerHTML=`<div class="sh"><b>Expected cost of uncertainty: €${fmt(idle+short)} a week</b></div><div class="sbar"><i style="width:${idle/tt*100}%" class="si"></i><i style="width:${short/tt*100}%" class="ss"></i></div><div class="sl"><span><i class="dot si"></i>Idle drivers €${fmt(idle)}</span><span><i class="dot ss"></i>Overtime + late tours €${fmt(short)}</span></div>`; }
+    $('split').innerHTML=`<div class="sh"><b>Where the money goes: €${fmt(idle+short)} a week</b><div class="mini">Average cost of the two mistakes with this roster</div></div><div class="sbar"><i style="width:${idle/tt*100}%" class="si"></i><i style="width:${short/tt*100}%" class="ss"></i></div><div class="sl"><span><i class="dot si"></i>Idle drivers €${fmt(idle)}</span><span><i class="dot ss"></i>Overtime + late tours €${fmt(short)}</span></div>`; }
   const key=P.days.map(d=>d.Q).join(',');if(key!==window._lastKey&&!playing){document.querySelectorAll('.res').forEach(r=>{r.className='res';r.textContent='';});window._lastKey=key;}
-  const s=P.days[5].ok?P.days[5]:P.days.find(d=>d.ok);const si=P.days.indexOf(s);
+  const s=P.days[sel].ok?P.days[sel]:P.days.find(d=>d.ok);const si=P.days.indexOf(s);
   const share=Math.round(P.CR*10)/10;const frac=share>=0.65&&share<=0.7?'2 of every 3':`${fmt(P.CR*100)}% of`;
   $('say').innerHTML=s?`Roster <b>${s.Q} drivers on ${LONG[si]}</b>. That covers <b>${frac}</b> ${LONG[si]}s without overtime. Rostering more would mean paying for drivers who sit idle; fewer would mean overtime and late stores.`:'Add past weeks to get a roster.';
   // risk
@@ -317,7 +323,9 @@ function render(){
 }
 // curve with draggable roster line
 function curve(P){
-  const d=P.days[sel],box=$('curve');box.innerHTML='';$('cTitle').textContent=LONG[sel];
+  const d=P.days[sel],box=$('curve');box.innerHTML='';$('cTitle').textContent=`${LONG[sel]}: how many drivers could be needed?`;
+  $('dSeg').innerHTML=DAYS.map((x,i)=>`<button data-i="${i}" class="${i===sel?'on':''}">${x}</button>`).join('');
+  $('dSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;render();});
   if(!d.ok){$('cstats').innerHTML='';return;}
   const W=560,H=230,m={l:14,r:14,t:20,b:34},lo=d.mu-3.5*Math.max(d.sd,1),hi=d.mu+3.5*Math.max(d.sd,1),sd=Math.max(d.sd,0.5);
   const X=v=>m.l+(v-lo)/(hi-lo)*(W-m.l-m.r),pk=pdf(0)/sd,Y=v=>H-m.b-v/pk*(H-m.t-m.b)*0.92;
@@ -386,6 +394,7 @@ document.querySelectorAll('.modal').forEach(mo=>mo.addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.hidden=true);});
 $('bReset').onclick=()=>{S=JSON.parse(JSON.stringify(EX));manual=manual.map(()=>null);played={n:0,you:0,avg:0};save();fillC();render();$('score').textContent='Simulate a random week and see what this roster costs compared with rostering just the average.';toast('Reset to the CO₂ planner data');};
 $('bPrint').onclick=()=>print();
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight'){sel=(sel+1)%6;render();}if(e.key==='ArrowLeft'){sel=(sel+5)%6;render();}});
 document.querySelectorAll('#srcSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.s;manual=manual.map(()=>null);save();render();});
 $('swing').addEventListener('change',e=>{let v=+e.target.value;if(e.target.value===''||!isFinite(v))v=EX.swing;S.swing=Math.max(0,Math.min(50,v));e.target.value=S.swing;manual=manual.map(()=>null);save();render();});
 addEventListener('storage',e=>{if(e.key==='edeka-co2-plan'&&S.mode==='planner'){render();toast('Updated from the CO₂ planner');}});
