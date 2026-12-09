@@ -237,7 +237,7 @@ footer a{color:#9cc4ff}
 <div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Tags: <span class="src e">EDEKA</span> from EDEKA or tool 1 · <span class="src s">Standard</span> course slides, law or norm · <span class="src a">Assumption</span> our estimate.</p></div>
 <div class="lower">
   <div class="glass"><h3>Numbers you can change</h3><table id="tPar"></table><p style="margin:12px 0 0"><button class="btn2" id="bReset">Reset all settings</button></p></div>
-  <div class="glass" style="margin-top:16px"><details><summary>Advanced: fixed values (read only)</summary><table id="tFix"></table></details></div>
+  <div class="glass" style="margin-top:16px"><details><summary>Advanced values (editable)</summary><p class="hint">Used in the calculation: standards, physical facts, or details that rarely change. You can change them; "Reset all settings" brings back the defaults.</p><table id="tFix"></table></details></div>
 </div>
 </div>
 
@@ -570,16 +570,16 @@ function render(rebuild=true){
     $('tAll').innerHTML=h; }
   if(rebuild){buildScene();newDay();}
 }
-const LIM={Ns:[1,30],palS:[0.2,10],W:[60,480],tU:[0.5,10],tS:[1,20],SLA:[15,240],pOT:[50,99.9],nMax:[1,6],bMax:[1,2]};
+const LIM={Ns:[1,30],palS:[0.2,10],W:[60,480],tU:[0.5,10],tS:[1,20],SLA:[15,240],pOT:[50,99.9],nMax:[1,6],bMax:[1,2],palL:[1,33],tUc:[0.2,10],prep:[0,60],cvw:[0,2],cva0:[0,3],cva1:[0,3],trans:[5,300],cvt:[0.01,1],buf1:[0,40],uMax:[50,99],cW:[0,200],cT:[0,500],cBay:[0,1000],cSlot:[0,500],cCage:[0,500]};
 function renderParams(){
   const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':'Assumption'}</span>`;
   let h='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
   SEDIT.forEach(k=>{const d=SDEF[k];h+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${SP[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;});
   $('tPar').innerHTML=h;
-  let f='<tr><th>Fixed value</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
-  for(const k in SDEF){if(SEDIT.includes(k))continue;const d=SDEF[k];f+=`<tr><td>${d.l}</td><td class="num">${d.v}</td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
+  let f='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
+  for(const k in SDEF){if(SEDIT.includes(k))continue;const d=SDEF[k];f+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${SP[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
   $('tFix').innerHTML=f;
-  $('tPar').querySelectorAll('input').forEach(i=>i.addEventListener('change',e=>{const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=SP[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['Ns','nMax','bMax'].includes(k))v=Math.round(v);e.target.value=v;SP[k]=v;D.n=Math.min(D.n,SP.nMax);D.b=Math.min(D.b,SP.bMax);if(mode==='best'){const b=bestFix();if(b)D={...b.D};}render();}));
+  document.querySelectorAll('#tPar input,#tFix input').forEach(i=>i.addEventListener('change',e=>{const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=SP[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['Ns','nMax','bMax'].includes(k))v=Math.round(v);e.target.value=v;SP[k]=v;D.n=Math.min(D.n,SP.nMax);D.b=Math.min(D.b,SP.bMax);if(mode==='best'){const b=bestFix();if(b)D={...b.D};}render();}));
 }
 document.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.st,d=+b.dataset.d;D[k]=Math.max(1,Math.min(k==='n'?SP.nMax:SP.bMax,D[k]+d));mode='custom';render();}));
 $('tSlots').addEventListener('click',()=>{D.slots=D.slots?0:1;mode='custom';render();});
