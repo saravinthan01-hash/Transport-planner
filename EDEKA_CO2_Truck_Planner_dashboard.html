@@ -518,6 +518,7 @@ function render(){
   const c=consts(), pl=plan(alphas,fuel), base=plan(DAYS.map(()=>P.a0/100),'diesel');
   const ch=checks(pl.rows), broken=ch.filter(x=>!x.ok).length;
   const avgA=alphas.reduce((s,a)=>s+a,0)/6; pl.avgA=avgA;
+  try{localStorage.setItem('edeka-co2-plan',JSON.stringify({ts:Date.now(),alpha:avgA,fuel,mode,feasible:!broken,shH:P.shH,sh:P.sh,fleet:P.fleet,days:pl.rows.map((r,i)=>({d:DAYS[i],hrs:r.hrs,D:r.D,trucks:r.trucks}))}));}catch(e){}
   const uniform=alphas.every(a=>Math.abs(a-alphas[0])<1e-9);
   const save=1-pl.co2/base.co2;
   $('alpha').value=Math.round(avgA*100);$('aRead').textContent=(uniform?'':'avg ')+fmt(avgA*100,0)+'%';
