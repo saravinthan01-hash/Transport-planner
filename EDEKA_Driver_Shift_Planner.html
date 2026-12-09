@@ -181,9 +181,9 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 <section class="glass mathbar">
   <h2>How the number is calculated <span class="mini" id="mathDay"></span></h2>
   <div class="tiles">
-    <div class="tile"><span>One idle driver costs (for 1 day)</span><b id="mCo"></b><i>C<sub>o</sub> = wage × hours</i></div>
+    <div class="tile"><span>One idle driver costs (for 1 day)</span><b id="mCo"></b><i id="mCof">C<sub>o</sub> = wage × hours</i></div>
     <div class="op">vs</div>
-    <div class="tile"><span>One missing driver costs (for 1 day)</span><b id="mCu"></b><i>C<sub>u</sub> = overtime + late tour</i></div>
+    <div class="tile"><span>One missing driver costs (for 1 day)</span><b id="mCu"></b><i id="mCuf">C<sub>u</sub> = overtime + late tour</i></div>
     <div class="op">→</div>
     <div class="tile"><span>Critical ratio</span><b id="mCR"></b><i>CR = C<sub>u</sub> ÷ (C<sub>u</sub> + C<sub>o</sub>)</i></div>
     <div class="op">→</div>
@@ -196,7 +196,7 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 <div class="row2">
   <section class="glass">
     <h2>Overtime or idle drivers: which costs more?</h2>
-    <p class="hint">Every plan risks two mistakes: drivers sitting idle (you pay them for nothing) or too few drivers (overtime and late stores). Move the slider to say how bad being short is for you.</p>
+    <p class="hint">Every plan risks two mistakes: drivers sitting idle (you pay them for nothing) or too few drivers (overtime and late stores). Move the slider to say how bad being short is for you. The slider changes the cost of a late store delivery, so the cost of a missing driver changes with it. "Reset everything" at the bottom brings back €453.</p>
     <div class="slabels"><span>← Overtime is cheap: plan fewer drivers</span><span>Late stores are costly: plan more drivers →</span></div>
     <input type="range" id="risk" min="30" max="95" step="1">
     <p class="say2" id="riskTxt"></p>
@@ -303,7 +303,7 @@ function render(){
   { const ds=P.days[sel];const lab=pl.live?`your last view of the planner (${fmt(pl.alpha*100)}% full trucks, ${pl.fuel==='lng'?'Bio-LNG':'diesel'}${pl.feasible?'':', not feasible'})`:`the planner's best plan (80% full trucks, diesel). Open the planner once to link it live`;
     $('srcLine').innerHTML=`From ${lab}. ${LONG[sel]}: <b>${fmt(pl.days[sel].hrs)} tour hours ÷ ${pl.shH} hours each driver works = ${fmt(pl.days[sel].hrs/pl.shH,1)} drivers</b> on average${S.busy[sel]?' (+10% busy)':''}.`; }
   // math strip
-  { const d=P.days[sel];$('mathDay').textContent='· '+LONG[sel];$('mCo').textContent='€'+fmt(P.Co);$('mCu').textContent='€'+fmt(P.Cu);$('mCR').textContent=fmt(P.CR,2);$('mZ').textContent=fmt(P.z,2);
+  { const d=P.days[sel];$('mathDay').textContent='· '+LONG[sel];$('mCo').textContent='€'+fmt(P.Co);$('mCof').innerHTML=`€${fmt(S.wage,2)} wage × ${fmt(S.hrs)} h = €${fmt(P.Co)}<br>(a full day paid, no work)`;$('mCuf').innerHTML=`overtime extra ${fmt(S.prem)}% of €${fmt(P.Co)} = €${fmt(S.wage*S.hrs*S.prem/100,1)}<br>+ late store delivery €${fmt(S.late)} = €${fmt(P.Cu)}`;$('mCu').textContent='€'+fmt(P.Cu);$('mCR').textContent=fmt(P.CR,2);$('mZ').textContent=fmt(P.z,2);
     if(d.ok){$('mQ').textContent=d.best.Q+' drivers';$('mQf').innerHTML=`μ + z·σ = ${fmt(d.mu,1)} ${P.z<0?'−':'+'} ${fmt(Math.abs(P.z),2)} × ${fmt(d.sd,1)} = ${fmt(d.mu+P.z*d.sd,1)} → ${d.best.Q}`;}
     document.querySelectorAll('.tile b').forEach(b=>{if(b.dataset.o!==b.textContent){b.dataset.o=b.textContent;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}}); }
   // cost split
