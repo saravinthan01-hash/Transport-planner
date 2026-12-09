@@ -153,13 +153,13 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 </div>
 
 <section class="hero glass">
-  <div class="hhead"><h1>Next week's driver roster</h1><div class="total"><span id="tot" class="num">0</span><small>driver shifts</small><span class="tsep"></span><span id="totT" class="num tt">0</span><small id="totTs">trucks on the busiest day</small></div></div>
+  <div class="hhead"><h1>Next week's driver plan</h1><div class="total"><span id="tot" class="num">0</span><small>driver days in the week</small><span class="tsep"></span><span id="totT" class="num tt">0</span><small id="totTs">trucks on the busiest day</small></div></div>
   <p class="say" id="say"></p>
   <div class="legend"><span><i class="lg avg"></i>drivers needed on an average day</span><span><i class="lg sp"></i>spare drivers added for busy days</span><span class="mini">Click a day to see its details below</span></div>
   <div class="days" id="days"></div>
   <div class="playbar">
     <button class="pri big" id="bPlay"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg> Test with a random week</button>
-    <div class="score" id="score">Real weeks never match the average. Press to invent a random week and see, day by day, whether this roster has drivers left over or is short.</div>
+    <div class="score" id="score">Real weeks never match the average. Press to invent a random week and see, day by day, whether this plan has drivers left over or is short.</div>
   </div>
 </section>
 
@@ -180,32 +180,32 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 <section class="glass mathbar">
   <h2>How the number is calculated <span class="mini" id="mathDay"></span></h2>
   <div class="tiles">
-    <div class="tile"><span>Idle driver costs</span><b id="mCo"></b><i>C<sub>o</sub> = wage × hours</i></div>
+    <div class="tile"><span>One idle driver costs (for 1 day)</span><b id="mCo"></b><i>C<sub>o</sub> = wage × hours</i></div>
     <div class="op">vs</div>
-    <div class="tile"><span>Missing driver costs</span><b id="mCu"></b><i>C<sub>u</sub> = overtime + late tour</i></div>
+    <div class="tile"><span>One missing driver costs (for 1 day)</span><b id="mCu"></b><i>C<sub>u</sub> = overtime + late tour</i></div>
     <div class="op">→</div>
     <div class="tile"><span>Critical ratio</span><b id="mCR"></b><i>CR = C<sub>u</sub> ÷ (C<sub>u</sub> + C<sub>o</sub>)</i></div>
     <div class="op">→</div>
     <div class="tile"><span>z (normal table)</span><b id="mZ"></b><i>z = NORMSINV(CR)</i></div>
     <div class="op">→</div>
-    <div class="tile hi"><span>Roster Q*</span><b id="mQ"></b><i id="mQf"></i></div>
+    <div class="tile hi"><span>Drivers to plan (Q*)</span><b id="mQ"></b><i id="mQf"></i></div>
   </div>
 </section>
 
 <div class="row2">
   <section class="glass">
     <h2>Overtime or idle drivers: which costs more?</h2>
-    <p class="hint">Every roster risks two mistakes: drivers sitting idle (you pay them for nothing) or too few drivers (overtime and late stores). Move the slider to say how bad being short is for you.</p>
-    <div class="slabels"><span>← Overtime is cheap: roster fewer</span><span>Late stores are costly: roster more →</span></div>
+    <p class="hint">Every plan risks two mistakes: drivers sitting idle (you pay them for nothing) or too few drivers (overtime and late stores). Move the slider to say how bad being short is for you.</p>
+    <div class="slabels"><span>← Overtime is cheap: plan fewer drivers</span><span>Late stores are costly: plan more drivers →</span></div>
     <input type="range" id="risk" min="30" max="95" step="1">
     <p class="say2" id="riskTxt"></p>
     <button class="link" id="bCosts">Edit costs ▸</button>
     <div id="costBox" class="costbox" hidden>
       <label>Driver wage <span><input type="number" id="cWage" step="0.5" min="1"> € / h</span></label>
-      <label>Hours per shift <span><input type="number" id="cHrs" step="0.5" min="1" max="15"> h</span></label>
+      <label>Hours in one driver's working day <span><input type="number" id="cHrs" step="0.5" min="1" max="15"> h</span></label>
       <label>Overtime premium <span><input type="number" id="cPrem" step="5" min="0"> %</span></label>
       <label>Cost of a late tour <span><input type="number" id="cLate" step="10" min="0"> €</span></label>
-      <label>Most shifts possible per day <span><input type="number" id="cMax" step="1" min="1"></span></label>
+      <label>Most drivers available on one day <span><input type="number" id="cMax" step="1" min="1"></span></label>
       <p class="mini" id="costTxt"></p>
     </div>
     <div class="split" id="split"></div>
@@ -214,10 +214,10 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
   <section class="glass" id="curveCard">
     <div class="chead"><h2 id="cTitle">Saturday</h2><button id="bSnap" class="small">Back to best</button></div>
     <div class="seg dseg" id="dSeg"></div>
-    <p class="hint">The curve shows how many drivers this day might need: the middle is most likely, the edges are rare. The yellow line is your roster: <b class="g">green</b> = days you have enough, <b class="r">red</b> = days you are short. Drag the line to try another number.</p>
+    <p class="hint">The curve shows how many drivers this day might need: the middle is most likely, the edges are rare. The yellow line is your plan: <b class="g">green</b> = days you have enough, <b class="r">red</b> = days you are short. Drag the line to try another number.</p>
     <div id="curve"></div>
     <div class="cstats" id="cstats"></div>
-    <div class="nb"><b>Why this number?</b> <span class="mini">Expected cost of the roster and its neighbours</span><div class="scroll"><table id="tNb"></table></div></div>
+    <div class="nb"><b>Why this number?</b> <span class="mini">Expected cost of this number of drivers, and of one or two more or fewer</span><div class="scroll"><table id="tNb"></table></div></div>
   </section>
 </div>
 
@@ -229,15 +229,15 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
   <button class="x" data-close>×</button>
   <h2>How it works</h2>
   <ol class="how">
-    <li><b>Average need (μ).</b> From the CO₂ Truck Planner: tour hours that day ÷ 9 h per shift. Or from your past weeks. The swing (σ) is how much a day varies.</li>
+    <li><b>Average need (μ).</b> From the CO₂ Truck Planner: tour hours that day ÷ 9 hours (one driver's working day). Or from your past weeks. The swing (σ) is how much a day varies.</li>
     <li><b>Weigh the two mistakes.</b> An idle driver costs <b id="hCo"></b>. A missing driver costs <b id="hCu"></b> (overtime + late tour).</li>
-    <li><b>Find the balance.</b> Critical ratio = <span id="hCR"></span>. Roster so that you are covered on that share of days: roster = μ + z × σ, with z = <span id="hZ"></span>.</li>
+    <li><b>Find the balance.</b> Critical ratio = <span id="hCR"></span>. Plan enough drivers to be covered on that share of days: drivers = μ + z × σ, with z = <span id="hZ"></span>.</li>
   </ol>
-  <p class="mini">This is the newsvendor model: decide once, before demand is known, and leftovers (idle shifts) cannot be saved for later.</p>
+  <p class="mini">This is the newsvendor model: decide once, before demand is known, and leftovers (drivers with no work that day) cannot be saved for later.</p>
 </div></div>
 <div class="modal" id="mData" hidden><div class="mbox glass wide">
   <button class="x" data-close>×</button>
-  <h2>Past weeks: driver shifts needed</h2>
+  <h2>Past weeks: drivers needed each day</h2>
   <p class="hint">Type over the numbers or paste rows from Excel below. Leave a cell empty for an unusual week.</p>
   <div class="scroll"><table id="tHist"></table></div>
   <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="bAdd" class="small">+ Week</button><button id="bDel" class="small">− Week</button></p>
@@ -295,28 +295,28 @@ function render(){
   tween($('tot'),tot);
   const pl=getPlan(),spt=pl.sh||2,fleet=pl.fleet||100;let maxT=0,maxI=0;
   P.days.forEach((d,i)=>{if(!d.ok)return;const t=Math.ceil(d.Q/spt);$('t'+i).innerHTML=`= <b>${t}</b> trucks`;if(t>maxT){maxT=t;maxI=i;}});
-  tween($('totT'),maxT);$('totTs').textContent=`of ${fleet} trucks on ${LONG[maxI]} (${spt} shifts per truck)`;
+  tween($('totT'),maxT);$('totTs').textContent=`of ${fleet} trucks on ${LONG[maxI]} (each truck is driven by ${spt} drivers a day, one after the other)`;
   // source strip
   document.querySelectorAll('#srcSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===S.mode));
   $('srcPlanner').hidden=S.mode!=='planner';$('srcHistory').hidden=S.mode!=='history';$('swing').value=S.swing;
   { const ds=P.days[sel];const lab=pl.live?`your last view of the planner (${fmt(pl.alpha*100)}% full trucks, ${pl.fuel==='lng'?'Bio-LNG':'diesel'}${pl.feasible?'':', not feasible'})`:`the planner's best plan (80% full trucks, diesel). Open the planner once to link it live`;
-    $('srcLine').innerHTML=`From ${lab}. ${LONG[sel]}: <b>${fmt(pl.days[sel].hrs)} tour hours ÷ ${pl.shH} h per shift = ${fmt(pl.days[sel].hrs/pl.shH,1)} shifts</b> on average${S.busy[sel]?' (+10% busy)':''}.`; }
+    $('srcLine').innerHTML=`From ${lab}. ${LONG[sel]}: <b>${fmt(pl.days[sel].hrs)} tour hours ÷ ${pl.shH} hours each driver works = ${fmt(pl.days[sel].hrs/pl.shH,1)} drivers</b> on average${S.busy[sel]?' (+10% busy)':''}.`; }
   // math strip
   { const d=P.days[sel];$('mathDay').textContent='· '+LONG[sel];$('mCo').textContent='€'+fmt(P.Co);$('mCu').textContent='€'+fmt(P.Cu);$('mCR').textContent=fmt(P.CR,2);$('mZ').textContent=fmt(P.z,2);
-    if(d.ok){$('mQ').textContent=d.best.Q+' shifts';$('mQf').innerHTML=`μ + z·σ = ${fmt(d.mu,1)} ${P.z<0?'−':'+'} ${fmt(Math.abs(P.z),2)} × ${fmt(d.sd,1)} = ${fmt(d.mu+P.z*d.sd,1)} → ${d.best.Q}`;}
+    if(d.ok){$('mQ').textContent=d.best.Q+' drivers';$('mQf').innerHTML=`μ + z·σ = ${fmt(d.mu,1)} ${P.z<0?'−':'+'} ${fmt(Math.abs(P.z),2)} × ${fmt(d.sd,1)} = ${fmt(d.mu+P.z*d.sd,1)} → ${d.best.Q}`;}
     document.querySelectorAll('.tile b').forEach(b=>{if(b.dataset.o!==b.textContent){b.dataset.o=b.textContent;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}}); }
   // cost split
   { const ok=P.days.filter(d=>d.ok),idle=ok.reduce((a,d)=>a+d.cur.over,0)*P.Co,short=ok.reduce((a,d)=>a+d.cur.under,0)*P.Cu,tt=idle+short||1;
-    $('split').innerHTML=`<div class="sh"><b>Where the money goes: €${fmt(idle+short)} a week</b><div class="mini">Average cost of the two mistakes with this roster</div></div><div class="sbar"><i style="width:${idle/tt*100}%" class="si"></i><i style="width:${short/tt*100}%" class="ss"></i></div><div class="sl"><span><i class="dot si"></i>Idle drivers €${fmt(idle)}</span><span><i class="dot ss"></i>Overtime + late tours €${fmt(short)}</span></div>`; }
+    $('split').innerHTML=`<div class="sh"><b>Where the money goes: €${fmt(idle+short)} a week</b><div class="mini">Average cost of the two mistakes with this plan</div></div><div class="sbar"><i style="width:${idle/tt*100}%" class="si"></i><i style="width:${short/tt*100}%" class="ss"></i></div><div class="sl"><span><i class="dot si"></i>Idle drivers €${fmt(idle)}</span><span><i class="dot ss"></i>Overtime + late tours €${fmt(short)}</span></div>`; }
   const key=P.days.map(d=>d.Q).join(',');if(key!==window._lastKey&&!playing){document.querySelectorAll('.res').forEach(r=>{r.className='res';r.textContent='';});window._lastKey=key;}
   const s=P.days[sel].ok?P.days[sel]:P.days.find(d=>d.ok);const si=P.days.indexOf(s);
   const share=Math.round(P.CR*10)/10;const frac=share>=0.65&&share<=0.7?'2 of every 3':`${fmt(P.CR*100)}% of`;
-  $('say').innerHTML=s?`Roster <b>${s.Q} drivers on ${LONG[si]}</b>. That covers <b>${frac}</b> ${LONG[si]}s without overtime. Rostering more would mean paying for drivers who sit idle; fewer would mean overtime and late stores.`:'Add past weeks to get a roster.';
+  $('say').innerHTML=s?`Plan <b>${s.Q} drivers on ${LONG[si]}</b>. That covers <b>${frac}</b> ${LONG[si]}s without overtime. Planning more would mean paying for drivers who sit idle; fewer would mean overtime and late stores.`:'Add past weeks to get a plan.';
   // risk
   $('risk').value=Math.round(P.CR*100);
-  const lvl=P.CR<0.5?'Being short is cheap, so the roster stays <b>below</b> the average.':P.CR<0.75?'Being short costs about '+fmt(P.Cu/P.Co,1)+'× more than an idle driver, so you roster a <b>few spare</b> drivers.':'Being short is very costly, so you roster <b>many spare</b> drivers.';
+  const lvl=P.CR<0.5?'Being short is cheap, so the plan stays <b>below</b> the average.':P.CR<0.75?'Being short costs about '+fmt(P.Cu/P.Co,1)+'× more than an idle driver, so you plan a <b>few spare</b> drivers.':'Being short is very costly, so you plan <b>many spare</b> drivers.';
   $('riskTxt').innerHTML=`Covered on <b>${fmt(P.CR*100)}%</b> of days. ${lvl}`;
-  $('costTxt').textContent=`Idle driver €${fmt(P.Co)} per shift · missing driver €${fmt(P.Cu)} per shift`;
+  $('costTxt').textContent=`A driver with no work costs €${fmt(P.Co)} for the day (paid but not needed) · A missing driver costs €${fmt(P.Cu)} for the day (overtime pay + a late store delivery)`;
   $('hCo').textContent='€'+fmt(P.Co);$('hCu').textContent='€'+fmt(P.Cu);$('hCR').textContent=`${fmt(P.Cu)} ÷ (${fmt(P.Cu)} + ${fmt(P.Co)}) = ${fmt(P.CR,2)}`;$('hZ').textContent=fmt(P.z,2);
   $('dataTxt').textContent=`${S.hist.length} weeks · ${S.src}`;
   curve(P);
@@ -336,7 +336,7 @@ function curve(P){
   el('path',{d:pts.map((q,k)=>(k?'L':'M')+X(q[0])+','+Y(q[1])).join(''),fill:'none',stroke:'#C8D2DE','stroke-width':1.5},svg);
   el('line',{x1:m.l,x2:W-m.r,y1:Y(0),y2:Y(0),stroke:'rgba(255,255,255,.15)'},svg);
   for(let k=Math.ceil(lo/5)*5;k<=hi;k+=5)el('text',{x:X(k),y:H-m.b+16,'text-anchor':'middle','font-size':11,fill:'#7f8b99'},svg).textContent=k;
-  el('text',{x:W/2,y:H-3,'text-anchor':'middle','font-size':11,fill:'#7f8b99'},svg).textContent='driver shifts needed on a '+LONG[sel];
+  el('text',{x:W/2,y:H-3,'text-anchor':'middle','font-size':11,fill:'#7f8b99'},svg).textContent='drivers needed on a '+LONG[sel];
   el('line',{x1:X(d.mu),x2:X(d.mu),y1:Y(pk),y2:Y(0),stroke:'#98A2AE','stroke-dasharray':'3 4'},svg);
   el('text',{x:X(d.mu),y:m.t-6,'text-anchor':'middle','font-size':11,fill:'#98A2AE'},svg).textContent='average '+fmt(d.mu);
   const line=el('g',{class:'drag'},svg);
@@ -351,7 +351,7 @@ function curve(P){
     const e=ec(Q,d.mu,d.sd,P.Co,P.Cu),gap=e.c-d.best.c;
     $('cstats').innerHTML=`<div><b class="g">${fmt(e.p*100)}%</b><span>days covered</span></div><div><b>${fmt(e.over,1)}</b><span>idle drivers (avg)</span></div><div><b class="r">${fmt(e.under,1)}</b><span>missing drivers (avg)</span></div><div><b>€${fmt(e.c)}</b><span>${Q===d.best.Q?'expected cost · best':'expected cost · +€'+fmt(gap)+' vs best'}</span></div>`;};
   draw(d.Q);
-  { let h='<tr><th>Roster</th><th>Days covered</th><th>Idle (avg)</th><th>Short (avg)</th><th>Expected cost</th></tr>';
+  { let h='<tr><th>Drivers planned</th><th>Days covered</th><th>Idle (avg)</th><th>Short (avg)</th><th>Expected cost</th></tr>';
     for(let Q=d.best.Q-2;Q<=d.best.Q+2;Q++){if(Q<0)continue;const e=ec(Q,d.mu,d.sd,P.Co,P.Cu);h+=`<tr class="${Q===d.best.Q?'bst':''}"><td>${Q}${Q===d.best.Q?' ✓ best':''}</td><td>${fmt(e.p*100)}%</td><td>${fmt(e.over,1)}</td><td>${fmt(e.under,1)}</td><td>€${fmt(e.c)}${Q===d.best.Q?'':' <span class="mini">(+€'+fmt(e.c-d.best.c)+')</span>'}</td></tr>`;}
     $('tNb').innerHTML=h; }
   let drag=false;const toQ=ev=>{const r=svg.getBoundingClientRect(),v=lo+((ev.clientX-r.left)/r.width*W-m.l)/(W-m.l-m.r)*(hi-lo);return Math.max(0,Math.round(Math.max(lo,Math.min(hi,v))));};
@@ -370,7 +370,7 @@ $('bPlay').onclick=async()=>{if(playing)return;playing=true;$('bPlay').disabled=
     document.querySelector(`.day[data-i="${i}"]`).classList.add('flash');setTimeout(()=>document.querySelector(`.day[data-i="${i}"]`).classList.remove('flash'),400);
     await new Promise(res=>setTimeout(res,matchMedia('(prefers-reduced-motion: reduce)').matches?0:330));}
   played.n++;played.you+=you;played.avg+=avg;
-  $('score').innerHTML=`This week: your roster <b>€${fmt(you)}</b> · average roster <b>€${fmt(avg)}</b><br><span class="mini">After ${played.n} week${played.n>1?'s':''}: you ${played.avg>=played.you?'saved':'lost'} <b class="${played.avg>=played.you?'g':'r'}">€${fmt(Math.abs(played.avg-played.you))}</b> vs rostering the average (cost of idle + missing drivers)</span>`;
+  $('score').innerHTML=`This week: your plan <b>€${fmt(you)}</b> · planning just the average <b>€${fmt(avg)}</b><br><span class="mini">After ${played.n} week${played.n>1?'s':''}: you ${played.avg>=played.you?'saved':'lost'} <b class="${played.avg>=played.you?'g':'r'}">€${fmt(Math.abs(played.avg-played.you))}</b> vs planning just the average (cost of idle + missing drivers)</span>`;
   playing=false;$('bPlay').disabled=false;};
 // risk slider -> late cost
 $('risk').addEventListener('input',e=>{const CR=+e.target.value/100,Co=S.wage*S.hrs,Cu=Co*CR/(1-CR);S.late=Math.max(0,Math.round(Cu-Co*S.prem/100));
@@ -392,7 +392,7 @@ $('bPaste').onclick=()=>{const r=parseRows($('pasteTxt').value);if(!r.length){$(
 $('bData').onclick=()=>{renderHist();$('mData').hidden=false;};$('bHow').onclick=()=>{$('mHow').hidden=false;};
 document.querySelectorAll('.modal').forEach(mo=>mo.addEventListener('click',e=>{if(e.target===mo||e.target.hasAttribute('data-close'))mo.hidden=true;}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.hidden=true);});
-$('bReset').onclick=()=>{S=JSON.parse(JSON.stringify(EX));manual=manual.map(()=>null);played={n:0,you:0,avg:0};save();fillC();render();$('score').textContent='Simulate a random week and see what this roster costs compared with rostering just the average.';toast('Reset to the CO₂ planner data');};
+$('bReset').onclick=()=>{S=JSON.parse(JSON.stringify(EX));manual=manual.map(()=>null);played={n:0,you:0,avg:0};save();fillC();render();$('score').textContent='Simulate a random week and see what this plan costs compared with planning just the average.';toast('Reset to the CO₂ planner data');};
 $('bPrint').onclick=()=>print();
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight'){sel=(sel+1)%6;render();}if(e.key==='ArrowLeft'){sel=(sel+5)%6;render();}});
 document.querySelectorAll('#srcSeg button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.s;manual=manual.map(()=>null);save();render();});
