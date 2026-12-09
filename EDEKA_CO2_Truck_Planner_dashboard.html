@@ -207,7 +207,7 @@ footer a{color:#9cc4ff}
   <div class="glass"><h3>The 4 constraints in plain words</h3>
     <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
       <li><b style="color:var(--ink)">No out-of-stock:</b> every store gets 100% of its daily order.</li>
-      <li><b style="color:var(--ink)">Healthy load:</b> no truck planned above <b class="umaxTxt">90</b>% full, so extra orders still fit.</li>
+      <li><b style="color:var(--ink)">Healthy load (safety check):</b> no truck planned above <b class="umaxTxt">90</b>% full, so extra orders still fit. Full trucks are planned at 85%, so this only stops a setting from overfilling trucks; it does not shape the best plan.</li>
       <li><b style="color:var(--ink)">Keep LTL:</b> at least <b class="minLTxt">15</b>% of pallets on part-full trucks for urgent top-ups.</li>
       <li><b style="color:var(--ink)">Driver time:</b> max 9 h per driver shift (EU law 561/2006); the fleet must cover all tours.</li>
     </ol>
@@ -217,6 +217,10 @@ footer a{color:#9cc4ff}
       <li>Ordered vs delivered pallets (warehouse system)</li><li>Loaded pallets ÷ 33</li><li>Share of LTL in the daily plan</li><li>Driver tachograph</li></ol></div>
   </div>
   <div class="glass" style="margin-top:16px;max-height:560px;overflow:auto"><table id="tCon"></table></div>
+  <div class="glass" style="margin-top:16px"><h3>What if the LTL minimum changes? (sensitivity)</h3>
+    <p class="hint">The <b class="minLTxt">15</b>% minimum on part-full trucks is an assumption, and it sets the best plan: best share on full trucks = 100% − the minimum. This table re-runs the optimisation for other minimums. Your current setting is highlighted.</p>
+    <div style="overflow-x:auto"><table id="tSens"></table></div>
+    <p class="mini" id="sensNote" style="margin-top:8px"></p></div>
 </div>
 </div>
 
@@ -523,7 +527,7 @@ function render(){
   $('kTrs').textContent=`busiest day · ${P.fleet-pl.trucks} of ${P.fleet} spare · today ${base.trucks}`;
   const top=pl.rows.map((r,i)=>({d:DAYS[i],t:r.trucks,p:r.D})).sort((a,b)=>b.t-a.t).slice(0,3);
   $('dayList').innerHTML=top.map(t=>`<div class="r"><b>${t.d}</b><span style="color:var(--mut)">${fmt(t.p,0)} pallets</span><span class="v">${t.t} trucks</span></div>`).join('');
-  const names=['No out-of-stock','Healthy load','Keep LTL','Driver time'];
+  const names=['No out-of-stock','Healthy load (safety check)','Keep LTL','Driver time'];
   const detail=[`${fmt(pl.rows[3].D,0)} pallets delivered (Thu)`,`fullest truck ${fmt(Math.max(P.uF*(avgA>0),...pl.rows.map(r=>r.lL*100)),0)}% of max ${P.uMax}%`,`LTL ${fmt((1-avgA)*100,0)}% (min ${P.minL}%)`,`${fmt(Math.max(...pl.rows.map(r=>r.hrs)),0)} of ${fmt(P.fleet*P.sh*P.shH,0)} tour hours`];
   $('freshInfo').innerHTML=`Info (not a constraint): food is on the truck ${fmt(Math.max(...pl.rows.map(r=>r.fresh)),0)} min on average · temperature-controlled trucks, max 2 stops per tour`;
   $('ruleList').innerHTML=[1,2,3,4].map(k=>{const ok=ch.filter(x=>x.k===k).every(x=>x.ok);return `<div class="r"><span class="st ${ok?'ok':'no'}">${ok?'OK':'Broken'}</span><span class="t">${k}. ${names[k-1]}</span><span class="n">${detail[k-1]}</span></div>`;}).join('');
@@ -555,8 +559,16 @@ function render(){
   h+=`<tr class="grp"><td>Week</td><td></td><td class="num">${fmt(S_('D'),0)}</td><td></td><td class="num">${fmt(S_('x'),0)}</td><td class="num">${fmt(S_('y'),0)}</td><td class="num">${fmt(S_('nF'),0)}</td><td class="num">${fmt(S_('nL'),0)}</td><td class="num">${fmt(pl.co2,2)}</td><td class="num">${pl.trucks}</td></tr>`;
   $('tDec').innerHTML=h;
   $('tDec').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{animCharts=false;alphas[+e.target.dataset.day]=Math.max(0,Math.min(100,+e.target.value||0))/100;mode='custom';render();}));
+  { const keep=P.minL,base0=plan(DAYS.map(()=>P.a0/100),'diesel').co2,vals=[...new Set([0,5,10,15,20,25,30,Math.round(keep*10)/10])].sort((a,b)=>a-b),rows=[];
+    for(const m of vals){P.minL=m;const bb=best(fuel);if(bb.some(v=>v===null)){rows.push({m,na:true});continue;}const q=plan(bb,fuel);rows.push({m,a:bb.reduce((s,v)=>s+v,0)/6,co2:q.co2,tr:q.trucks});}
+    P.minL=keep;const mx=Math.max(...rows.filter(r=>!r.na).map(r=>r.co2),base0);
+    let h='<tr><th class="num">Min. on LTL</th><th class="num">Best share on full trucks</th><th>CO₂ per week</th><th class="num">t CO₂</th><th class="num">vs today</th><th class="num">Saved per year</th><th class="num">Trucks (busiest day)</th></tr>';
+    rows.forEach(r=>{const cur=Math.abs(r.m-keep)<1e-9;if(r.na){h+=`<tr><td class="num">${fmt(r.m,0)}%</td><td colspan="6">no plan keeps all 4 constraints</td></tr>`;return;}
+      h+=`<tr${cur?' class="grp"':''}><td class="num">${fmt(r.m,r.m%1?1:0)}%${cur?' (now)':''}</td><td class="num">${fmt(r.a*100,0)}%</td><td style="width:32%"><div style="height:10px;border-radius:99px;background:rgba(255,255,255,.08)"><div style="height:10px;border-radius:99px;width:${(r.co2/mx*100).toFixed(1)}%;background:${cur?'var(--yel)':'var(--blue)'}"></div></div></td><td class="num">${fmt(r.co2,1)}</td><td class="num">−${fmt((1-r.co2/base0)*100,1)}%</td><td class="num">${fmt((base0-r.co2)*P.wk,0)} t</td><td class="num">${r.tr}</td></tr>`;});
+    $('tSens').innerHTML=h;const r5=rows.filter(r=>!r.na);
+    $('sensNote').textContent=r5.length>1?`Each 5 points more on LTL costs about ${fmt((r5[r5.length-1].co2-r5[0].co2)/((r5[r5.length-1].m-r5[0].m)/5),1)} t CO₂ a week. Today (${fmt(P.a0,0)}% on full trucks): ${fmt(base0,1)} t.`:''; }
   $('objVal').textContent=fmt(pl.co2,2)+' t CO₂ per week';
-  const desc={1:'No out-of-stock: delivered = demand',2:'Healthy load: fullest truck',3:'Keep LTL: LTL pallets ≥ minimum',4:'Driver time: tour hours ≤ fleet × shifts × 9 h'};
+  const desc={1:'No out-of-stock: delivered = demand',2:'Healthy load (safety check): fullest truck',3:'Keep LTL: LTL pallets ≥ minimum',4:'Driver time: tour hours ≤ fleet × shifts × 9 h'};
   let t='<tr><th>#</th><th>Constraint</th><th>Day</th><th class="num">Left side</th><th>Sign</th><th class="num">Right side</th><th>Unit</th><th class="num">Broken? (0/1)</th></tr>';
   [1,2,3,4].forEach(k=>{t+=`<tr class="grp"><td>${k}</td><td colspan="7">${desc[k]}</td></tr>`;ch.filter(x=>x.k===k).forEach(x=>{const dp=x.u==='min'||x.u==='% full'?1:0;t+=`<tr><td></td><td></td><td>${x.day}</td><td class="num">${fmt(x.lhs,dp)}</td><td>${x.s}</td><td class="num">${fmt(x.rhs,dp)}</td><td>${x.u}</td><td class="num ${x.ok?'f0':'f1'}">${x.ok?0:1}</td></tr>`;});});
   t+=`<tr class="grp"><td colspan="7">Sum of flags</td><td class="num">${broken}</td></tr>`;$('tCon').innerHTML=t;
