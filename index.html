@@ -1,27 +1,59 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EDEKA Truck Ops: simulators</title>
+<title>EDEKA Truck Ops: the Lauenau transport planner's weekly plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@300;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#123150 0,#071422 60%);color:#EEF3FA;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:64px 20px;box-sizing:border-box}
-h1{font-family:Sora,sans-serif;font-weight:600;font-size:34px;margin:0 0 8px}h1 span{color:#FFD500}
-p.sub{color:#929AA4;margin:0 0 40px;text-align:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;max-width:860px;width:100%}
-a.card{display:block;text-decoration:none;color:inherit;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:26px;transition:.2s}
+body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#123150 0,#071422 60%);color:#EEF3FA;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:56px 20px;box-sizing:border-box}
+h1{font-family:Sora,sans-serif;font-weight:600;font-size:34px;margin:0 0 10px;text-align:center}h1 span{color:#FFD500}
+.decision{max-width:860px;text-align:center;font-size:19px;line-height:1.5;margin:0 0 8px}.decision b{color:#FFD500;font-weight:600}
+p.sub{color:#929AA4;margin:0 0 34px;text-align:center}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch;max-width:1040px;width:100%}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#929AA4;font-size:12px;text-align:center;width:92px}
+.arrow b{font-size:26px;color:#FFD500;line-height:1}
+a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px;transition:.2s}
 a.card:hover{border-color:#FFD500;transform:translateY(-3px);background:rgba(255,255,255,.08)}
 .tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4C9BFF}
-h2{font-family:Sora,sans-serif;font-weight:600;font-size:21px;margin:8px 0 10px}
-.card p{color:#929AA4;line-height:1.5;margin:0 0 16px}.go{color:#FFD500;font-weight:600}
-footer{margin-top:48px;color:#929AA4;font-size:13px}
+h2{font-family:Sora,sans-serif;font-weight:600;font-size:20px;margin:6px 0 8px}
+.q{color:#EEF3FA;line-height:1.45;margin:0 0 12px}
+dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}dt{color:#929AA4}dd{margin:0;color:#C8D2DE}
+.go{color:#FFD500;font-weight:600;margin-top:auto}
+.dl{font-size:13px;color:#929AA4;margin:-4px 0 10px}.dl .xl{color:#C8D2DE;text-decoration:underline;cursor:pointer}
+.how{max-width:1040px;width:100%;margin-top:30px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 24px;box-sizing:border-box}
+.how h3{font-family:Sora,sans-serif;font-weight:600;margin:0 0 10px;font-size:18px}.how ol{margin:0;padding-left:20px;line-height:1.6;color:#C8D2DE}.how b{color:#EEF3FA}
+footer{margin-top:36px;color:#929AA4;font-size:13px;text-align:center}
+@media(max-width:900px){.chain{grid-template-columns:1fr}.arrow{width:auto;flex-direction:row;gap:8px}.arrow b{transform:rotate(90deg)}}
 </style></head><body>
 <h1><span>EDEKA</span> Truck Ops</h1>
-<p class="sub">Two interactive simulators for the Lauenau logistics centre (EDEKA Minden-Hannover)</p>
-<div class="grid">
-<a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag">Part 1 · Transport</div><h2>CO&#8322; Truck Planner</h2><p>Find the share of full trucks (FTL vs LTL) that cuts CO&#8322; without hurting freshness or causing out-of-stocks.</p><span class="go">Open planner &rarr;</span></a>
-<a class="card" href="EDEKA_Store_Flow_Simulator.html"><div class="tag">Part 2 · Store delivery</div><h2>Store Flow Simulator</h2><p>Follow a truck from Lauenau to one supermarket: buffers, unloading bay, workers, Little's Law and Kingman.</p><span class="go">Open simulator &rarr;</span></a>
-<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag">Part 3 · Drivers</div><h2>Driver Shift Planner</h2><p>How many drivers to plan each day when demand is uncertain. Newsvendor model, linked live to the CO&#8322; planner.</p><p style="margin-top:6px"><span onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Driver_Planner.xlsx'" style="text-decoration:underline;cursor:pointer">Excel</span> &middot; <span onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Driver_Planner_guide.docx'" style="text-decoration:underline;cursor:pointer">Guide</span></p><span class="go">Open planner &rarr;</span></a>
+<p class="decision">Our tool helps the <b>Lauenau transport planner</b> decide, every week, <b>how to load the trucks, how many drivers to plan and how much buffer each store delivery needs</b>, and how to react when something goes wrong.</p>
+<p class="sub">EDEKA Minden-Hannover · Lauenau logistics centre · about 600 stores · Mon–Sat. Study project, not an official EDEKA tool.</p>
 
+<div class="chain">
+<a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag">Step 1 · Load the trucks</div><h2>CO&#8322; Truck Planner</h2>
+<p class="q">What share of pallets should go on full trucks to cut CO&#8322; without missing a delivery?</p>
+<dl><dt>Course tool</dt><dd>Linear programme (Solver)</dd><dt>Answer</dt><dd>80% full trucks, &minus;11% CO&#8322;</dd><dt>Disruption</dt><dd>Drivers missing, extra demand, detours</dd></dl>
+<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_CO2_Truck_Planner.xlsx'">Download Excel</span></div>
+<span class="go">Open step 1 &rarr;</span></a>
+<div class="arrow"><b>&rarr;</b>tour hours per day</div>
+<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag">Step 2 · Plan the drivers</div><h2>Driver Shift Planner</h2>
+<p class="q">How many drivers should we plan each day when the real need is never exactly known?</p>
+<dl><dt>Course tool</dt><dd>Newsvendor (critical ratio, Q* = &mu; + z&sigma;)</dd><dt>Answer</dt><dd>171 drivers on Saturday</dd><dt>Disruption</dt><dd>Drivers absent, extra tours, unpredictable days</dd></dl>
+<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Driver_Planner.xlsx'">Download Excel</span></div>
+<span class="go">Open step 2 &rarr;</span></a>
+<div class="arrow"><b>&rarr;</b>trucks leave Lauenau</div>
+<a class="card" href="EDEKA_Store_Flow_Simulator.html"><div class="tag">Step 3 · Arrive at the store</div><h2>Store Flow Simulator</h2>
+<p class="q">How much extra time should a truck get for traffic, and which store setup unloads it fast?</p>
+<dl><dt>Course tool</dt><dd>Capacity, Little's Law, Kingman, time buffer (z&sigma;)</dd><dt>Answer</dt><dd>14 min buffer, time slots + roll cages, 32 min at the store</dd><dt>Disruption</dt><dd>Worker absent, truck delayed, extra deliveries</dd></dl>
+<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Store_Flow_Simulator.xlsx'">Download Excel</span></div>
+<span class="go">Open step 3 &rarr;</span></a>
 </div>
-<footer>Study project. Not an official EDEKA tool.</footer>
+
+<div class="how"><h3>How to use it (2 minutes)</h3><ol>
+<li><b>Step 1:</b> open the CO&#8322; Truck Planner and press <b>Find the best plan</b>. It saves the plan for step 2.</li>
+<li><b>Step 2:</b> open the Driver Shift Planner. It reads the tour hours from step 1 and shows how many drivers to plan each day.</li>
+<li><b>Step 3:</b> open the Store Flow Simulator and press <b>Find the best fix</b> to see the buffer and store setup for each delivery.</li>
+<li><b>Something goes wrong?</b> Press the red <b>Disruption switch</b> in any tool. Set what is happening (for example 20% of drivers missing) and the tool shows the best response.</li>
+<li>Every box, slider and switch is yours to change. Every number has its source or is marked as an estimate.</li>
+</ol></div>
+<footer>Esade · Operational Excellence &amp; Production Strategies · Harbour Lab prototype</footer>
 </body></html>

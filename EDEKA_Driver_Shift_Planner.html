@@ -143,6 +143,7 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 .seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}.seg button{border:0;background:none;color:var(--soft);padding:7px 12px;border-radius:9px}.seg button.on{background:var(--yel);color:#0B1A2C}
 .dseg{margin:10px 0 2px;flex-wrap:wrap}.dseg button{padding:6px 14px}
 #tNb th{white-space:normal;vertical-align:bottom;line-height:1.3}#tNb td{white-space:nowrap}
+.right .dis{border:1px solid rgba(255,107,107,.45)!important;color:#FFB4B4!important;background:rgba(255,107,107,.08)!important}.right .dis.on{background:#FF6B6B!important;color:#1A0606!important;font-weight:700}.disbox{margin:10px 0 12px;padding:12px 16px;border-radius:14px;background:rgba(40,12,16,.72);border:1px solid rgba(255,107,107,.45);font-size:13.5px;line-height:1.5}.disbox[hidden]{display:none}.disbox .dh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.disbox label{display:grid;grid-template-columns:minmax(160px,1.2fr) 1.4fr 70px;gap:10px;align-items:center;margin:4px 0}.disbox label i{display:block;font-style:normal;color:var(--mut);font-size:12px}.disbox label b{text-align:right;color:#FFB4B4}.disbox input[type=range]{width:100%;accent-color:#FF6B6B}.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.presets button{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#FFD6D6;cursor:pointer}.dout{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,107,107,.25)}.srct td{white-space:normal!important}.srct td:last-child{min-width:260px}.srct td,.srct th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px}.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;white-space:nowrap}.tag.e{background:rgba(242,182,109,.16);color:#F2B66D}.tag.s{background:rgba(74,222,128,.14);color:#4ADE80}.tag.l{background:rgba(76,155,255,.16);color:#8EC1FF}@media(max-width:600px){.disbox label{grid-template-columns:1fr 60px}.disbox label input{grid-column:1/3;grid-row:2}}
 </style>
 </head>
 <body>
@@ -150,11 +151,19 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 <div class="top">
   <div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11h5M18.5 8.5v5"/></svg></div>
   <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">DRIVER SHIFT PLANNER</div></div>
-  <div class="right"><button id="bHow">How it works</button><button id="bPrint">Print</button></div>
+  <div class="right"><button class="dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button><button id="bHow">How it works</button><button id="bSrc">Sources</button><button id="bPrint">Print</button></div>
 </div>
 
 <section class="hero glass">
   <div class="hhead"><h1>Next week's driver plan</h1><div class="total"><span id="tot" class="num">0</span><small>driver days in the week</small><span class="tsep"></span><span id="totT" class="num tt">0</span><small id="totTs">trucks on the busiest day</small></div></div>
+  <div class="disbox" id="disBox" hidden>
+    <div class="dh"><b>Disruption</b><span class="mini">Set what is happening next week. The plan re-optimises.</span></div>
+    <label><span>Drivers absent <i>sickness, strike, holidays</i></span><input type="range" id="dAbs" min="0" max="30" step="5"><b id="dAbsV"></b></label>
+    <label><span>Extra tours <i>holiday peak, promotion</i></span><input type="range" id="dDem" min="0" max="30" step="5"><b id="dDemV"></b></label>
+    <label><span>Less predictable days <i>weather, unclear orders</i></span><input type="range" id="dUnc" min="1" max="3" step="0.5"><b id="dUncV"></b></label>
+    <div class="presets"><span class="mini">Quick picks:</span><button data-p="flu">Flu wave (10% absent)</button><button data-p="strike">Strike (20% absent)</button><button data-p="peak">Christmas peak (+15% tours)</button><button data-p="storm">Storm week (swing ×2)</button></div>
+    <div id="disOut" class="dout"></div>
+  </div>
   <p class="say" id="say"></p>
   <div class="legend"><span><i class="lg avg"></i>drivers needed on an average day</span><span><i class="lg sp"></i>spare drivers added for busy days</span><span class="mini">Click a day to see its details below</span></div>
   <div class="days" id="days"></div>
@@ -245,6 +254,23 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
   <textarea id="pasteTxt" placeholder="Or paste cells from Excel here (Mon–Sat)"></textarea>
   <p style="margin:8px 0 0"><button class="pri small" id="bPaste">Use pasted rows</button> <span class="mini" id="pasteMsg"></span></p>
 </div></div>
+<div class="modal" id="mSrc" hidden><div class="mbox glass wide">
+  <button class="x" data-close>×</button>
+  <h2>Where each number comes from</h2>
+  <p class="hint"><span class="tag s">Source</span> published figure · <span class="tag l">Law</span> legal rule · <span class="tag e">Estimate</span> our assumption, change it under "Edit costs" if you know better.</p>
+  <div class="scroll"><table class="srct">
+  <tr><th>Number</th><th>Value</th><th>Type</th><th>Why</th></tr>
+  <tr><td>Tour hours per day</td><td>1,259–1,507 h</td><td><span class="tag l">From CO₂ planner</span></td><td>Best plan of the CO₂ Truck Planner (80% full trucks). Pallet volume: EDEKA, about 8,500 pallets a day at Lauenau.</td></tr>
+  <tr><td>Hours in one driver's day</td><td>9 h</td><td><span class="tag l">Law</span></td><td>EU Regulation 561/2006: at most 9 hours of driving a day (10 h twice a week).</td></tr>
+  <tr><td>Driver wage</td><td>€25 / h</td><td><span class="tag e">Estimate</span></td><td>German truck driver pay including employer costs.</td></tr>
+  <tr><td>Overtime extra</td><td>50%</td><td><span class="tag e">Estimate</span></td><td>A common overtime supplement in German collective agreements.</td></tr>
+  <tr><td>Late store delivery</td><td>€340</td><td><span class="tag e">Estimate</span></td><td>Empty shelves for a while, store staff waiting, a re-planned tour.</td></tr>
+  <tr><td>Day-to-day swing</td><td>5%</td><td><span class="tag e">Estimate</span></td><td>Normal week-to-week change in volume. Replace with your own past weeks for real use.</td></tr>
+  <tr><td>Trucks, drivers per truck</td><td>100, 2 a day</td><td><span class="tag e">Estimate</span></td><td>Same as the CO₂ planner. EDEKA Minden-Hannover runs its own fleet and drivers.</td></tr>
+  <tr><td>Drivers absent (disruption)</td><td>10% default</td><td><span class="tag s">Source</span></td><td>DAK: German sick rate hit a record 5.5% on average in 2022, higher during flu waves. 10% is a bad week.</td></tr>
+  </table></div>
+  <p class="mini">Past tours show what was driven, not what was needed: on days you were short, the real need was higher. Keep that in mind when you load your own history.</p>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -267,7 +293,10 @@ function inv(p){let lo=-8,hi=8;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(cdf(m)
 function ec(Q,mu,sd,Co,Cu){if(sd<1e-9){const o=Math.max(0,Q-mu),u=Math.max(0,mu-Q);return {Q,c:Co*o+Cu*u,over:o,under:u,p:Q>=mu?1:0};}
   const k=(Q-mu)/sd,L=pdf(k)-k*(1-cdf(k)),u=sd*L,o=Q-mu+u;return {Q,c:Co*o+Cu*u,over:o,under:u,p:cdf(k)};}
 const costs=()=>{const Co=S.wage*S.hrs,Cu=S.wage*S.hrs*S.prem/100+S.late;return {Co,Cu,CR:Cu/(Cu+Co)};};
-function stats(){if(S.mode==='planner'){const pl=getPlan();return DAYS.map((_,i)=>{const m=pl.days[i].hrs/pl.shH,f=1+(S.busy[i]||0)/100;return {n:0,mu:m*f,sd:m*f*S.swing/100,hrs:pl.days[i].hrs};});}
+const DS0={on:false,abs:10,dem:0,unc:1}; let DS={...DS0};
+const dF=()=>DS.on?(1+DS.dem/100)/(1-DS.abs/100):1, dU=()=>DS.on?DS.unc:1;
+function stats(){const st=stats0(),k=dF(),u=dU();return st.map(x=>({...x,mu:x.mu*k,sd:x.sd*k*u}));}
+function stats0(){if(S.mode==='planner'){const pl=getPlan();return DAYS.map((_,i)=>{const m=pl.days[i].hrs/pl.shH,f=1+(S.busy[i]||0)/100;return {n:0,mu:m*f,sd:m*f*S.swing/100,hrs:pl.days[i].hrs};});}
   return DAYS.map((_,i)=>{const v=S.hist.map(r=>r[i]).filter(x=>typeof x==='number'&&isFinite(x));const n=v.length,m=n?v.reduce((a,b)=>a+b,0)/n:NaN,
   sd=n>1?Math.sqrt(v.reduce((a,b)=>a+(b-m)**2,0)/(n-1)):0,f=1+(S.busy[i]||0)/100;return {n,mu:m*f,sd:sd*f};});}
 function plan(){const {Co,Cu,CR}=costs(),st=stats();
@@ -284,8 +313,21 @@ function buildCards(){
   document.querySelectorAll('.day').forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('.chip'))return;sel=+c.dataset.i;render();}));
   document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.busy;S.busy[i]=S.busy[i]?0:10;manual[i]=null;save();render();toast(S.busy[i]?`${LONG[i]} marked as busy: +10% demand`:`${LONG[i]} back to normal`);}));
 }
+function disBanner(P){
+  $('bDis').classList.toggle('on',DS.on);$('bDis').textContent=DS.on?'Disruption ON':'Disruption switch';
+  const box=$('disBox');box.hidden=!DS.on;if(!DS.on)return;
+  $('dAbs').value=DS.abs;$('dDem').value=DS.dem;$('dUnc').value=DS.unc;
+  $('dAbsV').textContent=DS.abs+'%';$('dDemV').textContent='+'+DS.dem+'%';$('dUncV').textContent='×'+DS.unc;
+  const on=DS.on;DS.on=false;const N=plan();DS.on=on;
+  const q=a=>a.days.reduce((s,d)=>s+(d.ok?d.best.Q:0),0), c=a=>a.days.reduce((s,d)=>s+(d.ok?d.best.c:0),0);
+  const si=P.days.reduce((m,d,i)=>d.ok&&d.mu>P.days[m].mu?i:m,0), dq=q(P)-q(N);
+  const capd=P.days.filter(d=>d.capped).length;
+  $('disOut').innerHTML=`Plan <b>${dq>=0?'+':''}${dq} driver days</b> this week (${q(P)} instead of ${q(N)}). ${LONG[si]}: <b>${P.days[si].best.Q} drivers</b> instead of ${N.days[si].best.Q}, about ${Math.ceil(P.days[si].best.Q/(getPlan().sh||2))} trucks. `+
+   `Planning for absences means rostering more people so that enough actually turn up. Cost of mistakes: <b>€${fmt(c(P))}</b> a week (normal €${fmt(c(N))}).`+
+   (capd?` <span style="color:var(--bad,#FF6B6B)"><b>${capd} day(s) need more drivers than available (${S.max}).</b> Borrow drivers from another site or hire agency drivers.</span>`:'');
+}
 function render(){
-  const P=plan(),okd=P.days.filter(d=>d.ok),mx=Math.max(...okd.map(d=>Math.max(d.Q,d.mu+3*d.sd)),1),base=Math.max(0,Math.min(...okd.map(d=>Math.min(d.Q,d.mu-3*d.sd)))*0.97);
+  const P=plan();disBanner(P);const okd=P.days.filter(d=>d.ok),mx=Math.max(...okd.map(d=>Math.max(d.Q,d.mu+3*d.sd)),1),base=Math.max(0,Math.min(...okd.map(d=>Math.min(d.Q,d.mu-3*d.sd)))*0.97);
   let tot=0;
   P.days.forEach((d,i)=>{const c=document.querySelector(`.day[data-i="${i}"]`);c.classList.toggle('sel',i===sel);c.classList.toggle('man',manual[i]!=null);c.classList.toggle('over',!!d.capped);
     c.querySelector('.chip').classList.toggle('on',!!S.busy[i]);
@@ -390,7 +432,11 @@ function renderHist(){let h='<tr><th>Week</th>'+DAYS.map(d=>`<th>${d}</th>`).joi
 $('bAdd').onclick=()=>{S.hist.push([null,null,null,null,null,null]);save();renderHist();};
 $('bDel').onclick=()=>{if(S.hist.length>1){S.hist.pop();save();renderHist();render();}};
 $('bPaste').onclick=()=>{const r=parseRows($('pasteTxt').value);if(!r.length){$('pasteMsg').textContent='No rows with 6 numbers found.';return;}$('pasteTxt').value='';$('pasteMsg').textContent='';setHist(r,'pasted data');};
-$('bData').onclick=()=>{renderHist();$('mData').hidden=false;};$('bHow').onclick=()=>{$('mHow').hidden=false;};
+$('bData').onclick=()=>{renderHist();$('mData').hidden=false;};$('bHow').onclick=()=>{$('mHow').hidden=false;};$('bSrc').onclick=()=>{$('mSrc').hidden=false;};
+$('bDis').onclick=()=>{DS.on=!DS.on;manual=manual.map(()=>null);render();};
+[['dAbs','abs'],['dDem','dem'],['dUnc','unc']].forEach(([id,k])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;manual=manual.map(()=>null);render();}));
+const PRE={flu:{abs:10,dem:0,unc:1},strike:{abs:20,dem:0,unc:1},peak:{abs:0,dem:15,unc:1},storm:{abs:0,dem:0,unc:2}};
+document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{Object.assign(DS,PRE[b.dataset.p]);manual=manual.map(()=>null);render();}));
 document.querySelectorAll('.modal').forEach(mo=>mo.addEventListener('click',e=>{if(e.target===mo||e.target.hasAttribute('data-close'))mo.hidden=true;}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.hidden=true);});
 $('bReset').onclick=()=>{S=JSON.parse(JSON.stringify(EX));manual=manual.map(()=>null);played={n:0,you:0,avg:0};save();fillC();render();$('score').textContent='Simulate a random week and see what this plan costs compared with planning just the average.';toast('Reset to the CO₂ planner data');};

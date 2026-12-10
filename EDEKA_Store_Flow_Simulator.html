@@ -127,6 +127,7 @@ footer a{color:#9cc4ff}
 .flowwrap{width:100%}
 @media(max-width:760px){.g21{grid-template-columns:1fr!important}.k4{grid-template-columns:1fr!important}.g21>*,.k4>*{min-width:0}.flowwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}.flowwrap #flow{min-width:900px;display:block}.ctrl{flex-wrap:wrap;justify-content:flex-end}table{display:block;overflow-x:auto}}
 @media(max-width:760px){.top{gap:10px;padding:14px}.nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{white-space:nowrap;flex:0 0 auto;padding:8px 14px}.pill{white-space:nowrap}.pill .seg button{white-space:nowrap}}
+.pill.dis{cursor:pointer;border:1px solid rgba(255,107,107,.45);color:#FFB4B4;background:rgba(255,107,107,.08);font:inherit;font-size:13px}.pill.dis.on{background:#FF6B6B;color:#1A0606;font-weight:700}.disbox{margin:8px 0 12px;padding:12px 16px;border-radius:14px;background:rgba(40,12,16,.72);border:1px solid rgba(255,107,107,.45);font-size:13.5px;line-height:1.5;max-width:760px}.disbox[hidden]{display:none}.disbox .dh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.disbox label{display:grid;grid-template-columns:minmax(160px,1.2fr) 1.4fr 70px;gap:10px;align-items:center;margin:4px 0}.disbox label i{display:block;font-style:normal;color:var(--mut);font-size:12px}.disbox label b{text-align:right;color:#FFB4B4}.disbox input[type=range]{width:100%;accent-color:#FF6B6B}.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.presets button{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#FFD6D6;cursor:pointer}.dout{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,107,107,.25)}@media(max-width:600px){.disbox label{grid-template-columns:1fr 60px}.disbox label input{grid-column:1/3;grid-row:2}}
 </style>
 </head>
 <body>
@@ -135,13 +136,21 @@ footer a{color:#9cc4ff}
   <div class="brand"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-6h10v6"/><path d="M7 18h10"/></svg></div>
     <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">STORE FLOW · RECEIVING SIMULATOR</div></div></div>
   <div class="nav" id="nav"><button data-v="ov" class="on">Overview</button><button data-v="buf">Buffers</button><button data-v="frm">Formulas</button><button data-v="con">Constraints</button><button data-v="set">Settings</button></div>
-  <div class="right"><div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span>Lauenau → Hannover store</div></div>
+  <div class="right"><button class="pill dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button><div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span>Lauenau → Hannover store</div></div>
 </div>
 
 <!-- OVERVIEW -->
 <div class="view on" id="v-ov">
 <div class="pagehead" style="padding-top:0">
   <h1 style="margin:0">Store receiving <span class="live"><span class="dot"></span><span id="planName">Today</span></span></h1>
+  <div class="disbox" id="disBox" hidden>
+      <div class="dh"><b>Disruption</b><span class="mini">Set what is happening this morning. Press "Find the best fix" for the best response.</span></div>
+      <label><span>Workers absent <i>sickness, no-show</i></span><input type="range" id="dAbs" min="0" max="2" step="1"><b id="dAbsV"></b></label>
+      <label><span>Lauenau truck delayed <i>congestion, road works</i></span><input type="range" id="dDel" min="0" max="45" step="5"><b id="dDelV"></b></label>
+      <label><span>Extra supplier trucks <i>promotion, holiday stock-up</i></span><input type="range" id="dEx" min="0" max="8" step="1"><b id="dExV"></b></label>
+      <div class="presets"><span class="mini">Quick picks:</span><button data-p="sick">Worker sick</button><button data-p="jam">Traffic jam (+20 min)</button><button data-p="promo">Promotion week (+4 trucks)</button></div>
+      <div id="disOut" class="dout"></div>
+    </div>
   <div class="subt" id="heroSub" style="margin-bottom:10px">Lauenau DC → one EDEKA supermarket · 12 deliveries · 6:00–10:00</div>
 </div>
 <div class="lower">
@@ -277,9 +286,11 @@ const SEDIT=['Ns','palS','W','tU','tS','SLA','pOT','nMax','bMax'];
 let SP={};function sReset(){for(const k in SDEF)SP[k]=SDEF[k].v;}sReset();
 function phi(z){const t=1/(1+0.2316419*Math.abs(z));const d=0.3989423*Math.exp(-z*z/2);let p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
 function zOf(p){let lo=-6,hi=6;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
-function reqBuf(){const sig=SP.cvt*SP.trans;return Math.max(0,Math.ceil(zOf(SP.pOT/100)*sig-1e-9));}
+const DS0={on:false,abs:1,delay:0,ex:0}; let DS={...DS0};
+const DL=()=>DS.on?DS.delay:0; const nOn=D=>Math.max(0,D.n-(DS.on?DS.abs:0)); const EP=()=>DS.on&&DS.ex?{...SP,Ns:SP.Ns+DS.ex}:SP;
+function reqBuf(){const sig=SP.cvt*SP.trans;return Math.max(0,Math.ceil(zOf(SP.pOT/100)*sig+DL()-1e-9));}
 function calc(D){ // D={b,n,slots,cages,buf}
-  const P=SP, tU=D.cages?P.tUc:P.tU, N=1+P.Ns;
+  const P=EP(), tU=D.cages?P.tUc:P.tU, N=1+P.Ns;
   const pL=P.prep+P.palL*tU, pS=P.prep+P.palS*tU;
   const p=(pL+P.Ns*pS)/N;
   const between=((pL-p)**2+P.Ns*(pS-p)**2)/N, within=P.cvw**2*(pL*pL+P.Ns*pS*pS)/N;
@@ -287,10 +298,10 @@ function calc(D){ // D={b,n,slots,cages,buf}
   const cva=D.slots?P.cva1:P.cva0;
   const lam=N/P.W;                         // trucks per min
   const pal=P.palL+P.Ns*P.palS, lamP=pal/P.W; // pallets per min
-  const c=Math.min(D.b,D.n);
+  const nE=nOn(D), c=Math.max(1,Math.min(D.b,nE));
   const capBay=c/p*60;                     // trucks per hour
-  const capW=D.n/(tU+P.tS)*60;             // pallets per hour
-  const uBay=lam*p/c, uW=lamP*(tU+P.tS)/D.n;
+  const capW=nE/(tU+P.tS)*60;             // pallets per hour
+  const uBay=lam*p/c, uW=nE>0?lamP*(tU+P.tS)/nE:Infinity;
   const u=Math.max(uBay,uW), bott=uBay>=uW?'Bay':'Workers';
   const V=(cva*cva+cvp*cvp)/2;
   const Uf=u<1?Math.pow(u,Math.sqrt(2*(c+1))-1)/(c*(1-u)):Infinity;
@@ -299,7 +310,7 @@ function calc(D){ // D={b,n,slots,cages,buf}
   const Iq=lam*Wq, Istore=lam*avgT;       // Little
   const capP=Math.min(capBay*pal/N, capW); // pallets per hour
   const demP=lamP*60, R=Math.min(demP,capP);
-  const buf=D.buf??P.buf1, sig=P.cvt*P.trans, onTime=phi(buf/sig), z=zOf(P.pOT/100);
+  const buf=D.buf??P.buf1, sig=P.cvt*P.trans, onTime=phi((buf-DL())/sig), z=zOf(P.pOT/100);
   const costW=D.n*P.cW*P.W/60, costOpt=(D.b>1?P.cBay*(D.b-1):0)+(D.slots?P.cSlot:0)+(D.cages?P.cCage:0);
   const costWait=N*Wq/60*P.cT, costBuf=buf/60*P.cT, cost=costW+costOpt+costWait+costBuf;
   const checks=[
@@ -320,7 +331,7 @@ function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return
 function gamma1(r,cv){ // mean 1, given CV, via lognormal approx
   if(cv<=0)return 1;const s2=Math.log(1+cv*cv);const z=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());return Math.exp(-s2/2+Math.sqrt(s2)*z);}
 function simDay(D,seed,record){
-  const P=SP,r=rng(seed),tU=D.cages?P.tUc:P.tU,N=1+P.Ns,dt=0.5;
+  const P=EP(),r=rng(seed),tU=D.cages?P.tUc:P.tU,N=1+P.Ns,dt=0.5;
   // arrivals
   let arr=[];
   if(D.slots){const g=P.W/N;for(let i=0;i<N;i++)arr.push(Math.max(0,(i+0.5)*g+(r()-0.5)*g*0.9));}
@@ -329,10 +340,10 @@ function simDay(D,seed,record){
   const li=D.slots?0:Math.floor(r()*N);
   // Lauenau truck: planned arrival = arr[li]; traffic
   const z=Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());
-  const late=Math.max(0,z*P.cvt*P.trans-(D.buf??P.buf1));
+  const late=Math.max(0,z*P.cvt*P.trans+DL()-(D.buf??P.buf1));
   const trucks=arr.map((a,i)=>({id:i,L:i===li,arr:a+(i===li?late:0),pal:i===li?P.palL:P.palS,st:'road',start:null,leave:null,late:i===li?late:0}));
   trucks.forEach(t=>{t.unl=(P.prep+t.pal*tU)*gamma1(r,P.cvw);t.sto=t.pal*P.tS*gamma1(r,P.cvw);});
-  const workers=Array.from({length:D.n},()=>({task:null,rem:0,busy:0}));
+  const workers=Array.from({length:Math.max(1,nOn(D))},()=>({task:null,rem:0,busy:0}));
   const bays=Array.from({length:D.b},()=>null);
   const queue=[],storeTasks=[];let backPal=0,maxQ=0,frames=[];
   let t=0;
@@ -354,7 +365,7 @@ function simDay(D,seed,record){
   }
   const waits=trucks.map(x=>x.start-x.arr),tim=trucks.map(x=>x.leave-x.arr);
   const L=trucks.find(x=>x.L);
-  return {trucks,frames,end:t,avgWait:waits.reduce((a,b)=>a+b,0)/N,avgTime:tim.reduce((a,b)=>a+b,0)/N,timeL:L.leave-L.arr,slaShare:tim.filter(x=>x<=P.SLA).length/N,slaL:(L.leave-L.arr)<=P.SLA,maxQ,uW:workers.reduce((a,w)=>a+w.busy,0)/(D.n*t),lateL:L.late};
+  return {trucks,frames,end:t,avgWait:waits.reduce((a,b)=>a+b,0)/N,avgTime:tim.reduce((a,b)=>a+b,0)/N,timeL:L.leave-L.arr,slaShare:tim.filter(x=>x<=P.SLA).length/N,slaL:(L.leave-L.arr)<=P.SLA,maxQ,uW:workers.reduce((a,w)=>a+w.busy,0)/(workers.length*t),lateL:L.late};
 }
 function simMany(D,n=400){let s={avgWait:0,avgTime:0,timeL:0,slaShare:0,slaL:0,maxQ:0,uW:0};
   for(let i=0;i<n;i++){const d=simDay(D,1000+i*7919,false);for(const k in s)s[k]+=(+d[k])/n;}return s;}
@@ -464,7 +475,7 @@ function drawFrame(t){
   // clock + live
   $('clock').textContent=hhmm(t);
   const busy=f.w.filter(Boolean).length;
-  $('live').innerHTML=`<span>On the road: <b>${onRoad.length}</b></span><span>Waiting (Buffer 2): <b style="color:#FF6B6B">${inQ.length}</b></span><span>At the bay: <b>${tr.filter(x=>x.start<=t&&x.leave>t).length}</b></span><span>Done: <b>${tr.filter(x=>x.leave<=t).length}/${tr.length}</b></span><span>Workers busy: <b style="color:var(--yel)">${busy}/${D.n}</b></span><span>Pallets waiting to be stored: <b>${st}</b></span>`;
+  $('live').innerHTML=`<span>On the road: <b>${onRoad.length}</b></span><span>Waiting (Buffer 2): <b style="color:#FF6B6B">${inQ.length}</b></span><span>At the bay: <b>${tr.filter(x=>x.start<=t&&x.leave>t).length}</b></span><span>Done: <b>${tr.filter(x=>x.leave<=t).length}/${tr.length}</b></span><span>Workers busy: <b style="color:var(--yel)">${busy}/${nOn(D)}</b></span><span>Pallets waiting to be stored: <b>${st}</b></span>`;
 }
 function loop(ts){
   if(!playing){lastTs=null;return;}
@@ -508,15 +519,27 @@ function lineChart(id,xs,ys,opt){
 }
 
 /* ---------- render ---------- */
+function disBanner(){
+  $('bDis').classList.toggle('on',DS.on);$('bDis').textContent=DS.on?'Disruption ON':'Disruption switch';
+  const box=$('disBox');box.hidden=!DS.on;if(!DS.on)return;
+  $('dAbs').value=DS.abs;$('dDel').value=DS.delay;$('dEx').value=DS.ex;
+  $('dAbsV').textContent=DS.abs+(DS.abs===1?' worker':' workers');$('dDelV').textContent='+'+DS.delay+' min';$('dExV').textContent='+'+DS.ex+' trucks';
+  const r=calc(D),bf=bestFix();
+  const bad=r.checks.filter(c=>!c.ok).map(c=>c.k);
+  $('disOut').innerHTML=`Workers at work: <b>${nOn(D)}</b> of ${D.n} planned (an absent worker is still paid). Buffer 1 needed for 90% on time: <b>${reqBuf()} min</b>.<br>`+
+   (r.ok?`<span style="color:var(--good)"><b>This setup still keeps all 3 constraints.</b></span>`:`<span style="color:var(--bad)"><b>This setup breaks constraint ${bad.join(' and ')}</b>${!isFinite(r.u)?' (nobody left to unload)':bad.includes(3)?' (busiest resource '+fmt(r.u*100,0)+'%)':''}.</span>`)+
+   (bf?` Best response: plan <b>${bf.D.n} workers</b>${bf.D.slots?', time slots':''}${bf.D.cages?', roll cages':''}, Buffer 1 <b>${bf.D.buf} min</b>, €${fmt(bf.r.cost,0)} per morning.`:' <b>No setup works:</b> call in a standby worker or move deliveries to the afternoon.');
+}
 function render(rebuild=true){
+  disBanner();
   const r=calc(D),base=calc(todaySetup());
   if(rebuild)many=simMany(D,300);
   const nm={today:'Today',best:'Best fix',custom:'Your setup'}[mode];
   $('planName').textContent=nm;$('setupChip').textContent=r.ok?nm:'Constraint broken';$('setupChip').className='chip'+(r.ok?'':' bad');
-  $('heroSub').textContent=`Lauenau DC → one EDEKA supermarket · ${r.N} deliveries (1 Lauenau + ${SP.Ns} suppliers) · ${fmt(r.pal,1)} pallets · 6:00–${hhmm(SP.W)}`;
+  $('heroSub').textContent=`Lauenau DC → one EDEKA supermarket · ${r.N} deliveries (1 Lauenau + ${r.N-1} suppliers) · ${fmt(r.pal,1)} pallets · 6:00–${hhmm(SP.W)}`;
   $('vN').textContent=D.n;$('vB').textContent=D.b;$('tSlots').classList.toggle('on',!!D.slots);$('tCages').classList.toggle('on',!!D.cages);
   $('b1').value=r.buf;$('b1Read').textContent=r.buf+' min';
-  $('costTxt').textContent='€'+fmt(r.cost,0);
+  $('costTxt').textContent=isFinite(r.cost)?'€'+fmt(r.cost,0):'No limit: trucks pile up';
   $('costSplit').textContent=`workers €${fmt(r.costW,0)} · extras €${fmt(r.costOpt,0)} · Buffer 1 €${fmt(r.costBuf,0)} · truck waiting €${fmt(r.costWait,0)}`;
   // KPIs
   $('kW').textContent=fmt(r.Wq,1);$('kWs').textContent=`formula (Kingman) · simulation ${fmt(many.avgWait,1)} min · today ${fmt(base.Wq,1)} min`;
@@ -541,7 +564,7 @@ function render(rebuild=true){
   // formulas tab
   $('tCap').innerHTML=`<tr><th>Activity</th><th>Resource</th><th class="num">Time per unit</th><th class="num">Units</th><th class="num">Capacity</th><th class="num">Demand</th><th class="num">Utilisation</th></tr>
   <tr><td>Prepare + unload</td><td>Unloading bay (with a worker)</td><td class="num">${fmt(r.p,1)} min per truck</td><td class="num">${r.c}</td><td class="num">${fmt(r.capBay,1)} trucks/h</td><td class="num">${fmt(r.lam*60,1)} trucks/h</td><td class="num">${fmt(r.uBay*100,0)}%</td></tr>
-  <tr><td>Unload + move to storage</td><td>Store workers</td><td class="num">${fmt(r.tU+SP.tS,1)} min per pallet</td><td class="num">${D.n}</td><td class="num">${fmt(r.capW,1)} pallets/h</td><td class="num">${fmt(r.demP,1)} pallets/h</td><td class="num">${fmt(r.uW*100,0)}%</td></tr>
+  <tr><td>Unload + move to storage</td><td>Store workers</td><td class="num">${fmt(r.tU+SP.tS,1)} min per pallet</td><td class="num">${nOn(D)}</td><td class="num">${fmt(r.capW,1)} pallets/h</td><td class="num">${fmt(r.demP,1)} pallets/h</td><td class="num">${fmt(r.uW*100,0)}%</td></tr>
   <tr><td>Drive Lauenau → store</td><td>Truck (not shared)</td><td class="num">${SP.trans} min</td><td class="num">–</td><td class="num">not limiting</td><td class="num">–</td><td class="num">–</td></tr>`;
   $('fCap').innerHTML=`Process capacity <b>Cp = min(C₁, C₂)</b> = ${fmt(r.capP,1)} pallets/h · Flow rate <b>R = min(demand, Cp)</b> = ${fmt(r.R,1)} pallets/h · Bottleneck: <b>${r.bott}</b> · Takt time = ${SP.W} min ÷ ${r.N} trucks = <b>${fmt(r.takt,0)} min per truck</b>`;
   $('fLit').innerHTML=`<div class="formula">Trucks waiting in Buffer 2: <b>I</b> = ${fmt(r.lam*60,1)} trucks/h × ${fmt(r.Wq,1)} min = <b>${fmt(r.Iq,2)} trucks</b></div>
@@ -550,7 +573,7 @@ function render(rebuild=true){
   $('fKing').innerHTML=`<div class="formula"><b>V</b> = (CVa² + CVp²) ÷ 2 = (${fmt(r.cva,2)}² + ${fmt(r.cvp,2)}²) ÷ 2 = <b>${fmt(r.V,2)}</b></div>
   <div class="formula"><b>U</b> = u ÷ (1 − u) = ${fmt(r.u,2)} ÷ ${fmt(1-r.u,2)} = <b>${fmt(r.Uf,2)}</b>${r.c>1?' (2 bays: pooled version)':''}</div>
   <div class="formula"><b>T</b> = average unloading time = <b>${fmt(r.p,1)} min</b> → Wait ≈ <b>${fmt(r.Wq,1)} min</b></div>
-  <p class="mini">CVa: ${D.slots?'time slots (0.5)':'random arrivals (1.0)'}. CVp is high (${fmt(r.cvp,2)}) because the Lauenau truck (${fmt(r.pL,0)} min) takes much longer than a supplier (${fmt(r.pS,0)} min). Kingman assumes a queue that never empties, so it is a safe (higher) estimate; the simulated morning starts empty and usually waits less (${fmt(many.avgWait,1)} min).</p>`;
+  <p class="mini">CVa: ${D.slots?'time slots (0.5)':'random arrivals (1.0)'}. CVp is high (${fmt(r.cvp,2)}) because the Lauenau truck (${fmt(r.pL,0)} min) takes much longer than a supplier (${fmt(r.pS,0)} min). The truck waits for the unloading team (bay and workers together), so Kingman uses the busier of the two (u = ${fmt(r.u*100,0)}%, ${r.bott.toLowerCase()}). This gives a safe, slightly high wait. Kingman also assumes a queue that never empties, so it is a safe (higher) estimate; the simulated morning starts empty and usually waits less (${fmt(many.avgWait,1)} min).</p>`;
   // constraints
   let t='<tr><th>#</th><th>Constraint</th><th class="num">Left side</th><th>Sign</th><th class="num">Right side</th><th>Unit</th><th class="num">Broken? (0/1)</th></tr>';
   r.checks.forEach(c=>{t+=`<tr><td>${c.k}</td><td>${c.n}</td><td class="num">${fmt(c.lhs,c.unit==='%'||c.unit==='min'?1:0)}</td><td>${c.s}</td><td class="num">${fmt(c.rhs,0)}</td><td>${c.unit}</td><td class="num ${c.ok?'f0':'f1'}">${c.ok?0:1}</td></tr>`;});
@@ -588,11 +611,15 @@ $('b1').addEventListener('change',e=>{D.buf=+e.target.value;mode='custom';render
 $('b1').addEventListener('input',e=>{$('b1Read').textContent=e.target.value+' min';});
 $('bBest').addEventListener('click',()=>{const b=bestFix();if(!b){$('bestNote').textContent='No setup keeps all 3 constraints. Relax one in Settings.';return;}D={...b.D};mode='best';render();$('bestNote').textContent='Cheapest setup that keeps all 3 constraints';});
 $('bToday').addEventListener('click',()=>{D=todaySetup();mode='today';render();});
-$('bReset').addEventListener('click',()=>{sReset();D=startSetup();mode=bestFix()?'best':'today';renderParams();render();});
+$('bReset').addEventListener('click',()=>{DS={...DS0};sReset();D=startSetup();mode=bestFix()?'best':'today';renderParams();render();});
 $('bPlay').addEventListener('click',()=>{if(simT>=day.end+6)simT=0;playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';if(playing)startLoop();});
 $('bNew').addEventListener('click',()=>{seed+=101;newDay();if(!playing){playing=true;$('bPlay').textContent='Pause';startLoop();}});
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on',x===b));}));
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));hideTip();}));
+$('bDis').addEventListener('click',()=>{DS.on=!DS.on;render();});
+[['dAbs','abs'],['dDel','delay'],['dEx','ex']].forEach(([id,k])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;render();}));
+const PRE={sick:{abs:1,delay:0,ex:0},jam:{abs:0,delay:20,ex:0},promo:{abs:0,delay:0,ex:4}};
+document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{Object.assign(DS,PRE[b.dataset.p]);render();}));
 renderParams();render();
 setTimeout(()=>{playing=true;$('bPlay').textContent='Pause';startLoop();},400);
 </script>
