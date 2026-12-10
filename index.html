@@ -25,8 +25,8 @@ footer{margin-top:36px;color:#929AA4;font-size:13px;text-align:center}
 @media(max-width:900px){.chain{grid-template-columns:1fr}.arrow{width:auto;flex-direction:row;gap:8px}.arrow b{transform:rotate(90deg)}}
 </style></head><body>
 <h1><span>EDEKA</span> Truck Ops</h1>
-<p class="decision">Our tool helps the <b>Lauenau transport planner</b> decide, every week, <b>how to load the trucks, how many drivers to plan and how much buffer each store delivery needs</b>, and how to react when something goes wrong.</p>
-<p class="sub">EDEKA Minden-Hannover · Lauenau logistics centre · about 600 stores · Mon–Sat. Study project, not an official EDEKA tool.</p>
+<p class="decision">Our tool helps the <b>Lauenau transport planner</b> decide, every week, <b>how to load the trucks, how much buffer each store delivery needs and how many drivers to plan</b>, and how to react when something goes wrong.</p>
+<p class="sub">EDEKA Minden-Hannover · Lauenau logistics centre · 585 stores · Mon–Sat. Study project, not an official EDEKA tool.</p>
 
 <div class="chain">
 <a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag">Step 1 · Load the trucks</div><h2>CO&#8322; Truck Planner</h2>
@@ -34,24 +34,24 @@ footer{margin-top:36px;color:#929AA4;font-size:13px;text-align:center}
 <dl><dt>Course tool</dt><dd>Linear programme (Solver)</dd><dt>Answer</dt><dd>8,500 pallets a day, 125 trucks: 62% of pallets on 2-stop trips (201 t CO&#8322; a week, diesel; 33-pallet trucks); on time and truck space are the blocks; diesel or Bio-LNG</dd><dt>Disruption</dt><dd>Breakdowns, storms, floods, sickness, peaks, accidents (6 levers)</dd></dl>
 <div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_CO2_Truck_Planner.xlsx'">Download Excel</span></div>
 <span class="go">Open step 1 &rarr;</span></a>
-<div class="arrow"><b>&rarr;</b>tour hours per day</div>
-<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag">Step 2 · Plan the drivers</div><h2>Driver Shift Planner</h2>
-<p class="q">How many drivers should we plan each day when the real need is never exactly known?</p>
-<dl><dt>Course tool</dt><dd>Newsvendor (critical ratio, Q* = &mu; + z&sigma;)</dd><dt>Answer</dt><dd>171 drivers on Saturday</dd><dt>Disruption</dt><dd>Drivers absent, extra tours, unpredictable days</dd></dl>
-<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Driver_Planner.xlsx'">Download Excel</span></div>
-<span class="go">Open step 2 &rarr;</span></a>
 <div class="arrow"><b>&rarr;</b>trucks leave Lauenau</div>
-<a class="card" href="EDEKA_Store_Flow_Simulator.html"><div class="tag">Step 3 · Arrive at the store</div><h2>Store Flow Simulator</h2>
+<a class="card" href="EDEKA_Store_Flow_Simulator.html"><div class="tag">Step 2 · Arrive at the store</div><h2>Store Flow Simulator</h2>
 <p class="q">How much extra time should a truck get for traffic, and which store setup unloads it fast?</p>
 <dl><dt>Course tool</dt><dd>Capacity, Little's Law, Kingman, time buffer (z&sigma;)</dd><dt>Answer</dt><dd>14 min buffer, time slots + roll cages, 32 min at the store</dd><dt>Disruption</dt><dd>Worker absent, truck delayed, extra deliveries</dd></dl>
 <div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Store_Flow_Simulator.xlsx'">Download Excel</span></div>
+<span class="go">Open step 2 &rarr;</span></a>
+<div class="arrow"><b>&rarr;</b>unloading done, tour hours known</div>
+<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag">Step 3 · Plan the drivers</div><h2>Driver Shift Planner</h2>
+<p class="q">How many drivers should we plan each day when the real need is never exactly known?</p>
+<dl><dt>Course tool</dt><dd>Newsvendor (critical ratio, Q* = &mu; + z&sigma;)</dd><dt>Answer</dt><dd>171 drivers on Saturday</dd><dt>Disruption</dt><dd>Drivers absent, extra tours, unpredictable days</dd></dl>
+<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Driver_Planner.xlsx'">Download Excel</span></div>
 <span class="go">Open step 3 &rarr;</span></a>
 </div>
 
 <div class="how"><h3>How to use it (2 minutes)</h3><ol>
-<li><b>Step 1:</b> open the CO&#8322; Truck Planner and press <b>Find the best plan</b>. It saves the plan for step 2.</li>
-<li><b>Step 2:</b> open the Driver Shift Planner. It reads the tour hours from step 1 and shows how many drivers to plan each day.</li>
-<li><b>Step 3:</b> open the Store Flow Simulator and press <b>Find the best fix</b> to see the buffer and store setup for each delivery.</li>
+<li><b>Step 1:</b> open the CO&#8322; Truck Planner and press <b>Find the best plan</b>. It saves the plan for step 3.</li>
+<li><b>Step 2:</b> open the Store Flow Simulator and press <b>Find the best fix</b> to see the buffer and store setup for each delivery.</li>
+<li><b>Step 3:</b> open the Driver Shift Planner. It reads the tour hours from step 1 and shows how many drivers to plan each day.</li>
 <li><b>Something goes wrong?</b> Press the red <b>Disruption switch</b> in any tool. Set what is happening (for example a holiday peak or a road closure) and the tool shows the best response.</li>
 <li>Every box, slider and switch is yours to change. Every number has its source or is marked as an estimate.</li>
 </ol></div>

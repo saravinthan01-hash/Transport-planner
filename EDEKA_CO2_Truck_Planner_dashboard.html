@@ -270,13 +270,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
 </div>
 </div>
 
-<footer><b>Sources:</b>
-<a href="https://verbund.edeka/verbunds-website/verantwortung/handlungsfelder/umwelt/energie-klima/edeka-factsheet-climate-protection-2026.pdf" target="_blank">EDEKA climate factsheet 2026</a> ·
-<a href="https://verbund.edeka/verbund/mh/presse/pdfs-pis/24-09-04-zehn-jahre-edeka-logistikzentrum-in-lauenau.pdf" target="_blank">EDEKA: 10 years Lauenau (585 stores, 8,500 pallets a day)</a> ·
-<a href="https://verbund.edeka/minden-hannover/%C3%BCber-uns/unsere-gro%C3%9Fhandlung/unsere-logistik/unsere-logistik.html" target="_blank">EDEKA Minden-Hannover logistics</a> ·
-<a href="https://www.verkehrsrundschau.de/nachrichten/transport-logistik/neue-co2-umrechnungsfaktoren-fuer-transport-und-logistik-3007064" target="_blank">3.24 kg CO₂e per litre diesel</a> ·
-EU Regulation 561/2006.
-<br>Built with public EDEKA figures; not an official EDEKA tool. Illustration drawn in code.</footer>
+
 </div></div>
 <div class="tip" id="tip"></div>
 <script>
@@ -643,7 +637,7 @@ function disBanner(pl,bs){
     txt=`<span style="color:var(--bad)"><b>Not enough driver hours</b> on ${clash.map((z,k)=>`${z.d} (${need[k]} shift${need[k]===1?'':'s'} short${z.r.ontime<P.OT/100-1e-6?', on time '+fmt(z.r.ontime*100,1)+'%':''})`).join(', ')}.</span> `+
       (slipped?'The law comes first: the plan moves pallets to FTL to save hours, so some 2nd stores get goods late. ':'')+
       (stuck?'More FTL can\'t fix it because the trucks are already as full as they can be. ':'')+
-      `Fix: <b>${tot} extra driver shift${tot===1?'':'s'}</b> this week (step 2: overtime, agency drivers).`;}
+      `Fix: <b>${tot} extra driver shift${tot===1?'':'s'}</b> this week (step 3: overtime, agency drivers).`;}
   else txt=`<span style="color:#4ADE80"><b>The plan still meets every rule.</b></span> Busiest day uses ${fmt(Math.max(...pl.rows.map(r=>r.hrsW/r.cap))*100,0)}% of driver hours.`;
   $('disOut').innerHTML=txt+` This week: <b>${fmt(pl.a*100,0)}% FTL</b> (${pl.a-normal.a>=0?'+':''}${fmt((pl.a-normal.a)*100,0)} pts), <b>${fmt(pl.trips,0)} trips</b> and <b>${fmt(pl.co2,1)} t CO₂</b> (${pl.co2-normal.co2>=0?'+':''}${fmt(pl.co2-normal.co2,1)} t) vs a normal week.`;
 }
@@ -653,7 +647,7 @@ function levers(base){
   const L=[
    {n:'Earlier loading or fixed slots: +5 min buffer',hits:'On time',how:'Load 2nd-store pallets first, leave 5 min earlier, or agree a later slot with the 2nd store',q:()=>withP({P:{B:P.B+5}},()=>bestPlan())},
    {n:'Pair closer neighbours: 10 → 5 km between stops',hits:'On time',how:'Re-cluster pairs so the 2nd store is next door: shorter, less variable 2nd leg and fewer km',q:()=>withP({P:{kmb:Math.max(0,P.kmb-5)}},()=>bestPlan())},
-   {n:'Faster, steadier unloading at store 1: ±10 → ±5 min',hits:'On time',how:'Roll cages pre-sorted by aisle, store staff ready at the slot (step 3 store tool)',q:()=>withP({P:{su:P.su/2}},()=>bestPlan())},
+   {n:'Faster, steadier unloading at store 1: ±10 → ±5 min',hits:'On time',how:'Roll cages pre-sorted by aisle, store staff ready at the slot (step 2 store tool)',q:()=>withP({P:{su:P.su/2}},()=>bestPlan())},
    {n:`More load space: ${P.Q} → ${P.Q+3} pallet places`,hits:'Truck space',how:'Truck + trailer (about 36) or double-deck trailer on the busiest days',q:()=>withP({P:{Q:P.Q+3}},()=>bestPlan())},
    {n:'Smooth the peak: move 5% of Fri/Sat volume to Mon/Tue',hits:'Truck space',how:'Ask stores to pre-order long-life goods early in the week',q:()=>withP({F:sm},()=>bestPlan())}];
   const rows=L.map(l=>{const q=l.q();return {...l,a:q.a,co2:q.co2,d:base.co2-q.co2,ot:q.minOT};});
