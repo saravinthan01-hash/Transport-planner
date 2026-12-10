@@ -18,7 +18,8 @@ h2{font-family:Sora,sans-serif;font-weight:600;font-size:20px;margin:6px 0 8px}
 .q{color:#EEF3FA;line-height:1.45;margin:0 0 12px}
 dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}dt{color:#929AA4}dd{margin:0;color:#C8D2DE}
 .go{color:#FFD500;font-weight:600;margin-top:auto}
-.dl{font-size:13px;color:#929AA4;margin:-4px 0 10px}.dl .xl{color:#C8D2DE;text-decoration:underline;cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1040px;width:100%;margin:0 0 28px}.kpi{background:rgba(255,213,0,.06);border:1px solid rgba(255,213,0,.25);border-radius:16px;padding:16px 20px;text-align:center}.kpi b{display:block;font-family:Sora,sans-serif;font-size:30px;font-weight:600;color:#FFD500;line-height:1.2}.kpi span{font-size:13px;color:#C8D2DE}
+@media(max-width:700px){.kpis{grid-template-columns:1fr}}
 .how{max-width:1040px;width:100%;margin-top:30px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 24px;box-sizing:border-box}
 .how h3{font-family:Sora,sans-serif;font-weight:600;margin:0 0 10px;font-size:18px}.how ol{margin:0;padding-left:20px;line-height:1.6;color:#C8D2DE}.how b{color:#EEF3FA}
 footer{margin-top:36px;color:#929AA4;font-size:13px;text-align:center}
@@ -28,23 +29,26 @@ footer{margin-top:36px;color:#929AA4;font-size:13px;text-align:center}
 <p class="decision">Our tool helps the <b>Lauenau transport planner</b> decide, every week, <b>how to load the trucks, how much buffer each store delivery needs and how many drivers to plan</b>, and how to react when something goes wrong.</p>
 <p class="sub">EDEKA Minden-Hannover · Lauenau logistics centre · 585 stores · Mon–Sat. Study project, not an official EDEKA tool.</p>
 
+<div class="kpis">
+<div class="kpi"><b>&minus;3,400 t CO&#8322;</b><span>a year from more 2-stop trips (&minus;25%)</span></div>
+<div class="kpi"><b>32 min</b><span>per delivery at the store (was 75 min)</span></div>
+<div class="kpi"><b>200 drivers</b><span>to plan on Saturday, the busiest day</span></div>
+</div>
+
 <div class="chain">
 <a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag">Step 1 · Load the trucks</div><h2>CO&#8322; Truck Planner</h2>
-<p class="q">How many pallets can share a 2-stop truck (FTL) for the least CO&#8322;, while stores still get goods on time?</p>
-<dl><dt>Course tool</dt><dd>Linear programme (Solver)</dd><dt>Answer</dt><dd>8,500 pallets a day, 125 trucks: 62% of pallets on 2-stop trips (201 t CO&#8322; a week, diesel; 33-pallet trucks); on time and truck space are the blocks; diesel or Bio-LNG</dd><dt>Disruption</dt><dd>Breakdowns, storms, floods, sickness, peaks, accidents (6 levers)</dd></dl>
-<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_CO2_Truck_Planner.xlsx'">Download Excel</span></div>
+<p class="q">How many stores can share one truck (2-stop trip) for the least CO&#8322;, while stores still get goods on time?</p>
+<dl><dt>Course tool</dt><dd>Linear programme (Solver)</dd><dt>Answer</dt><dd>62% of pallets on 2-stop trips: 201 t CO&#8322; a week instead of 266 t (&minus;25%)</dd><dt>Disruption</dt><dd>Breakdowns, storms, floods, sickness, peaks, accidents</dd></dl>
 <span class="go">Open step 1 &rarr;</span></a>
-<div class="arrow"><b>&rarr;</b>trucks leave Lauenau</div>
+<div class="arrow"><b>&rarr;</b>truck plan</div>
 <a class="card" href="EDEKA_Store_Flow_Simulator.html"><div class="tag">Step 2 · Arrive at the store</div><h2>Store Flow Simulator</h2>
 <p class="q">How much extra time should a truck get for traffic, and which store setup unloads it fast?</p>
-<dl><dt>Course tool</dt><dd>Capacity, Little's Law, Kingman, time buffer (z&sigma;)</dd><dt>Answer</dt><dd>14 min buffer, time slots + roll cages, 32 min at the store</dd><dt>Disruption</dt><dd>Worker absent, truck delayed, extra deliveries</dd></dl>
-<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Store_Flow_Simulator.xlsx'">Download Excel</span></div>
+<dl><dt>Course tool</dt><dd>Capacity, Little's Law, Kingman, time buffer (z&sigma;)</dd><dt>Answer</dt><dd>14 min traffic buffer, time slots + roll cages: 32 min at the store, &minus;46% cost</dd><dt>Disruption</dt><dd>Worker absent, truck delayed, extra deliveries</dd></dl>
 <span class="go">Open step 2 &rarr;</span></a>
-<div class="arrow"><b>&rarr;</b>unloading done, tour hours known</div>
+<div class="arrow"><b>&rarr;</b>tour hours</div>
 <a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag">Step 3 · Plan the drivers</div><h2>Driver Shift Planner</h2>
 <p class="q">How many drivers should we plan each day when the real need is never exactly known?</p>
-<dl><dt>Course tool</dt><dd>Newsvendor (critical ratio, Q* = &mu; + z&sigma;)</dd><dt>Answer</dt><dd>171 drivers on Saturday</dd><dt>Disruption</dt><dd>Drivers absent, extra tours, unpredictable days</dd></dl>
-<div class="dl"><span class="xl" onclick="event.preventDefault();event.stopPropagation();location.href='downloads/EDEKA_Driver_Planner.xlsx'">Download Excel</span></div>
+<dl><dt>Course tool</dt><dd>Newsvendor (critical ratio, Q* = &mu; + z&sigma;)</dd><dt>Answer</dt><dd>200 drivers on Saturday (100 trucks &times; 2 shifts)</dd><dt>Disruption</dt><dd>Drivers absent, extra tours, unpredictable days</dd></dl>
 <span class="go">Open step 3 &rarr;</span></a>
 </div>
 
