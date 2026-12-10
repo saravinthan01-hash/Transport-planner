@@ -203,7 +203,7 @@ footer a{color:#9cc4ff}
 
 <!-- BUFFERS -->
 <div class="view" id="v-buf">
-<div class="pagehead"><div class="mini">THE TWO TRIANGLES IN THE DIAGRAM</div><h2>Buffers</h2><p class="hint">Variability is always buffered: by inventory, capacity or time (Day 2). Here we use time and capacity.</p></div>
+<div class="pagehead"><div class="mini">THE TWO TRIANGLES IN THE DIAGRAM</div><h2>Buffers</h2><p class="hint">Variability is always buffered: by inventory, capacity or time. Here we use time and capacity.</p></div>
 <div class="lower"><div class="grid g2">
   <div class="glass"><h3>Buffer 1 · Traffic (a time buffer)</h3><p class="hint">The drive Lauenau → store takes <b id="trTxt">54</b> min on average but varies by about ±<b id="sgTxt">11</b> min. Planning extra minutes is a time buffer. It is not a queue, so Kingman does not apply here.</p>
     <div class="formula">On time ≈ chance that the delay is smaller than the buffer = <b id="otTxt">92%</b></div>
@@ -219,7 +219,7 @@ footer a{color:#9cc4ff}
 
 <!-- FORMULAS -->
 <div class="view" id="v-frm">
-<div class="pagehead"><div class="mini">DAY 2 METHOD, STEP BY STEP</div><h2>Formulas</h2><p class="hint">Flow unit: the truck (at the bay) and the pallet (unloading and storing). Resources: the unloading bay and the store workers.</p></div>
+<div class="pagehead"><div class="mini">THE CALCULATION, STEP BY STEP</div><h2>Formulas</h2><p class="hint">Flow unit: the truck (at the bay) and the pallet (unloading and storing). Resources: the unloading bay and the store workers.</p></div>
 <div class="lower">
   <div class="glass"><h3>1 · Capacity, utilisation and the bottleneck</h3><table id="tCap"></table>
     <div class="formula" id="fCap"></div></div>
@@ -243,14 +243,14 @@ footer a{color:#9cc4ff}
 
 <!-- SETTINGS -->
 <div class="view" id="v-set">
-<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Tags: <span class="src e">EDEKA</span> from EDEKA or tool 1 · <span class="src s">Standard</span> course slides, law or norm · <span class="src a">Assumption</span> our estimate.</p></div>
+<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Tags: <span class="src e">EDEKA</span> from EDEKA or tool 1 · <span class="src s">Standard</span> common value, law or norm · <span class="src a">Assumption</span> our estimate.</p></div>
 <div class="lower">
   <div class="glass"><h3>Numbers you can change</h3><table id="tPar"></table><p style="margin:12px 0 0"><button class="btn2" id="bReset">Reset all settings</button></p></div>
   <div class="glass" style="margin-top:16px"><details><summary>Advanced values (editable)</summary><p class="hint">Used in the calculation: standards, physical facts, or details that rarely change. You can change them; "Reset all settings" brings back the defaults.</p><table id="tFix"></table></details></div>
 </div>
 </div>
 
-<footer><b>Sources:</b> Day 2 course slides (capacity, flow rate, utilisation, Little's Law, Kingman, buffers) · EDEKA: Lauenau supplies 585 stores with about 8,500 pallets a day · DSLV/BGL/BWVL ramp guidance: about 2 hours is treated as a reasonable unloading time for full loads · FreightWaves: food warehouses average 167 min on the dock (US).
+<footer><b>Sources:</b> Concepts: capacity, flow rate, utilisation, Little's Law, Kingman, buffers · EDEKA: Lauenau supplies 585 stores with about 8,500 pallets a day · DSLV/BGL/BWVL ramp guidance: about 2 hours is treated as a reasonable unloading time for full loads · FreightWaves: food warehouses average 167 min on the dock (US).
 <br>Built with public EDEKA figures; not an official EDEKA tool. Illustration drawn in code.</footer>
 </div></div>
 <div class="tip" id="tip"></div>
@@ -266,14 +266,14 @@ const SDEF={
  tS:{v:8,l:'Storing time per pallet (to back storage)',u:'min',t:'a',n:'Break down, sort, put away'},
  prep:{v:5,l:'Prepare bay + paperwork per truck',u:'min',t:'a',n:''},
  cvw:{v:0.3,l:'Variation of unloading time (same truck type)',u:'CV',t:'a',n:''},
- cva0:{v:1.0,l:'Arrival variability without time slots',u:'CVa',t:'s',n:'Random arrivals (Day 2 slides)'},
- cva1:{v:0.5,l:'Arrival variability with time slots',u:'CVa',t:'s',n:'Day 2 slides: appointment slots cut CVa'},
+ cva0:{v:1.0,l:'Arrival variability without time slots',u:'CVa',t:'s',n:'1.0 = fully random arrivals (standard value)'},
+ cva1:{v:0.5,l:'Arrival variability with time slots',u:'CVa',t:'s',n:'Fixed time slots make arrivals more even'},
  trans:{v:54,l:'Drive Lauenau → store',u:'min',t:'a',n:'Tool 1: 45 km at 50 km/h'},
  cvt:{v:0.2,l:'Traffic variability of the drive',u:'CV',t:'a',n:'±11 min typical'},
  buf1:{v:15,l:'Buffer 1 today: planned extra time for traffic',u:'min',t:'a',n:'Used for the "Today" setup'},
  pOT:{v:90,l:'Buffer 1 target: chance the Lauenau truck is on time',u:'%',t:'s',n:'Common service level (z = 1.28), same logic as safety stock'},
  SLA:{v:60,l:'SLA: max time a truck spends at the store',u:'min',t:'a',n:'Tighter than the 2-hour industry free time'},
- uMax:{v:85,l:'Healthy utilisation limit',u:'%',t:'s',n:'Day 2 slides: above ~85% waits explode'},
+ uMax:{v:85,l:'Healthy utilisation limit',u:'%',t:'s',n:'Above about 85% busy, waits rise fast'},
  nMax:{v:4,l:'Most workers the store can schedule in the morning',u:'workers',t:'a',n:'Choice range, not a constraint'},
  bMax:{v:1,l:'Unloading bays possible at this store',u:'bays',t:'a',n:'Most supermarkets have one ramp. Choice range'},
  cW:{v:25,l:'Cost of one worker per hour',u:'€/h',t:'a',n:''},

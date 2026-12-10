@@ -141,6 +141,9 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
 @media(max-width:1100px){.kp{grid-template-columns:1fr 1fr}.g3c{grid-template-columns:1fr}}
 @media(max-width:640px){.kp{grid-template-columns:1fr}}
 @media(max-width:600px){.pagehead h1{font-size:34px!important}.pagehead h1 .live{display:inline-flex;margin:8px 0 0;font-size:12px}.pill{flex-wrap:wrap}}
+.answer{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}.ansR{max-width:560px;justify-self:end;width:100%}
+@media(max-width:800px){.answer{grid-template-columns:1fr}.ansR{justify-self:stretch}}
+.warnline{color:#FFB4B4}
 </style>
 </head>
 <body>
@@ -148,16 +151,17 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
 <div class="top">
   <div class="brand"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/></svg></div>
     <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">TRUCK OPS · STEP 2 · DOCK PLANNER</div></div></div>
-  <div class="nav" id="nav"><button data-v="ov" class="on">Overview</button><button data-v="frm">Day 2 formulas</button><button data-v="con">Constraints</button><button data-v="set">Settings</button></div>
+  <div class="nav" id="nav"><button data-v="ov" class="on">Plan</button><button data-v="frm">How it works</button><button data-v="set">Settings</button></div>
   <div class="right">
     <button class="pill dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button>
     <div class="pill">Departures <div class="seg" id="slotSeg"><button data-s="0" class="on">Free</button><button data-s="1">Fixed slots</button></div></div>
   </div>
 </div>
 
-<!-- OVERVIEW -->
+<!-- PLAN -->
 <div class="view on" id="v-ov">
-<div class="pagehead"><h1 style="font-size:48px">Lauenau outbound docks <span class="live"><span class="dot"></span><span id="planName">Best plan</span></span></h1>
+<div class="pagehead"><div class="mini">LAUENAU DC · MORNING LOADING WAVE · FOR THE SHIFT LEAD</div>
+<h1 style="font-size:44px">How many loaders do we need? <span class="live"><span class="dot"></span><span id="planName">Best plan</span></span></h1>
 <p class="subt" id="heroSub"></p>
 <div class="disbox" id="disBox" hidden>
   <b style="color:#FFB4B4">Disruption: set what is happening today</b>
@@ -168,82 +172,58 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
     <label><span>Slower loading <i>winter, damaged pallets</i></span><input type="range" id="dSl" min="0" max="50" step="5"><b id="dSlV"></b></label>
     <label><span>More volume <i>holiday peak</i></span><input type="range" id="dVol" min="0" max="40" step="5"><b id="dVolV"></b></label>
   </div>
-  <div class="presets"><span class="mini">Quick picks:</span><button data-p="flu">Sickness (15% loaders off)</button><button data-p="door">Door breakdown (8 doors)</button><button data-p="it">Picking system outage</button><button data-p="xmas">Christmas peak (+20%)</button><button data-p="winter">Winter morning</button></div>
+  <div class="presets"><span class="mini">Quick picks:</span><button data-p="flu">Sickness (15% loaders off)</button><button data-p="door">Door breakdown (14 doors)</button><button data-p="it">Picking system outage</button><button data-p="xmas">Christmas peak (+20%)</button><button data-p="winter">Winter morning</button></div>
   <div id="disOut" style="margin-top:8px"></div>
 </div>
 </div>
+</div>
 <div class="lower">
-  <div class="glass" style="margin-bottom:16px;padding:14px 16px">
+  <div class="glass answer"><div class="ansL"><div class="lab">Answer</div><div class="big" style="font-size:56px"><span id="aN">–</span><small> loaders</small></div><div class="mini" id="aNS"></div></div>
+    <div class="ansR"><div class="slider"><div class="lab">Try your own number <b id="nV" style="color:var(--yel)"></b></div><input type="range" id="nIn" min="1" max="80" step="1"><div class="ends"><span>1</span><span id="nMaxT">80</span></div></div>
+    <button class="cta" id="bBest">Find the best number</button><p class="mini" id="bestNote" style="margin:8px 0 0"></p></div></div>
+  <div class="grid kp" style="margin-top:16px">
+    <div class="glass"><div class="lab">Cost per peak hour</div><div class="big" style="font-size:40px"><span id="kCost">–</span></div><div class="mini" id="kCostS"></div></div>
+    <div class="glass"><div class="lab">Truck wait at the door</div><div class="big" style="font-size:40px"><span id="kWait">–</span><small>min</small></div><div class="mini" id="kWaitS"></div></div>
+    <div class="glass"><div class="lab">Loaders busy</div><div class="big" style="font-size:40px"><span id="kBusy">–</span></div><div class="mini" id="kBusyS"></div></div>
+    <div class="glass"><div class="lab">Pallets ready when the truck docks</div><div class="big" style="font-size:40px"><span id="kReady">–</span></div><div class="mini" id="kReadyS"></div></div>
+  </div>
+  <div class="glass" style="margin-top:16px"><h3>The process, one truckload at a time</h3>
+    <p class="hint">Oval = start or end · rectangle = work is done · triangle = the load waits · arrow = flow. The red box is the bottleneck.</p>
+    <div style="overflow-x:auto"><svg id="proc" viewBox="0 0 1000 160" width="100%" style="min-width:760px"></svg></div></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="glass"><h3>Why this number: cost for each loader count</h3><p class="hint">Too few loaders: trucks and drivers queue. Too many: we pay idle loaders. The best number is the lowest bar. Click a bar to try it.</p><div id="chCost"></div></div>
+    <div class="glass"><h3>The morning over time: trucks waiting</h3><p class="hint">Simulated morning with your loader number. Each line is one random morning; the thick line is the average.</p><div id="chTime"></div></div>
+  </div>
+  <div class="glass" style="margin-top:16px;padding:14px 16px">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-      <h3>The morning wave, simulated <span class="mini" id="clockTxt" style="font-size:13px;margin-left:8px"></span></h3>
+      <h3>Watch the morning <span class="mini" id="clockTxt" style="font-size:13px;margin-left:8px"></span></h3>
       <div style="display:flex;gap:6px;align-items:center"><button class="btn2" id="bPlay">Pause</button><div class="seg" id="spdSeg"><button data-x="1" class="on">1×</button><button data-x="2">2×</button><button data-x="4">4×</button></div><button class="btn2" id="bNew">New morning</button></div>
     </div>
     <svg id="dockSvg" viewBox="0 0 1000 300" width="100%" style="display:block;margin-top:6px"></svg>
-    <div class="legend" style="margin-top:4px"><span><span class="sw" style="background:#4C9BFF"></span>Truck being loaded</span><span><span class="sw" style="background:#FFD500"></span>Truck waiting in the yard (queue)</span><span><span class="sw" style="background:rgba(255,255,255,.12)"></span>Free door</span><span><span class="sw" style="background:#FF6B6B"></span>Door out of service</span><span><span class="sw" style="background:#F2B66D"></span>Pallets in staging (time buffer)</span></div>
-  </div>
-  <div class="grid kp">
-    <div class="glass"><div class="lab">Cost per peak hour</div><div class="big" style="font-size:44px"><span id="kCost">–</span></div><div class="mini" id="kCostS"></div></div>
-    <div class="glass"><div class="lab">Truck wait at the door</div><div class="big" style="font-size:44px"><span id="kWait">–</span><small>min</small></div><div class="mini" id="kWaitS"></div></div>
-    <div class="glass"><div class="lab">Pallets in staging</div><div class="big" style="font-size:44px"><span id="kStage">–</span></div><div class="mini" id="kStageS"></div></div>
-    <div class="glass"><div class="lab">Pallets ready when the truck docks</div><div class="big" style="font-size:44px"><span id="kReady">–</span></div><div class="mini" id="kReadyS"></div></div>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="glass"><h3>Your two decisions</h3>
-      <div class="slider"><div class="lab">Loaders on the morning wave <b id="nV" style="color:var(--yel)"></b></div><input type="range" id="nIn" min="1" max="80" step="1"><div class="ends"><span>1</span><span id="nMaxT">80</span></div></div>
-      <div class="slider"><div class="lab">Pick-ahead buffer: pallets staged this many minutes before the truck docks <b id="bV" style="color:var(--yel)"></b></div><input type="range" id="bIn" min="0" max="120" step="1"><div class="ends"><span>0 min</span><span>120 min</span></div></div>
-      <button class="cta" id="bBest">Find the best plan</button>
-      <p class="mini" id="bestNote" style="margin:8px 0 0"></p>
-    </div>
-    <div class="glass constraints"><div class="lab"><h3>The 3 constraints</h3><span class="st ok" id="feasChip">Feasible</span></div><div id="ruleList"></div>
-      <p class="mini" id="bottTxt" style="margin-top:10px;line-height:1.5"></p></div>
-  </div>
-  <div class="grid g3c" style="margin-top:16px">
-    <div class="glass"><h3>Cost vs number of loaders</h3><p class="hint">Too few loaders: trucks and drivers wait (Kingman). Too many: idle wages. Green = feasible. Click to try.</p><div id="chCost"></div></div>
-    <div class="glass"><h3>Kingman: waiting explodes near 100%</h3><p class="hint">Wait ≈ V × U × T. The dot is your plan.</p><div id="chKing"></div></div>
-    <div class="glass"><h3>The buffer window (Little's Law)</h3><p class="hint">Buffer must be big enough for picking delays (constraint 1) but small enough to fit staging (constraint 2).</p><div id="chWin"></div></div>
+    <div class="legend" style="margin-top:4px"><span><span class="sw" style="background:#4C9BFF"></span>Truck being loaded</span><span><span class="sw" style="background:#FFD500"></span>Truck waiting in the yard</span><span><span class="sw" style="background:rgba(255,255,255,.12)"></span>Free door</span><span><span class="sw" style="background:#FF6B6B"></span>Door out of service</span><span><span class="sw" style="background:#F2B66D"></span>Pallets waiting in staging</span></div>
   </div>
 </div>
 </div>
 
-<!-- FORMULAS -->
+<!-- HOW IT WORKS -->
 <div class="view" id="v-frm">
-<div class="pagehead"><div class="mini">DAY 2 METHOD, STEP BY STEP</div><h2>Day 2 formulas</h2><p class="hint">Flow unit: the truck at the dock door. Resources: loaders and dock doors. Buffers: staged pallets (time buffer) and trucks waiting in the yard (queue).</p></div>
+<div class="pagehead"><div class="mini">THE CALCULATION, STEP BY STEP</div><h2>How it works</h2><p class="hint">Four ideas, each with today's numbers. Change anything in Settings and these update.</p></div>
 <div class="lower">
-  <div class="glass"><h3>1 · Process diagram</h3><p class="hint">Rectangles = activities, triangles = buffers, arrows = flow (Day 2).</p><svg id="proc" viewBox="0 0 1000 150" width="100%"></svg></div>
-  <div class="glass" style="margin-top:16px"><h3>2 · Capacity, utilisation, bottleneck and takt time</h3><div style="overflow-x:auto"><table id="tCap"></table></div><p class="mini" id="capNote" style="margin-top:8px;line-height:1.6"></p></div>
+  <div class="glass"><h3>1 · Capacity and the bottleneck</h3><p class="hint">Which step limits how many trucks an hour can leave?</p><div style="overflow-x:auto"><table id="tCap"></table></div><div id="capNote" class="fbox" style="margin-top:8px"></div></div>
   <div class="grid g2" style="margin-top:16px">
-    <div class="glass"><h3>3 · Little's Law: I = R × T</h3><div id="fLittle" class="fbox"></div></div>
-    <div class="glass"><h3>4 · Kingman: Wait ≈ V × U × T</h3><div id="fKing" class="fbox"></div></div>
+    <div class="glass"><h3>2 · Waiting in line (Kingman)</h3><div id="fKing" class="fbox"></div><div id="chKing"></div></div>
+    <div class="glass"><h3>3 · Pallets on the floor (Little's Law)</h3><div id="fLittle" class="fbox"></div></div>
   </div>
   <div class="grid g2" style="margin-top:16px">
-    <div class="glass"><h3>5 · Variability is always buffered</h3><div id="fBuf" class="fbox"></div></div>
-    <div class="glass"><h3>6 · Drum, buffer, rope and the five focusing steps</h3><div id="fToc" class="fbox"></div></div>
+    <div class="glass"><h3>4 · Pick-ahead time (time buffer)</h3><div id="fBuf" class="fbox"></div></div>
+    <div class="glass"><h3>5 · The best number: lowest total cost</h3><div id="fCost" class="fbox"></div><div style="overflow-x:auto"><table id="tRank"></table></div></div>
   </div>
-</div>
-</div>
-
-<!-- CONSTRAINTS -->
-<div class="view" id="v-con">
-<div class="pagehead"><div class="mini">WBR METHOD</div><h2>Constraints check <span class="st ok" id="feas" style="font-size:14px;vertical-align:middle">Feasible</span></h2>
-<p class="hint">Decisions: loaders (n) and pick-ahead buffer (B). Objective: lowest cost per peak hour = loaders + trucks waiting. Each constraint: left side, sign, right side. 0 = kept, 1 = broken.</p></div>
-<div class="lower">
-  <div class="glass"><h3>The 3 constraints in plain words</h3>
-    <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
-      <li><b style="color:var(--ink)">Pallets ready on time:</b> Φ(B ÷ σ) ≥ <span class="otT">95</span>%. Picking finishes earlier or later than planned (σ). The buffer B is the head start picking gets. <b>Pushes the buffer up.</b></li>
-      <li><b style="color:var(--ink)">Staging space (Little's Law):</b> I = R × T ≤ staging places. Every extra minute of buffer keeps more pallets on the floor in front of the doors. <b>Pushes the buffer down</b> and punishes long truck waits.</li>
-      <li><b style="color:var(--ink)">Busiest resource not overloaded:</b> u = λ × p ÷ c ≤ <span class="uT">85</span>% for loaders and for doors. Above that, waits explode (Kingman). <b>Pushes loaders up.</b></li>
-    </ol>
-    <p class="mini" style="margin-top:8px">Cost pushes loaders down; constraint 3 and truck waiting push them up. The best plan is where these meet.</p></div>
-  <div class="glass" style="margin-top:16px"><table id="tCon"></table></div>
-  <div class="glass" style="margin-top:16px"><h3>Objective: cost per peak hour</h3><table id="tObj"></table></div>
-  <div class="glass" style="margin-top:16px"><h3>Why this is the best: loader counts around the optimum</h3><p class="hint" id="rankHint"></p><div style="overflow-x:auto"><table id="tRank"></table></div></div>
-  <div class="glass" style="margin-top:16px"><h3>Sensitivity: what if volume grows?</h3><p class="hint">Re-solved for each volume. Shows when loaders stop being enough and doors become the limit.</p><div style="overflow-x:auto"><table id="tSens"></table></div></div>
 </div>
 </div>
 
 <!-- SETTINGS -->
 <div class="view" id="v-set">
-<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Change a number and the whole tool solves again. Tags: <span class="src e">EDEKA</span> published by EDEKA · <span class="src l">Step 1</span> from the CO₂ planner · <span class="src s">Standard</span> course slides or norm · <span class="src a">Assumption</span> our estimate.</p></div>
+<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Change a number and the whole tool solves again. Tags: <span class="src e">EDEKA</span> published by EDEKA · <span class="src l">Step 1</span> from the CO₂ planner · <span class="src s">Standard</span> common value or norm · <span class="src a">Assumption</span> our estimate.</p></div>
 <div class="lower">
   <div class="glass"><h3>Numbers you can change</h3><table id="tPar"></table><p style="margin:12px 0 0"><button class="btn2" id="bReset">Reset all settings</button></p></div>
   <div class="glass" style="margin-top:16px"><h3>Advanced values (editable)</h3><table id="tFix"></table></div>
@@ -264,14 +244,13 @@ const DEF={
  tPal:{v:1.5,l:'Loading time per pallet (one loader)',u:'min',t:'a',n:'Electric pallet truck: about 45 min for a full 30-pallet load'},
  tIO:{v:5,l:'Truck in and out of the door',u:'min',t:'a',n:'Door is blocked but no loader is needed'},
  cvp:{v:0.3,l:'Variation of loading time',u:'CV',t:'a',n:'Mixed pallets, roll cages, chilled and dry'},
- cva0:{v:1.0,l:'Variation of truck arrivals, free departures',u:'CVa',t:'s',n:'Random arrivals (Day 2 slides)'},
- cva1:{v:0.5,l:'Variation of truck arrivals, fixed departure slots',u:'CVa',t:'s',n:'Day 2 slides: appointment slots cut CVa'},
+ cva0:{v:1.0,l:'Variation of truck arrivals, free departures',u:'CVa',t:'s',n:'1.0 = fully random arrivals (standard value)'},
+ cva1:{v:0.5,l:'Variation of truck arrivals, fixed departure slots',u:'CVa',t:'s',n:'Fixed time slots make arrivals more even'},
  sig:{v:20,l:'Variation of picking finish time',u:'min',t:'a',n:'σ: how far picking runs early or late against plan'},
- OT:{v:95,l:'Constraint 1: pallets ready when the truck docks',u:'%',t:'s',n:'Service level 95% (z = 1.645), same logic as safety stock'},
- uMax:{v:85,l:'Constraint 3: busiest resource at most',u:'%',t:'s',n:'Day 2 slides: above about 85% waits explode'},
+ OT:{v:95,l:'Target: pallets ready when the truck docks',u:'%',t:'s',n:'Service level 95% (z = 1.645), same logic as safety stock. Sets the pick-ahead time'},
  cL:{v:25,l:'Cost of one loader per hour',u:'€/h',t:'a',n:'Same wage as the driver tool'},
  cT:{v:60,l:'Cost of a waiting truck + driver per hour',u:'€/h',t:'a',n:'EDEKA owns the trucks and pays the drivers'},
- nMax:{v:80,l:'Most loaders the DC can put on the shift',u:'loaders',t:'a',n:'Choice range for the optimiser'}
+ nMax:{v:80,l:'Most loaders the DC can put on the shift',u:'loaders',t:'a',n:'Range the tool searches'}
 };
 const EDIT=['trips','pal','wave','waveH','doors','stage','tPal','sig','OT','cL','cT','nMax'];
 let P={};function resetP(){for(const k in DEF)P[k]=DEF[k].v;}resetP();
@@ -292,27 +271,26 @@ function calc(n,B){
   const b=base(), nE=Math.max(0,Math.round(n*(1-dz('lo')/100))), c=Math.min(nE,b.doors);
   const uL=c>0?b.lam*b.p/c:Infinity, uD=b.doors>0?b.lam*(b.p+P.tIO)/b.doors:Infinity;
   const u=Math.max(uL,uD), bott=uL>=uD?'Loaders':'Doors';
-  const Uf=uL<1&&c>0?Math.pow(uL,Math.sqrt(2*(c+1))-1)/(c*(1-uL)):Infinity;
-  const Wq=b.V*Uf*b.p; // Kingman (VUT), c parallel loaders
+  // the queue forms at the bottleneck: loaders (c teams, p min) or doors (doors, p + in/out min)
+  const cs=uD>uL?b.doors:c, ps=uD>uL?b.p+P.tIO:b.p, us=u, cc=Math.max(1,cs);
+  const Us=us<1&&cs>0?Math.pow(us,Math.sqrt(2*(cs+1))-1)/(cs*(1-us)):Infinity;
+  const Wk=b.V*Us*ps; // Kingman (V x U x T) with cs servers in parallel: assumes the rush never ends
+  // the wave lasts T minutes, so the line cannot grow forever:
+  const T=P.waveH*60, Wcap=Math.sqrt(2*b.V*b.lam*T)*ps/cc; // longest line chance alone can build in T
+  const Wover=Math.max(0,(cs>0?us:99)-1)*T/2; // overloaded: the line grows all wave, the average truck waits half of it
+  const Wq=Math.min(Wk,Wcap)+Wover, capped=!(Wk<=Wcap)||Wover>0;
   const ready=phi(B/b.sig);
   const R=b.lam*b.q, Tst=B+Wq+b.p/2, I=R*Tst; // Little: pallets in staging
   const capL=c*60/b.p, capD=b.doors*60/(b.p+P.tIO), cap=Math.min(capL,capD), flow=Math.min(b.lamH,cap);
   const costL=n*P.cL, costW=b.lamH*Wq/60*P.cT, cost=costL+costW;
-  const checks=[
-   {k:1,n:'Pallets ready when the truck docks (time buffer)',lhs:ready*100,s:'≥',rhs:P.OT,ok:ready*100>=P.OT-1e-6,u:'%'},
-   {k:2,n:'Staging space: pallets waiting fit the lanes (Little)',lhs:I,s:'≤',rhs:b.S,ok:I<=b.S+1e-6,u:'pallets'},
-   {k:3,n:'Busiest resource (loaders or doors) not overloaded',lhs:u*100,s:'≤',rhs:P.uMax,ok:u*100<=P.uMax+1e-6,u:'%'}];
-  return {...b,n,B,nE,c,uL,uD,u,bott,Uf,Wq,ready,R,Tst,I,capL,capD,cap,flow,costL,costW,cost,checks,ok:checks.every(x=>x.ok)};
+  const fits=I<=b.S+1e-6, over=u>=1;
+  return {...b,n,B,nE,c,uL,uD,u,bott,cs,ps,Us,Wk,Wcap,Wover,capped,Wq,ready,R,Tst,I,fits,over,capL,capD,cap,flow,costL,costW,cost};
 }
-function solve(){ // every loader count, buffer = smallest that meets constraint 1
+function solve(){ // try every loader count; pick-ahead time = z x sigma from the on-time target
   const b=base(), B=Math.ceil(b.Bmin-1e-9), all=[];
   for(let n=1;n<=P.nMax;n++){const r=calc(n,B);all.push(r);}
-  const feas=all.filter(r=>r.ok);
-  const best=feas.length?feas.reduce((a,r)=>r.cost<a.cost-1e-9?r:a):null;
-  // nothing feasible (a disruption): least broken constraints, then the lowest cost
-  const nb=r=>r.checks.filter(x=>!x.ok).length+(isFinite(r.cost)?0:9);
-  const fallback=best?null:all.reduce((a,r)=>nb(r)<nb(a)||(nb(r)===nb(a)&&r.cost<a.cost)?r:a);
-  return {B,all,best,fallback,pick:best||fallback};
+  const best=all.reduce((a,r)=>r.cost<a.cost-1e-9?r:a); // lowest total cost
+  return {B,all,best,pick:best};
 }
 // ---------- simulation of the morning wave ----------
 function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
@@ -343,13 +321,13 @@ let linked=false;
 (function(){try{const p=JSON.parse(localStorage.getItem('edeka-co2-plan'));if(p&&p.days&&p.days.length===6&&p.days.every(d=>isFinite(d.trips)&&isFinite(d.D))){
   const tr=p.days.reduce((s,d)=>s+d.trips,0)/6,D=p.days.reduce((s,d)=>s+d.D,0)/6;DEF.trips.v=Math.round(tr);DEF.pal.v=Math.round(D);linked=true;resetP();}}catch(e){}})();
 const $=id=>document.getElementById(id);
-const fmt=(x,d=0)=>!isFinite(+x)?'∞':(+x).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(x,d=0)=>!isFinite(+x)?'–':(+x).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 const NSv='http://www.w3.org/2000/svg';
 function el(n,a,p){const e=document.createElementNS(NSv,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
 const tip=$('tip');function showTip(e,h){tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px';}
 function hideTip(){tip.style.display='none';}
 const AX='#7f8b99',GR='rgba(255,255,255,.07)';
-let N=33,B=33,mode='best',seed=7,simRun=null,simT=0,playing=true,speed=1,lastTs=null;
+let N=33,B=33,mode='best',SOL=null,seed=7,simRun=null,simT=0,playing=true,speed=1,lastTs=null;
 const hhmm=m=>{const t=180+m;return String(Math.floor(((t%1440)+1440)%1440/60)).padStart(2,'0')+':'+String(Math.floor(((t%60)+60)%60)).padStart(2,'0');};
 
 /* ---------- scene ---------- */
@@ -365,8 +343,8 @@ function drawScene(r){
   el('path',{d:'M165 150 L205 150',stroke:'#FFD500','stroke-width':2,'marker-end':'url(#ar)'},s);
   const df=el('defs',{},s);const mk=el('marker',{id:'ar',markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},df);el('path',{d:'M0,0 L8,4 L0,8 z',fill:'#FFD500'},mk);
   // staging buffer (triangle + bar)
-  el('path',{d:'M215 70 L285 70 L250 120 Z',fill:'none',stroke:'#F2B66D','stroke-width':2},s);
-  el('text',{x:250,y:92,'text-anchor':'middle',fill:'#F2B66D','font-size':11,'font-weight':700},s).textContent='B';
+  el('path',{d:'M250 66 L285 120 L215 120 Z',fill:'none',stroke:'#F2B66D','stroke-width':2},s);
+  el('text',{x:250,y:110,'text-anchor':'middle',fill:'#F2B66D','font-size':11,'font-weight':700},s).textContent='B';
   el('text',{x:250,y:56,'text-anchor':'middle',fill:'#F2B66D','font-size':11.5,'font-weight':700},s).textContent='STAGING';
   el('rect',{x:225,y:130,width:50,height:130,rx:8,fill:'rgba(255,255,255,.06)',stroke:'rgba(255,255,255,.12)'},s);
   SC.stFill=el('rect',{x:227,y:258,width:46,height:0,rx:6,fill:'#F2B66D'},s);
@@ -381,8 +359,8 @@ function drawScene(r){
     const g=el('g',{},s);const rr=el('rect',{x:cx,y:cy,width:w,height:Math.min(80,(rows>2?Math.min(60,220/rows):100)-14),rx:4,fill:'rgba(255,255,255,.12)'},g);SC.doors.push(rr);}
   SC.doorTxt=el('text',{x:340,y:284,fill:'#C8D2DE','font-size':12},s);
   // yard queue
-  el('text',{x:780,y:30,fill:'#FFD500','font-size':12,'font-weight':700},s).textContent='YARD (QUEUE)';
-  el('path',{d:'M780 50 L840 50 L810 90 Z',fill:'none',stroke:'#FFD500','stroke-width':2},s);
+  el('text',{x:780,y:30,fill:'#FFD500','font-size':12,'font-weight':700},s).textContent='YARD';
+  el('path',{d:'M810 44 L840 90 L780 90 Z',fill:'none',stroke:'#FFD500','stroke-width':2},s);
   SC.yard=el('g',{},s);SC.yardTxt=el('text',{x:780,y:284,fill:'#C8D2DE','font-size':12},s);
   el('text',{x:900,y:30,fill:'#4ADE80','font-size':12,'font-weight':700},s).textContent='DEPARTED';
   SC.depTxt=el('text',{x:900,y:70,fill:'#EEF3FA','font-size':28,'font-family':'Sora'},s);
@@ -419,63 +397,77 @@ function axes(svg,W,H,m,x0,x1,y0,y1,xl,yl,xf,yf){
   return {X,Y};
 }
 function chCost(sol){
-  const W=380,H=230,m={l:46,r:10,t:16,b:34},box=$('chCost');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
-  const best=sol.pick, lo=Math.max(1,(best?best.n:20)-14), hi=Math.min(P.nMax,(best?best.n:20)+14);
-  const pts=sol.all.filter(r=>r.n>=lo&&r.n<=hi&&isFinite(r.cost));if(!pts.length)return;
-  const cmin=Math.min(...pts.map(r=>r.cost)),cmax=Math.min(cmin*2.2,Math.max(...pts.map(r=>r.cost)));
-  const {X,Y}=axes(svg,W,H,m,lo,hi,0,cmax*1.05,'loaders','€ per peak hour',v=>fmt(v,0),v=>'€'+fmt(v,0));
-  pts.forEach(r=>{if(r.cost>cmax*1.05)return;const bw=Math.max(2,(W-m.l-m.r)/(hi-lo+1)-2);
-    const bar=el('rect',{x:X(r.n)-bw/2,y:Y(r.cost),width:bw,height:Y(0)-Y(r.cost),rx:2,fill:r.ok?'rgba(74,222,128,.7)':'rgba(255,107,107,.45)',style:'cursor:pointer'},svg);
-    if(r.n===N)bar.setAttribute('stroke','#FFD500'),bar.setAttribute('stroke-width',2);
-    bar.addEventListener('mousemove',e=>showTip(e,`<b>${r.n} loaders</b><br>€${fmt(r.costL,0)} wages + €${fmt(r.costW,0)} trucks waiting = <b>€${fmt(r.cost,0)}</b><br>${r.ok?'Feasible':'Not feasible: '+r.checks.filter(x=>!x.ok).map(x=>'constraint '+x.k).join(', ')}`));
-    bar.addEventListener('mouseleave',hideTip);bar.addEventListener('click',()=>{N=r.n;mode='custom';render();});});
+  const W=480,H=240,m={l:50,r:10,t:16,b:34},box=$('chCost');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
+  const best=sol.best, lo=Math.max(1,best.n-12), hi=Math.min(P.nMax,best.n+12);
+  const pts=sol.all.filter(r=>r.n>=lo&&r.n<=hi);
+  const cmax=Math.min(best.cost*2.5,Math.max(...pts.map(r=>r.cost)));
+  const {X,Y}=axes(svg,W,H,m,lo-0.5,hi+0.5,0,cmax*1.05,'number of loaders','€ per peak hour',v=>fmt(v,0),v=>'€'+fmt(v,0));
+  const bw=Math.max(2,(W-m.l-m.r)/(hi-lo+1)-3);
+  pts.forEach(r=>{const cv=Math.min(r.cost,cmax*1.05),yW=Y(Math.min(r.costL,cv));
+    const g=el('g',{style:'cursor:pointer'},svg);
+    el('rect',{x:X(r.n)-bw/2,y:yW,width:bw,height:Y(0)-yW,fill:r.n===best.n?'#4ADE80':'rgba(76,155,255,.75)'},g);
+    if(cv>r.costL)el('rect',{x:X(r.n)-bw/2,y:Y(cv),width:bw,height:Math.max(0,yW-Y(cv)-1),rx:2,fill:r.n===best.n?'rgba(74,222,128,.45)':'rgba(255,213,0,.75)'},g);
+    if(r.n===N)el('rect',{x:X(r.n)-bw/2-2,y:Y(cv)-2,width:bw+4,height:Y(0)-Y(cv)+2,fill:'none',stroke:'#fff','stroke-width':1.5,rx:3},g);
+    g.addEventListener('mousemove',e=>showTip(e,`<b>${r.n} loaders</b>${r.n===best.n?' (best)':''}<br>€${fmt(r.costL,0)} loader wages<br>+ €${fmt(r.costW,0)} trucks waiting (${fmt(r.Wq,1)} min each)<br>= <b>€${fmt(r.cost,0)}</b> per peak hour`));
+    g.addEventListener('mouseleave',hideTip);g.addEventListener('click',()=>{N=r.n;mode='custom';render();});});
+  box.insertAdjacentHTML('beforeend',`<div class="legend" style="margin-top:4px"><span><span class="sw" style="background:rgba(76,155,255,.75)"></span>Loader wages</span><span><span class="sw" style="background:rgba(255,213,0,.75)"></span>Trucks and drivers waiting</span><span><span class="sw" style="background:#4ADE80"></span>Best (lowest total)</span></div>`);
+}
+function chTime(){
+  const W=480,H=240,m={l:40,r:24,t:16,b:34},box=$('chTime');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
+  const Wn=P.waveH*60,tEnd=Wn+60,step=5,K=12,runs=[];
+  for(let k=0;k<K;k++){const s=sim(N,B,500+k*7919,false),a=[];for(let t=0;t<=tEnd;t+=step)a.push(s.T.filter(x=>x.arr<=t&&t<x.start).length);runs.push(a);}
+  const avg=runs[0].map((_,i)=>runs.reduce((s,a)=>s+a[i],0)/K),ymax=Math.max(4,...runs.flat())*1.1;
+  const {X,Y}=axes(svg,W,H,m,0,tEnd,0,ymax,'time of the morning','trucks waiting',v=>hhmm(v),v=>fmt(v,0));
+  el('rect',{x:X(0),y:m.t,width:X(Wn)-X(0),height:H-m.t-m.b,fill:'rgba(255,213,0,.05)'},svg);
+  runs.forEach(a=>{let d='';a.forEach((v,i)=>{d+=(d?'L':'M')+X(i*step)+','+Y(v);});el('path',{d,fill:'none',stroke:'rgba(255,213,0,.12)','stroke-width':1},svg);});
+  let d='';avg.forEach((v,i)=>{d+=(d?'L':'M')+X(i*step)+','+Y(v);});el('path',{d,fill:'none',stroke:'#FFD500','stroke-width':2.5},svg);
+  const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  hit.addEventListener('mousemove',e=>{const bb=svg.getBoundingClientRect(),xs=(e.clientX-bb.left)/bb.width*W,t=Math.max(0,Math.min(tEnd,(xs-m.l)/(W-m.l-m.r)*tEnd)),i=Math.round(t/step);showTip(e,`<b>${hhmm(i*step)}</b><br>${fmt(avg[i],1)} trucks waiting on average`);});
+  hit.addEventListener('mouseleave',hideTip);
+  el('text',{x:X(Wn/2),y:m.t+12,'text-anchor':'middle','font-size':10.5,fill:AX},svg).textContent='morning wave';
 }
 function chKing(r){
-  const W=380,H=230,m={l:40,r:10,t:16,b:34},box=$('chKing');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
-  const c=Math.max(1,r.c),f=u=>r.V*Math.pow(u,Math.sqrt(2*(c+1))-1)/(c*(1-u))*r.p;
-  const ymax=Math.max(10,Math.min(60,f(0.97)));
-  const {X,Y}=axes(svg,W,H,m,0.5,1,0,ymax,'utilisation of the loaders','min wait',v=>fmt(v*100,0)+'%',v=>fmt(v,0));
-  el('rect',{x:X(P.uMax/100),y:m.t,width:X(1)-X(P.uMax/100),height:H-m.t-m.b,fill:'rgba(255,107,107,.08)'},svg);
-  let d='';for(let u=0.5;u<0.995;u+=0.005){const y=Math.min(ymax,f(u));d+=(d?'L':'M')+X(u)+','+Y(y);}
+  const W=420,H=220,m={l:40,r:10,t:16,b:34},box=$('chKing');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
+  const c=Math.max(1,r.cs),f=u=>Math.min(r.V*Math.pow(u,Math.sqrt(2*(c+1))-1)/(c*(1-u))*r.ps,r.Wcap);
+  const ymax=Math.max(10,r.Wcap*1.1,Math.min(r.Wq*1.1,120));
+  const {X,Y}=axes(svg,W,H,m,0.5,1.3,0,ymax,'how busy the bottleneck is','min wait',v=>fmt(v*100,0)+'%',v=>fmt(v,0));
+  let d='';for(let u=0.5;u<=1.3001;u+=0.005){const y=(u<1?f(u):r.Wcap)+Math.max(0,u-1)*P.waveH*60/2;d+=(d?'L':'M')+X(u)+','+Y(Math.min(ymax,y));}
   el('path',{d,fill:'none',stroke:'#FFD500','stroke-width':2},svg);
-  if(r.uL>=0.5&&r.uL<1)el('circle',{cx:X(r.uL),cy:Y(Math.min(ymax,r.Wq)),r:6,fill:'#4C9BFF',stroke:'#071422','stroke-width':2},svg);
-  el('text',{x:X(P.uMax/100)+4,y:m.t+12,'font-size':10.5,fill:'#FF6B6B'},svg).textContent='limit '+P.uMax+'%';
+  el('line',{x1:X(1),x2:X(1),y1:m.t,y2:H-m.b,stroke:'rgba(255,107,107,.6)','stroke-dasharray':'4 4'},svg);
+  el('text',{x:X(1)+4,y:m.t+12,'font-size':10.5,fill:'#FF6B6B'},svg).textContent='100% busy';
+  if(r.u>=0.5&&r.u<=1.3)el('circle',{cx:X(r.u),cy:Y(Math.min(ymax,r.Wq)),r:6,fill:'#4C9BFF',stroke:'#071422','stroke-width':2},svg);
 }
-function chWin(r){
-  const W=380,H=230,m={l:46,r:10,t:16,b:34},box=$('chWin');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
-  const bmax=Math.max(120,r.Bmin*1.6),Imax=Math.max(r.S*1.25,r.R*(bmax+r.Wq+r.p/2));
-  const {X,Y}=axes(svg,W,H,m,0,bmax,0,Imax,'pick-ahead buffer B (min)','pallets in staging',v=>fmt(v,0),v=>fmt(v,0));
-  const bHi=Math.max(0,r.S/r.R-r.Wq-r.p/2);
-  if(bHi>r.Bmin)el('rect',{x:X(r.Bmin),y:m.t,width:Math.max(0,X(Math.min(bHi,bmax))-X(r.Bmin)),height:H-m.t-m.b,fill:'rgba(74,222,128,.12)'},svg);
-  el('line',{x1:X(0),x2:X(bmax),y1:Y(r.R*(r.Wq+r.p/2)),y2:Y(r.R*(bmax+r.Wq+r.p/2)),stroke:'#F2B66D','stroke-width':2},svg);
-  el('line',{x1:m.l,x2:W-m.r,y1:Y(r.S),y2:Y(r.S),stroke:'#FF6B6B','stroke-dasharray':'5 4'},svg);
-  el('text',{x:m.l+4,y:Y(r.S)-5,'font-size':10.5,fill:'#FF6B6B'},svg).textContent='staging space '+fmt(r.S,0);
-  el('line',{x1:X(r.Bmin),x2:X(r.Bmin),y1:m.t,y2:H-m.b,stroke:'#4C9BFF','stroke-dasharray':'5 4'},svg);
-  el('text',{x:X(r.Bmin)+4,y:H-m.b-6,'font-size':10.5,fill:'#9CCBFF'},svg).textContent='min '+fmt(r.Bmin,0)+' min';
-  el('circle',{cx:X(Math.min(bmax,r.B)),cy:Y(Math.min(Imax,r.I)),r:6,fill:'#FFD500',stroke:'#071422','stroke-width':2},svg);
-  $('chWin').insertAdjacentHTML('beforeend',`<p class="mini" style="margin:4px 0 0">${bHi>r.Bmin?`Green window: buffer between <b>${fmt(r.Bmin,0)}</b> and <b>${fmt(bHi,0)} min</b> keeps constraints 1 and 2.`:'<span style="color:var(--bad)">No window: the buffer needed for picking does not fit in staging. Cut truck waits (more loaders, slots) or add space.</span>'}</p>`);
+function drawProc(r){
+  const s=$('proc');s.innerHTML='';const df=el('defs',{},s);const mk=el('marker',{id:'ar2',markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},df);el('path',{d:'M0,0 L8,4 L0,8 z',fill:'#C8D2DE'},mk);
+  const Y0=62, t=(x,y,txt,o={})=>{const e=el('text',Object.assign({x,y,'text-anchor':'middle',fill:'#929AA4','font-size':11.5},o),s);e.textContent=txt;return e;};
+  const arr=(x1,x2)=>el('path',{d:`M${x1} ${Y0} L${x2} ${Y0}`,stroke:'#C8D2DE','stroke-width':1.6,'marker-end':'url(#ar2)'},s);
+  const oval=(cx,l1,l2,col)=>{el('ellipse',{cx,cy:Y0,rx:58,ry:32,fill:'none',stroke:col,'stroke-width':1.8},s);t(cx,Y0-3,l1,{fill:col,'font-size':12,'font-weight':600});t(cx,Y0+13,l2,{fill:col,'font-size':12,'font-weight':600});};
+  const rect=(x,w,title,lines,bott)=>{el('rect',{x,y:Y0-40,width:w,height:80,rx:6,fill:bott?'rgba(255,107,107,.12)':'rgba(76,110,255,.18)',stroke:bott?'#FF6B6B':'#7C8CFF','stroke-width':bott?2.2:1.6},s);
+    t(x+w/2,Y0-18,title,{fill:'#EEF3FA','font-size':13,'font-weight':700});lines.forEach((l,i)=>t(x+w/2,Y0+2+i*16,l,{fill:i===lines.length-1&&bott?'#FFB4B4':'#C8D2DE'}));};
+  const tri=(cx,title,l1,l2,col)=>{el('path',{d:`M${cx} ${Y0-36} L${cx+38} ${Y0+30} L${cx-38} ${Y0+30} Z`,fill:col.replace(')',',.15)').replace('rgb','rgba'),stroke:col,'stroke-width':1.8},s);
+    t(cx,Y0+50,title,{fill:col,'font-size':12,'font-weight':700});t(cx,Y0+66,l1,{fill:'#EEF3FA'});t(cx,Y0+82,l2);};
+  oval(64,'Store order','released','#C8D2DE');arr(124,152);
+  rect(154,140,'Pick pallets',['picking team','finishes ± '+fmt(r.sig,0)+' min'],false);arr(296,330);
+  tri(372,'Staging lane',`${fmt(r.I,0)} pallets wait`,`${fmt(r.Tst,0)} min each`,'rgb(242,182,109)');arr(412,448);
+  tri(490,'Yard',`${fmt(r.lamH*r.Wq/60,1)} trucks wait`,`${fmt(r.Wq,1)} min each`,'rgb(255,213,0)');arr(530,566);
+  const bl=r.bott==='Loaders';
+  rect(568,220,'Load the truck at a door',[`${r.c} loaders · ${fmt(r.uL*100,0)}% busy`,`${r.doors} doors · ${fmt(r.uD*100,0)}% busy`,`${fmt(r.p,0)} min a truck · bottleneck: ${bl?'loaders':'doors'}`],true);arr(790,818);
+  oval(878,'Truck leaves','for the store','#4ADE80');
 }
-
 /* ---------- render ---------- */
 function render(){
-  const sol=solve(), r=calc(N,B), b=r;
-  const broken=r.checks.filter(x=>!x.ok).length;
-  $('nIn').max=P.nMax;$('nMaxT').textContent=P.nMax;$('nIn').value=N;$('nV').textContent=N+' loaders';$('bIn').value=B;$('bV').textContent=B+' min';
+  const sol=solve(), r=calc(N,B), best=sol.best;SOL=sol;
+  $('nIn').max=P.nMax;$('nMaxT').textContent=P.nMax;$('nIn').value=N;$('nV').textContent=N+' loaders';
   $('planName').textContent=(mode==='best'?'Best plan':'Your plan')+(slots?' · fixed slots':' · free departures');
-  $('heroSub').textContent=`${fmt(b.trips,0)} store trips a day${linked?' (live from step 1)':''} · ${fmt(b.pal,0)} pallets · morning wave ${fmt(b.lamH,1)} trucks an hour · ${fmt(b.q,1)} pallets a truck · ${b.doors} doors`;
-  $('kCost').textContent=isFinite(r.cost)?'€'+fmt(r.cost,0):'∞';
-  $('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${isFinite(r.costW)?fmt(r.costW,0):'∞'} trucks waiting`+(sol.best&&r.n!==sol.best.n?` · best €${fmt(sol.best.cost,0)}`:'');
-  const sm=simMany(N,B,120);
-  $('kWait').textContent=isFinite(r.Wq)?fmt(r.Wq,1):'∞';$('kWaitS').textContent=`Kingman formula · simulation ${fmt(sm.wait,1)} min`;
-  $('kStage').textContent=isFinite(r.I)?fmt(r.I,0):'∞';$('kStageS').textContent=`of ${fmt(r.S,0)} places (Little: ${fmt(r.R*60,0)} pallets/h × ${isFinite(r.Tst)?fmt(r.Tst,0):'∞'} min)`;
-  $('kReady').textContent=fmt(r.ready*100,1)+'%';$('kReadyS').textContent=`target ${P.OT}% · simulation ${fmt(sm.readyP*100,1)}%`;
-  const det=[`${fmt(r.ready*100,1)}% ≥ ${P.OT}%`,`${isFinite(r.I)?fmt(r.I,0):'∞'} ≤ ${fmt(r.S,0)} pallets`,`${r.bott} ${isFinite(r.u)?fmt(r.u*100,0):'∞'}% ≤ ${P.uMax}%`];
-  $('ruleList').innerHTML=r.checks.map((x,i)=>`<div class="r"><span class="st ${x.ok?'ok':'no'}">${x.ok?'OK':'Broken'}</span><span class="t">${x.k}. ${['Pallets ready on time','Staging space (Little)','Busiest resource (Kingman)'][i]}</span><span class="n">${det[i]}</span></div>`).join('');
-  $('feasChip').textContent=broken?'Not feasible':'Feasible';$('feasChip').className='st '+(broken?'no':'ok');$('feas').textContent=$('feasChip').textContent;$('feas').className=$('feasChip').className;
-  $('bottTxt').innerHTML=`Bottleneck: <b>${r.bott}</b> (loaders ${isFinite(r.uL)?fmt(r.uL*100,0):'∞'}% busy, doors ${fmt(r.uD*100,0)}%). Takt: a truck must leave every <b>${fmt(r.takt*60,0)} seconds</b> in the wave.`;
-  disBanner(sol);
-  chCost(sol);chKing(r);chWin(r);
-  formulas(r);constraintsView(r,sol);
+  $('heroSub').textContent=`${fmt(r.trips,0)} store trips a day${linked?' (live from step 1)':''} · ${fmt(r.pal,0)} pallets · ${fmt(r.lamH,1)} trucks an hour in the ${hhmm(0)}–${hhmm(P.waveH*60)} wave · ${fmt(r.q,1)} pallets a truck · ${r.doors} doors`;
+  $('aN').textContent=N;
+  $('aNS').innerHTML=N===best.n?`Lowest cost: €${fmt(best.cost,0)} per peak hour. Pick ${B} min ahead of each truck.`:`Best is <b>${best.n}</b> loaders (€${fmt(best.cost,0)}). Yours costs €${fmt(r.cost-best.cost,0)} more per peak hour.`;
+  $('kCost').textContent='€'+fmt(r.cost,0);$('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${fmt(r.costW,0)} trucks waiting`;
+  const sm=simMany(N,B,100);
+  $('kWait').textContent=fmt(r.Wq,1);$('kWaitS').textContent=`formula · simulated mornings ${fmt(sm.wait,1)} min`;
+  $('kBusy').textContent=fmt(r.uL*100,0)+'%';$('kBusyS').innerHTML=r.over?'<span class="warnline">Overloaded: the line grows all morning</span>':r.uL>0.9?'<span class="warnline">Very busy: small delays build long lines</span>':`doors ${fmt(r.uD*100,0)}% busy`;
+  $('kReady').textContent=fmt(r.ready*100,1)+'%';$('kReadyS').textContent=`picking starts ${B} min ahead · simulated ${fmt(sm.readyP*100,1)}%`;
+  disBanner(sol);drawProc(r);chCost(sol);chTime();chKing(r);formulas(r,sol);
   simRun=sim(N,B,seed,true);drawScene(r);frame(simT);
 }
 function disBanner(sol){
@@ -483,63 +475,50 @@ function disBanner(sol){
   $('disBox').hidden=!DS.on;if(!DS.on)return;
   [['lo','dLo','%'],['dr','dDr',''],['pk','dPk','%'],['sl','dSl','%'],['vol','dVol','%']].forEach(([k,id,u])=>{$(id).value=DS[k];$(id+'V').textContent=(k==='dr'?'':'+')+DS[k]+u+(k==='dr'?' doors':'');});
   const keep={...DS};DS.on=false;const nrm=solve();DS={...keep};
-  const p=sol.pick;let t;
-  if(sol.best)t=`<span style="color:#4ADE80"><b>Still feasible.</b></span> Best plan: <b>${p.n} loaders</b> (normal day ${nrm.best?nrm.best.n:'–'}), buffer ${sol.B} min, €${fmt(p.cost,0)} per peak hour${nrm.best?` (${p.cost-nrm.best.cost>=0?'+':''}€${fmt(p.cost-nrm.best.cost,0)})`:''}.`;
-  else{const bad=p.checks.filter(x=>!x.ok).map(x=>x.k);
-    const fix=[];if(bad.includes(3)&&p.bott==='Doors')fix.push('open more doors or move departures out of the wave (doors are the bottleneck; more loaders do not help)');
-    if(bad.includes(3)&&p.bott==='Loaders')fix.push('call in more loaders than the '+P.nMax+' allowed');
-    if(bad.includes(2))fix.push('free extra staging space or cut the buffer by making picking more reliable');
-    if(bad.includes(1))fix.push('make picking more predictable');
-    t=`<span style="color:var(--bad)"><b>Not feasible with any number of loaders.</b></span> Broken: constraint ${bad.join(' and ')}. Closest plan: ${p.n} loaders. What to do: ${fix.join('; ')}.`;}
+  const p=sol.best,d=p.n-nrm.best.n;
+  let t=`Best response: <b>${p.n} loaders</b> (normal day ${nrm.best.n}${d?`, ${d>0?'+':''}${d}`:''}), pick ${sol.B} min ahead (normal ${nrm.B}), €${fmt(p.cost,0)} per peak hour (${p.cost-nrm.best.cost>=0?'+':''}€${fmt(p.cost-nrm.best.cost,0)}).`;
+  if(p.bott==='Doors'&&p.uD<1)t+=` Doors are now the bottleneck (${fmt(p.uD*100,0)}% busy), so extra loaders do not help: the wait comes from trucks queuing for a door.`;
+  const w=[];if(p.uD>=1)w.push('the doors are overloaded, so more loaders cannot help: open extra doors or move some departures out of the wave');
+  else if(p.over)w.push('even the most loaders allowed cannot keep up: trucks will leave late');
+  if(!p.fits)w.push(`staging lanes overflow (${fmt(p.I,0)} pallets for ${fmt(p.S,0)} places): use extra floor space`);
+  if(w.length)t+=` <span class="warnline"><b>Watch out:</b> ${w.join('; ')}.</span>`;
   $('disOut').innerHTML=t;
 }
-function formulas(r){
-  // process diagram
-  const s=$('proc');s.innerHTML='';const df=el('defs',{},s);const mk=el('marker',{id:'ar2',markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},df);el('path',{d:'M0,0 L8,4 L0,8 z',fill:'#C8D2DE'},mk);
-  const box=(x,w,t1,t2,col)=>{el('rect',{x,y:45,width:w,height:60,rx:8,fill:'rgba(255,255,255,.05)',stroke:col,'stroke-width':1.6},s);el('text',{x:x+w/2,y:70,'text-anchor':'middle',fill:'#EEF3FA','font-size':13,'font-weight':600},s).textContent=t1;el('text',{x:x+w/2,y:90,'text-anchor':'middle',fill:'#929AA4','font-size':11},s).textContent=t2;};
-  const tri=(x,t1,t2,col)=>{el('path',{d:`M${x} 50 L${x+50} 50 L${x+25} 90 Z`,fill:'none',stroke:col,'stroke-width':2},s);el('text',{x:x+25,y:110,'text-anchor':'middle',fill:col,'font-size':11.5,'font-weight':700},s).textContent=t1;el('text',{x:x+25,y:126,'text-anchor':'middle',fill:'#929AA4','font-size':10.5},s).textContent=t2;};
-  const arr=(x1,x2)=>el('path',{d:`M${x1} 75 L${x2} 75`,stroke:'#C8D2DE','stroke-width':1.6,'marker-end':'url(#ar2)'},s);
-  el('circle',{cx:30,cy:75,r:18,fill:'none',stroke:'#C8D2DE','stroke-width':1.6},s);el('text',{x:30,y:79,'text-anchor':'middle',fill:'#C8D2DE','font-size':10},s).textContent='Order';
-  arr(50,80);box(82,150,'Pick pallets','picking team','#C8D2DE');arr(234,262);tri(264,'Staging (B)','time buffer','#F2B66D');arr(318,346);
-  tri(348,'Yard queue','Kingman wait','#FFD500');arr(402,430);box(432,190,'Load at the door',`${r.bott==='Loaders'?'loaders = BOTTLENECK':'loaders'} · ${fmt(r.p,0)} min`,r.bott==='Loaders'?'#FF6B6B':'#C8D2DE');
-  arr(624,652);box(654,150,'Leave the dock',r.bott==='Doors'?'doors = BOTTLENECK':`${r.doors} doors`,r.bott==='Doors'?'#FF6B6B':'#C8D2DE');arr(806,840);
-  el('circle',{cx:870,cy:75,r:26,fill:'none',stroke:'#4ADE80','stroke-width':1.6},s);el('text',{x:870,y:79,'text-anchor':'middle',fill:'#4ADE80','font-size':10.5},s).textContent='Stores';
-  // capacity table
-  $('tCap').innerHTML=`<tr><th>Activity</th><th>Resource</th><th class="num">Time per truck</th><th class="num">Units</th><th class="num">Capacity</th><th class="num">Demand</th><th class="num">Utilisation</th></tr>
-   <tr><td>Load the truck</td><td>Loaders (1 per truck)</td><td class="num">${fmt(r.p,1)} min</td><td class="num">${r.c}</td><td class="num">${fmt(r.capL,1)} trucks/h</td><td class="num">${fmt(r.lamH,1)} trucks/h</td><td class="num">${isFinite(r.uL)?fmt(r.uL*100,0):'∞'}%</td></tr>
-   <tr><td>Truck at the door</td><td>Dock doors</td><td class="num">${fmt(r.p+P.tIO,1)} min</td><td class="num">${r.doors}</td><td class="num">${fmt(r.capD,1)} trucks/h</td><td class="num">${fmt(r.lamH,1)} trucks/h</td><td class="num">${fmt(r.uD*100,0)}%</td></tr>`;
-  $('capNote').innerHTML=`Capacity = units × 60 ÷ time per truck. Process capacity = min(${fmt(r.capL,1)}, ${fmt(r.capD,1)}) = <b>${fmt(r.cap,1)} trucks/h</b>. Flow rate R = min(demand, capacity) = <b>${fmt(r.flow,1)} trucks/h</b>, so the docks are ${r.lamH<=r.cap?'demand-constrained (they keep up)':'<span style="color:var(--bad)">supply-constrained (trucks pile up)</span>'}. Bottleneck: <b>${r.bott}</b>. Takt time = ${fmt(P.waveH*60,0)} min ÷ ${fmt(r.lamH*P.waveH,0)} trucks = <b>${fmt(r.takt,2)} min per truck</b>.`;
-  $('fLittle').innerHTML=`Pallets in staging: <span class="eq">I = R × T = ${fmt(r.R*60,0)} pallets/h × ${isFinite(r.Tst)?fmt(r.Tst,1):'∞'} min = ${isFinite(r.I)?fmt(r.I,0):'∞'} pallets</span>
-   T = buffer ${r.B} min + wait at the door ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min + half the loading ${fmt(r.p/2,1)} min. Staging holds ${fmt(r.S,0)} pallets (${r.doors} doors × ${P.stage}).<br>
-   Trucks in the yard: <span class="eq">I = ${fmt(r.lamH,1)} trucks/h × ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min = ${isFinite(r.Wq)?fmt(r.lamH*r.Wq/60,1):'∞'} trucks waiting</span>
-   <b>Lesson:</b> longer waits or bigger buffers fill the same floor faster.`;
-  $('fKing').innerHTML=`<span class="eq">V = (CVa² + CVp²) ÷ 2 = (${fmt(r.cva,2)}² + ${fmt(P.cvp,2)}²) ÷ 2 = ${fmt(r.V,2)}</span>
-   <span class="eq">U = u^(√(2(c+1)) − 1) ÷ (c(1 − u)) = ${isFinite(r.Uf)?fmt(r.Uf,3):'∞'}  (u = ${isFinite(r.uL)?fmt(r.uL*100,0):'∞'}%, c = ${r.c})</span>
-   <span class="eq">T = ${fmt(r.p,1)} min → Wait ≈ ${fmt(r.V,2)} × ${isFinite(r.Uf)?fmt(r.Uf,3):'∞'} × ${fmt(r.p,1)} = ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min</span>
-   With one resource (c = 1) U is the slide's u ÷ (1 − u). With c loaders in parallel the same idea is spread over c. Levers: <b>V</b> fixed departure slots, <b>U</b> more loaders, <b>T</b> faster loading.`;
-  $('fBuf').innerHTML=`Picking finishes up to about ±${fmt(r.sig,0)} min (σ) from plan. We buffer it with <b>time</b>:
-   <span class="eq">B = z × σ = ${fmt(r.z,3)} × ${fmt(r.sig,1)} = ${fmt(r.Bmin,1)} → ${Math.ceil(r.Bmin-1e-9)} min</span>
-   Arrival bunching and loading swings are buffered with <b>capacity</b> (loaders kept below ${P.uMax}%). Trucks waiting in the yard are the queue that forms when neither buffer is big enough. More buffer is not free: it uses staging floor (Little).`;
-  $('fToc').innerHTML=`<b>Drum</b> = the loading docks: they set the pace, one truck every ${fmt(r.takt*60,0)} seconds.<br><b>Buffer</b> = staged pallets, ${r.B} min ahead, so the drum never starves.<br><b>Rope</b> = release picking at departure time − ${r.B} min, not earlier (or staging overflows).<br><br>
-   1 <b>Identify</b>: ${r.bott.toLowerCase()} (${isFinite(r.u)?fmt(r.u*100,0):'∞'}% busy). 2 <b>Exploit</b>: fixed slots, pre-sorted lanes. 3 <b>Subordinate</b>: picking follows the rope. 4 <b>Elevate</b>: more ${r.bott==='Doors'?'doors':'loaders'}. 5 <b>Repeat</b>: then the ${r.bott==='Doors'?'loaders':'doors'} become the limit.`;
-}
-function constraintsView(r,sol){
-  let t='<tr><th>#</th><th>Constraint</th><th class="num">Left side</th><th>Sign</th><th class="num">Right side</th><th>Unit</th><th class="num">Broken? (0/1)</th></tr>';
-  r.checks.forEach(x=>{t+=`<tr><td>${x.k}</td><td>${x.n}</td><td class="num">${isFinite(x.lhs)?fmt(x.lhs,1):'∞'}</td><td>${x.s}</td><td class="num">${fmt(x.rhs,0)}</td><td>${x.u}</td><td class="num ${x.ok?'f0':'f1'}">${x.ok?0:1}</td></tr>`;});
-  t+=`<tr class="grp"><td colspan="6">Sum of flags</td><td class="num">${r.checks.filter(x=>!x.ok).length}</td></tr>`;$('tCon').innerHTML=t;
-  $('tObj').innerHTML=`<tr><th>Part</th><th>Calculation</th><th class="num">€</th></tr><tr><td>Loaders</td><td>${r.n} × €${P.cL}/h</td><td class="num">${fmt(r.costL,0)}</td></tr><tr><td>Trucks waiting</td><td>${fmt(r.lamH,1)} trucks/h × ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min × €${P.cT}/h</td><td class="num">${isFinite(r.costW)?fmt(r.costW,0):'∞'}</td></tr><tr class="grp"><td colspan="2">Total per peak hour</td><td class="num">${isFinite(r.cost)?fmt(r.cost,0):'∞'}</td></tr>`;
-  const p=sol.pick,lo=Math.max(1,p.n-5),hi=Math.min(P.nMax,p.n+5);
-  $('rankHint').textContent=`Buffer set to the smallest size that meets constraint 1: ${sol.B} min. Every loader count from 1 to ${P.nMax} was checked; ${sol.all.filter(x=>x.ok).length} are feasible.`;
-  let h='<tr><th class="num">Loaders</th><th class="num">Busiest</th><th class="num">Wait</th><th class="num">Staging</th><th class="num">1 · 2 · 3 broken?</th><th class="num">Cost</th><th></th></tr>';
-  for(let n=lo;n<=hi;n++){const x=sol.all[n-1];h+=`<tr${sol.best&&x.n===sol.best.n?' class="grp"':''}><td class="num">${n}</td><td class="num">${isFinite(x.u)?fmt(x.u*100,0):'∞'}%</td><td class="num">${isFinite(x.Wq)?fmt(x.Wq,1)+' min':'∞'}</td><td class="num">${isFinite(x.I)?fmt(x.I,0):'∞'}</td><td class="num">${x.checks.map(c=>c.ok?0:1).join(' · ')}</td><td class="num">${isFinite(x.cost)?'€'+fmt(x.cost,0):'–'}</td><td>${sol.best&&x.n===sol.best.n?'Optimal':x.ok?'Feasible but not optimal':'Not feasible'}</td></tr>`;}
+function formulas(r,sol){
+  $('tCap').innerHTML=`<tr><th>Resource</th><th class="num">Time per truck</th><th class="num">How many</th><th class="num">Can handle</th><th class="num">Trucks coming</th><th class="num">Busy</th></tr>
+   <tr${r.bott==='Loaders'?' class="grp"':''}><td>Loaders (one team per truck)</td><td class="num">${fmt(r.p,1)} min</td><td class="num">${r.c}</td><td class="num">${fmt(r.capL,1)} an hour</td><td class="num">${fmt(r.lamH,1)} an hour</td><td class="num">${fmt(r.uL*100,0)}%</td></tr>
+   <tr${r.bott==='Doors'?' class="grp"':''}><td>Dock doors</td><td class="num">${fmt(r.p+P.tIO,1)} min</td><td class="num">${r.doors}</td><td class="num">${fmt(r.capD,1)} an hour</td><td class="num">${fmt(r.lamH,1)} an hour</td><td class="num">${fmt(r.uD*100,0)}%</td></tr>`;
+  $('capNote').innerHTML=`Time to load one truck = ${fmt(P.tDock,0)} min to dock and check + ${fmt(r.q,1)} pallets × ${fmt(r.tPal,1)} min = <b>${fmt(r.p,1)} min</b>.<br>
+   Can handle = how many × 60 ÷ time per truck. Busy = trucks coming ÷ can handle.<br>
+   The bottleneck is the busiest resource: <b>${r.bott.toLowerCase()}</b> (${fmt(r.u*100,0)}%). The docks can send <b>${fmt(r.cap,1)} trucks an hour</b>; ${r.lamH<=r.cap?'that is enough for the wave.':'<span class="warnline">that is less than the wave needs, so trucks pile up.</span>'} One truck must leave every <b>${fmt(r.takt*60,0)} seconds</b>.<br>
+   To fix a bottleneck: first use it better (fixed slots, pre-sorted pallets), then add capacity (more ${r.bott==='Doors'?'doors':'loaders'}), then check which resource becomes the new limit.`;
+  $('fKing').innerHTML=`A truck waits when all loaders are busy. The wait grows with three things:
+   <span class="eq">Wait ≈ V × U × T</span>
+   <b>V, how uneven:</b> arrivals and loading times swing. V = (${fmt(r.cva,2)}² + ${fmt(P.cvp,2)}²) ÷ 2 = ${fmt(r.V,2)}. Fixed departure slots make it smaller.<br>
+   <b>U, how busy:</b> ${fmt(r.u*100,0)}% busy with ${r.cs} working in parallel gives U = ${isFinite(r.Us)?fmt(r.Us,3):'overloaded'}.<br>
+   <b>T, how long a job takes:</b> ${fmt(r.ps,1)} min.<br>
+   ${r.Wover>0?`<span class="warnline">Above 100% the line grows all morning. The wave lasts ${fmt(P.waveH*60,0)} min, so the average truck waits about (busy − 100%) × ${fmt(P.waveH*60,0)} ÷ 2 = ${fmt(r.Wover,1)} min, plus ${fmt(r.Wcap,1)} min for the swings.</span>`:r.capped?`Near 100% the formula assumes the rush never ends. Our wave lasts ${fmt(P.waveH*60,0)} min, so the wait is capped at ${fmt(r.Wcap,1)} min.`:`Wait = ${fmt(r.V,2)} × ${fmt(r.Us,3)} × ${fmt(r.ps,1)} = <b>${fmt(r.Wq,1)} min</b>.`}
+   The curve: the wait stays small, then shoots up as the loaders get close to 100% busy.`;
+  $('fLittle').innerHTML=`How many pallets stand on the floor in front of the doors?
+   <span class="eq">Pallets waiting = pallets per hour × time each one waits</span>
+   = ${fmt(r.R*60,0)} pallets an hour × ${fmt(r.Tst,1)} min ÷ 60 = <b>${fmt(r.I,0)} pallets</b>.<br>
+   Time each one waits = picked ${r.B} min ahead + truck wait ${fmt(r.Wq,1)} min + half the loading ${fmt(r.p/2,1)} min.<br>
+   Space: ${r.doors} doors × ${P.stage} places = ${fmt(r.S,0)} pallets. ${r.fits?`Fits (${fmt(r.I/r.S*100,0)}% full).`:'<span class="warnline">Does not fit: the lanes overflow.</span>'}<br>
+   The same idea for trucks: ${fmt(r.lamH,1)} trucks an hour × ${fmt(r.Wq,1)} min ÷ 60 = <b>${fmt(r.lamH*r.Wq/60,1)} trucks</b> waiting in the yard.`;
+  $('fBuf').innerHTML=`Picking never finishes exactly on plan: it runs about ±${fmt(r.sig,0)} min early or late. So we start picking a bit earlier than the truck needs it.
+   <span class="eq">Pick-ahead time = z × σ = ${fmt(r.z,2)} × ${fmt(r.sig,0)} min = ${fmt(r.Bmin,1)} → ${sol.B} min</span>
+   z = ${fmt(r.z,2)} comes from the target of ${P.OT}% of trucks finding their pallets ready. A higher target means more minutes ahead, and more pallets on the floor (Little).<br>
+   Loaders are the second buffer: spare loaders absorb uneven arrivals. The trucks in the yard are what is left when neither buffer is enough.`;
+  const best=sol.best;
+  $('fCost').innerHTML=`<span class="eq">Cost per peak hour = loaders × €${P.cL} + trucks per hour × wait × €${P.cT} per hour</span>
+   ${r.n} × €${P.cL} + ${fmt(r.lamH,1)} × ${fmt(r.Wq,1)} ÷ 60 × €${P.cT} = <b>€${fmt(r.cost,0)}</b>. The tool tries every number from 1 to ${P.nMax} and keeps the cheapest: <b>${best.n} loaders</b>.`;
+  const lo=Math.max(1,best.n-4),hi=Math.min(P.nMax,best.n+4);
+  let h='<tr><th class="num">Loaders</th><th class="num">Busy</th><th class="num">Truck wait</th><th class="num">Wages</th><th class="num">Waiting cost</th><th class="num">Total</th><th></th></tr>';
+  for(let n=lo;n<=hi;n++){const x=sol.all[n-1];h+=`<tr${x.n===best.n?' class="grp"':''}><td class="num">${n}</td><td class="num">${fmt(x.u*100,0)}%</td><td class="num">${fmt(x.Wq,1)} min</td><td class="num">€${fmt(x.costL,0)}</td><td class="num">€${fmt(x.costW,0)}</td><td class="num">€${fmt(x.cost,0)}</td><td>${x.n===best.n?'Best':''}</td></tr>`;}
   $('tRank').innerHTML=h;
-  const keep={...DS};let s='<tr><th>Volume</th><th class="num">Trucks/h in the wave</th><th class="num">Best loaders</th><th class="num">Cost per peak hour</th><th>What limits</th></tr>';
-  [0,5,10,15,20,25,30].forEach(v=>{DS={...keep,on:true,vol:(keep.on?keep.vol:0)+v};const so=solve(),q=so.pick;s+=`<tr${v===0?' class="grp"':''}><td>+${v}%${v===0?' (current)':''}</td><td class="num">${fmt(q.lamH,1)}</td><td class="num">${so.best?q.n:'–'}</td><td class="num">${so.best?'€'+fmt(q.cost,0):'–'}</td><td>${so.best?(q.uD>q.uL?'doors close to the limit':'loaders'):'<span style="color:var(--bad)">not feasible: '+(q.bott==='Doors'?'doors full':'constraint '+q.checks.filter(c=>!c.ok).map(c=>c.k).join(', '))+'</span>'}</td></tr>`;});
-  DS=keep;$('tSens').innerHTML=s;
-  document.querySelectorAll('.otT').forEach(e=>e.textContent=P.OT);document.querySelectorAll('.uT').forEach(e=>e.textContent=P.uMax);
 }
 /* ---------- settings ---------- */
-const LIM={trips:[10,3000],pal:[100,50000],wave:[5,100],waveH:[1,12],doors:[1,200],stage:[1,100],tDock:[0,60],tPal:[0.2,10],tIO:[0,30],cvp:[0,2],cva0:[0,2],cva1:[0,2],sig:[0,120],OT:[50,99.9],uMax:[50,99],cL:[1,200],cT:[1,500],nMax:[1,300]};
+const LIM={trips:[10,3000],pal:[100,50000],wave:[5,100],waveH:[1,12],doors:[1,200],stage:[1,100],tDock:[0,60],tPal:[0.2,10],tIO:[0,30],cvp:[0,2],cva0:[0,2],cva1:[0,2],sig:[0,120],OT:[50,99.9],cL:[1,200],cT:[1,500],nMax:[1,300]};
 function renderParams(){
   const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':d.t==='l'?'Step 1':'Assumption'}</span>`;
   const row=k=>{const d=DEF[k];return `<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${P[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}${k==='trips'&&linked?' (linked now)':''}</td></tr>`;};
@@ -549,18 +528,17 @@ function renderParams(){
 }
 /* ---------- events ---------- */
 function doBest(){const s=solve();N=s.pick.n;B=s.B;mode='best';render();
-  $('bestNote').textContent=s.best?`Cheapest plan that keeps all 3 constraints: ${N} loaders, ${B} min buffer.`:'No plan keeps all 3 constraints. The closest plan is shown; see the red box.';}
+  $('bestNote').textContent='Showing the cheapest number.';}
 function goView(v){document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));hideTip();}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
-$('nIn').addEventListener('input',e=>{N=+e.target.value;mode='custom';render();$('bestNote').textContent='Your own plan. Press "Find the best plan" to optimise.';});
-$('bIn').addEventListener('input',e=>{B=+e.target.value;mode='custom';render();$('bestNote').textContent='Your own plan. Press "Find the best plan" to optimise.';});
+$('nIn').addEventListener('input',e=>{N=+e.target.value;mode='custom';render();$('bestNote').textContent='Your own number. Press "Find the best number" to go back.';});
 $('bBest').addEventListener('click',doBest);
 $('bReset').addEventListener('click',()=>{resetP();DS={...DS0};slots=false;document.querySelectorAll('#slotSeg button').forEach(x=>x.classList.toggle('on',x.dataset.s==='0'));renderParams();doBest();});
 document.querySelectorAll('#slotSeg button').forEach(b=>b.addEventListener('click',()=>{slots=b.dataset.s==='1';document.querySelectorAll('#slotSeg button').forEach(x=>x.classList.toggle('on',x===b));doBest();}));
 $('bDis').addEventListener('click',()=>{DS.on=!DS.on;doBest();});
 [['lo','dLo'],['dr','dDr'],['pk','dPk'],['sl','dSl'],['vol','dVol']].forEach(([k,id])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;doBest();}));
 const Z0={lo:0,dr:0,pk:0,sl:0,vol:0};
-const PRE={flu:{...Z0,lo:15},door:{...Z0,dr:8},it:{...Z0,pk:100},xmas:{...Z0,vol:20},winter:{...Z0,sl:20,pk:30}};
+const PRE={flu:{...Z0,lo:15},door:{...Z0,dr:14},it:{...Z0,pk:100},xmas:{...Z0,vol:20},winter:{...Z0,sl:20,pk:30}};
 document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{Object.assign(DS,PRE[b.dataset.p]);doBest();}));
 $('bPlay').addEventListener('click',()=>{playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';});
 document.querySelectorAll('#spdSeg button').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.x;document.querySelectorAll('#spdSeg button').forEach(x=>x.classList.toggle('on',x===b));}));
