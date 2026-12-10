@@ -675,7 +675,7 @@ function render(){
   const pl=plan(alphas), bs=best(), bp=plan(bs.map(b=>b.a)), allF=plan(DAYS.map(()=>1)), allL=plan(DAYS.map(()=>0));
   const ch=checks(pl.rows), broken=ch.filter(x=>!x.ok).length;
   const avgA=pl.a;
-  try{localStorage.setItem('edeka-co2-plan',JSON.stringify({ts:Date.now(),mode,fuel,alpha:pl.a,feasible:!broken,shH:P.shH,sh:P.sh,fleet:P.fleet,days:pl.rows.map((r,i)=>({d:DAYS[i],hrs:r.hrsW,D:r.D,trucks:r.trucks}))}));}catch(e){}
+  try{localStorage.setItem('edeka-co2-plan',JSON.stringify({ts:Date.now(),mode,fuel,alpha:pl.a,feasible:!broken,shH:P.shH,sh:P.sh,fleet:P.fleet,days:pl.rows.map((r,i)=>({d:DAYS[i],hrs:r.hrsW,D:r.D,trucks:r.trucks,trips:r.wF+r.wL}))}));}catch(e){}
   const uniform=alphas.every(a=>Math.abs(a-alphas[0])<1e-9);
   $('alpha').value=Math.round(avgA*100);$('aRead').textContent=(uniform?'':'avg ')+fmt(avgA*100,0)+'%';
   $('buf').value=P.B;$('bufV').textContent=P.B+' min';

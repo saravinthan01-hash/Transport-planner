@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EDEKA Dock Planner · Lauenau outbound loading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#071422;--surf:rgba(10,24,42,.78);--surf2:rgba(16,34,58,.85);--line:rgba(140,180,230,.16);--ink:#EEF3FA;--mut:#929AA4;
+--yel:#FFD500;--blue:#4C9BFF;--edeka:#0050AA;--warm:#F2B66D;--good:#4ADE80;--bad:#FF6B6B;}
+*{box-sizing:border-box}
+html{background:#071422}body{margin:0;background:radial-gradient(1200px 700px at 70% 20%,#12304f 0%,#0a1c31 45%,var(--bg) 100%) fixed;color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;font-size:14px}
+.disp{font-family:Sora,Inter,sans-serif}
+.app{max-width:1440px;margin:18px auto;padding:0 18px}
+.frame{border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,rgba(18,40,68,.55),rgba(7,20,34,.6));overflow:hidden;position:relative}
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;padding:18px 22px;position:relative;z-index:3;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.bicon{width:46px;height:46px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.bname{font-family:Sora;font-weight:700;font-size:20px;line-height:1}
+.bname span{color:var(--yel)}
+.bsub{font-size:10.5px;letter-spacing:2.5px;color:var(--mut);margin-top:4px}
+.nav{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:16px;background:rgba(7,20,34,.6);margin-left:40px}
+.nav button{background:none;border:0;color:#C8D2DE;font:500 14.5px Inter;padding:9px 20px;border-radius:12px;cursor:pointer}
+.nav button.on{background:rgba(255,213,0,.16);color:var(--yel);box-shadow:inset 0 0 0 1px rgba(255,213,0,.45)}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.ic{display:block}.pill{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(7,20,34,.6);font-weight:600}
+.seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05)}
+.seg button{border:0;background:none;color:var(--mut);font:600 13px Inter;padding:6px 12px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--yel);color:#0B1A2C}
+/* hero */
+.hero{position:relative;min-height:720px}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero .content{position:relative;z-index:2;padding:6px 22px 22px;pointer-events:none}
+.hero .content *{pointer-events:auto}
+h1{font-family:Sora;font-weight:400;font-size:56px;margin:8px 0 0;display:flex;align-items:center;gap:16px}
+.live{font:600 13px Inter;background:rgba(7,20,34,.75);border:1px solid var(--line);padding:6px 12px;border-radius:99px;display:inline-flex;align-items:center;gap:7px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--yel);display:inline-block}
+.subt{color:#C8D2DE;font-size:16px;margin:6px 0 22px}
+.glass{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.cards{display:grid;grid-template-columns:340px 300px;gap:16px}
+.lab{color:#C8D2DE;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.big{font-family:Sora;font-weight:400;font-size:64px;line-height:1.05;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.big small{font-size:20px;color:var(--mut);font-family:Inter}
+.delta{white-space:nowrap;align-self:center;font:600 12px Inter;padding:4px 10px;border-radius:99px;background:rgba(74,222,128,.14);color:var(--good)}
+.delta.up{background:rgba(255,107,107,.14);color:var(--bad)}
+.mini{font-size:12.5px;color:var(--mut)}
+.slider{margin-top:14px}
+input[type=range]{width:100%;accent-color:var(--yel)}
+.ends{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.list{margin-top:8px}
+.list .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.list .r b{font-weight:700} .list .r .v{color:var(--blue);font-weight:700}
+/* route card */
+.route{position:absolute;right:26px;top:6px;width:380px;z-index:2}
+.rhead{display:flex;justify-content:space-between;align-items:center;color:#C8D2DE}
+.chip{font:700 12.5px Inter;padding:5px 12px;border-radius:99px;background:var(--yel);color:#0B1A2C}
+.chip.bad{background:var(--bad);color:#fff}
+.codes{display:flex;align-items:center;justify-content:space-between;margin:14px 0 2px}
+.codes .c{font-family:Sora;font-size:40px;font-weight:400}
+.codes .ln{flex:1;margin:0 10px;border-top:2px dashed rgba(255,213,0,.5);position:relative;height:0}
+.codes .ln svg{position:absolute;left:50%;top:-12px;transform:translateX(-50%)}
+.cap{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:flex;margin:8px 0}
+.bar div{height:100%}
+.cta{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:var(--yel);color:#0B1A2C;font:700 16px Inter;cursor:pointer}
+.cta:hover{filter:brightness(1.05)}
+.ghost{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:none;color:#C8D2DE;font:600 14px Inter;cursor:pointer}
+.tag{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;background:rgba(7,20,34,.82);border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.tag i{font-style:normal;color:var(--mut);font-weight:500}
+/* lower */
+.lower{padding:0 22px 26px;position:relative;z-index:2}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:1.4fr 1fr 1fr}.g2{grid-template-columns:1fr 1fr}
+h3{font-family:Sora;font-weight:600;font-size:16px;margin:0 0 4px}
+.hint{color:var(--mut);font-size:12.5px;margin:0 0 10px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:4px;flex-wrap:wrap}
+.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.rules .r,.constraints .r{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.st{font:700 11.5px Inter;padding:3px 9px;border-radius:99px;min-width:46px;text-align:center}
+.st.ok{background:rgba(74,222,128,.15);color:var(--good)} .st.no{background:rgba(255,107,107,.15);color:var(--bad)}
+.rules .r .t,.constraints .r .t{flex:1} .rules .r .n,.constraints .r .n{color:var(--mut);font-size:12.5px;text-align:right}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.grp td{color:var(--yel);font-weight:700;background:rgba(255,213,0,.05)}
+td input{width:78px;padding:5px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);text-align:right;font:500 13px Inter}
+.f0{color:var(--good);font-weight:800}.f1{color:var(--bad);font-weight:800}
+.src{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700}
+.src.e{background:var(--yel);color:#0B1A2C}.src.s{background:rgba(76,155,255,.2);color:var(--blue)}.src.a{background:rgba(255,255,255,.1);color:#C8D2DE}
+.view{display:none}.view.on{display:block}
+.pagehead{padding:8px 22px 4px}
+.pagehead h2{font-family:Sora;font-weight:400;font-size:40px;margin:6px 0}
+.store{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.store .b{border:1px solid var(--line);border-radius:14px;padding:12px}
+.tk{display:flex;gap:2px;margin:8px 0}.tk span{flex:1;height:14px;border-radius:2px;background:rgba(255,255,255,.08)}
+.tip{position:fixed;pointer-events:none;background:#EEF3FA;color:#0B1A2C;padding:7px 10px;border-radius:8px;font-size:12.5px;display:none;z-index:20;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+details summary{cursor:pointer;font-weight:600;color:var(--yel);padding:6px 0}
+footer{color:var(--mut);font-size:11.5px;padding:14px 22px 22px}
+footer a{color:#9cc4ff}
+.btn2{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);padding:9px 14px;border-radius:10px;font:600 13px Inter;cursor:pointer}
+@media(max-width:1100px){.route{position:relative;right:auto;top:auto;width:auto;margin:16px 0}.g3,.g2{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.tag{display:none}.hero{min-height:0}#scene{opacity:.35}.nav{margin-left:0}}
+@media(max-width:640px){.cards{grid-template-columns:1fr}h1{font-size:40px}.big{font-size:48px}}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.view.on .glass{animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) both}
+.view.on .glass:nth-of-type(2){animation-delay:.06s}.view.on .glass:nth-of-type(3){animation-delay:.12s}.view.on .glass:nth-of-type(4){animation-delay:.18s}
+.anim .grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.anim .drawn{animation:draw 1.1s ease-out both}
+#bF,#bL{transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.popv{display:inline-block;animation:pop .45s ease-out}
+.tag{transition:opacity .3s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){.top{gap:10px;padding:14px}.nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{white-space:nowrap;flex:0 0 auto;padding:8px 14px}.pill{white-space:nowrap}.pill .seg button{white-space:nowrap}}
+.pill.dis{cursor:pointer;border:1px solid rgba(255,107,107,.45);color:#FFB4B4;background:rgba(255,107,107,.08);font:inherit;font-size:13px}.pill.dis.on{background:#FF6B6B;color:#1A0606;font-weight:700}.disbox{margin:8px 0 12px;padding:12px 16px;border-radius:14px;background:rgba(40,12,16,.72);border:1px solid rgba(255,107,107,.45);font-size:13.5px;line-height:1.5;max-width:656px;position:relative;z-index:2}.disbox[hidden]{display:none}.disbox .dh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.disbox label{display:grid;grid-template-columns:minmax(150px,1.2fr) 1.4fr 64px;gap:10px;align-items:center;margin:4px 0}.disbox label i{display:block;font-style:normal;color:var(--mut);font-size:12px}.disbox label b{text-align:right;color:#FFB4B4}.disbox input[type=range]{width:100%;accent-color:#FF6B6B}.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.presets button{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#FFD6D6;cursor:pointer}.dout{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,107,107,.25)}@media(max-width:600px){.disbox label{grid-template-columns:1fr 60px}.disbox label input{grid-column:1/3;grid-row:2}}
+.valb{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.03)}.valb b{display:block;font-family:Sora;font-size:16px;margin:4px 0}.valb div:last-child{color:var(--yel);font-weight:600}
+.pdays{display:flex;gap:6px;margin:4px 0 8px}.pdays button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);padding:6px 12px;border-radius:9px;font:600 12.5px Inter;cursor:pointer}.pdays button.on{background:rgba(255,213,0,.16);color:var(--yel);border-color:rgba(255,213,0,.5)}
+table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{font-size:11px;color:var(--mut);padding:4px 6px;text-align:right}table.heat td{border-radius:8px;padding:6px 6px;text-align:center;cursor:pointer;min-width:62px}table.heat td b{display:block;font-size:13px}table.heat td small{font-size:10.5px;opacity:.85}
+
+.ptrack{display:flex;align-items:center;gap:12px;margin:34px 0 34px}.ptrack .tl{font-size:12px;color:var(--mut);min-width:86px;line-height:1.4}.ptrack .tl.r{text-align:right}.ptrack .tl b{color:var(--ink)}
+.ptrack .bar{position:relative;flex:1;height:26px;border-radius:99px;background:rgba(255,255,255,.06);overflow:visible}
+.zn{position:absolute;top:0;height:100%}.zok{background:rgba(74,222,128,.55)}.zt{background:repeating-linear-gradient(45deg,rgba(255,107,107,.35) 0 6px,rgba(255,107,107,.12) 6px 12px)}.zs{background:repeating-linear-gradient(45deg,rgba(242,182,109,.4) 0 6px,rgba(242,182,109,.12) 6px 12px)}.zh{background:rgba(255,107,107,.6)}
+.zn:first-child{border-radius:99px 0 0 99px}.zn:last-of-type{border-radius:0 99px 99px 0}
+.mk{position:absolute;top:-6px;height:38px;border-left:2px dashed}.mk span{position:absolute;left:4px;white-space:nowrap;font-size:11.5px}
+.you{position:absolute;top:-8px;width:4px;height:42px;margin-left:-2px;background:#EEF3FA;border-radius:2px;box-shadow:0 0 0 2px #071422}
+.pcols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pc{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;font-size:13px;line-height:1.5}.pc.hl{border-color:#FFD500;background:rgba(255,213,0,.06)}.pc .big{font-family:Sora;font-size:20px;margin:4px 0}.pc .big small{font-size:12px;color:var(--mut)}
+@media(max-width:700px){.pcols{grid-template-columns:1fr}.ptrack{flex-wrap:wrap;justify-content:space-between}.ptrack .bar{order:3;flex-basis:100%;margin-top:22px}}
+.kp{grid-template-columns:repeat(4,1fr)}.g3c{grid-template-columns:1fr 1fr 1fr}
+.disbox{max-width:none}.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin-top:8px}
+.dgrid label{display:flex;flex-direction:column;font-size:12.5px;color:#FFD0D0}.dgrid label i{color:var(--mut);font-style:normal}.dgrid b{color:#fff}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}.presets button{border:1px solid rgba(255,107,107,.45);background:rgba(255,107,107,.08);color:#FFD0D0;padding:5px 10px;border-radius:99px;font:600 12px Inter;cursor:pointer}
+.fbox{line-height:1.7;color:#C8D2DE;font-size:13.5px}.fbox .eq{font-family:Sora;color:var(--ink);font-size:15px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0;display:block}
+.fbox b{color:var(--ink)}
+.src.l{background:rgba(74,222,128,.15);color:var(--good)}
+.trybtn{border:1px solid var(--line);background:rgba(255,213,0,.12);color:var(--yel);padding:4px 10px;border-radius:99px;font:600 12px Inter;cursor:pointer}
+@media(max-width:1100px){.kp{grid-template-columns:1fr 1fr}.g3c{grid-template-columns:1fr}}
+@media(max-width:640px){.kp{grid-template-columns:1fr}}
+@media(max-width:600px){.pagehead h1{font-size:34px!important}.pagehead h1 .live{display:inline-flex;margin:8px 0 0;font-size:12px}.pill{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app"><div class="frame">
+<div class="top">
+  <div class="brand"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/></svg></div>
+    <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">TRUCK OPS · STEP 2 · DOCK PLANNER</div></div></div>
+  <div class="nav" id="nav"><button data-v="ov" class="on">Overview</button><button data-v="frm">Day 2 formulas</button><button data-v="con">Constraints</button><button data-v="set">Settings</button></div>
+  <div class="right">
+    <button class="pill dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button>
+    <div class="pill">Departures <div class="seg" id="slotSeg"><button data-s="0" class="on">Free</button><button data-s="1">Fixed slots</button></div></div>
+  </div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="view on" id="v-ov">
+<div class="pagehead"><h1 style="font-size:48px">Lauenau outbound docks <span class="live"><span class="dot"></span><span id="planName">Best plan</span></span></h1>
+<p class="subt" id="heroSub"></p>
+<div class="disbox" id="disBox" hidden>
+  <b style="color:#FFB4B4">Disruption: set what is happening today</b>
+  <div class="dgrid">
+    <label><span>Loaders off <i>sickness, strike</i></span><input type="range" id="dLo" min="0" max="50" step="5"><b id="dLoV"></b></label>
+    <label><span>Doors out of service <i>breakdown, repair</i></span><input type="range" id="dDr" min="0" max="20" step="1"><b id="dDrV"></b></label>
+    <label><span>Picking less predictable <i>system outage</i></span><input type="range" id="dPk" min="0" max="200" step="10"><b id="dPkV"></b></label>
+    <label><span>Slower loading <i>winter, damaged pallets</i></span><input type="range" id="dSl" min="0" max="50" step="5"><b id="dSlV"></b></label>
+    <label><span>More volume <i>holiday peak</i></span><input type="range" id="dVol" min="0" max="40" step="5"><b id="dVolV"></b></label>
+  </div>
+  <div class="presets"><span class="mini">Quick picks:</span><button data-p="flu">Sickness (15% loaders off)</button><button data-p="door">Door breakdown (8 doors)</button><button data-p="it">Picking system outage</button><button data-p="xmas">Christmas peak (+20%)</button><button data-p="winter">Winter morning</button></div>
+  <div id="disOut" style="margin-top:8px"></div>
+</div>
+</div>
+<div class="lower">
+  <div class="glass" style="margin-bottom:16px;padding:14px 16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <h3>The morning wave, simulated <span class="mini" id="clockTxt" style="font-size:13px;margin-left:8px"></span></h3>
+      <div style="display:flex;gap:6px;align-items:center"><button class="btn2" id="bPlay">Pause</button><div class="seg" id="spdSeg"><button data-x="1" class="on">1×</button><button data-x="2">2×</button><button data-x="4">4×</button></div><button class="btn2" id="bNew">New morning</button></div>
+    </div>
+    <svg id="dockSvg" viewBox="0 0 1000 300" width="100%" style="display:block;margin-top:6px"></svg>
+    <div class="legend" style="margin-top:4px"><span><span class="sw" style="background:#4C9BFF"></span>Truck being loaded</span><span><span class="sw" style="background:#FFD500"></span>Truck waiting in the yard (queue)</span><span><span class="sw" style="background:rgba(255,255,255,.12)"></span>Free door</span><span><span class="sw" style="background:#FF6B6B"></span>Door out of service</span><span><span class="sw" style="background:#F2B66D"></span>Pallets in staging (time buffer)</span></div>
+  </div>
+  <div class="grid kp">
+    <div class="glass"><div class="lab">Cost per peak hour</div><div class="big" style="font-size:44px"><span id="kCost">–</span></div><div class="mini" id="kCostS"></div></div>
+    <div class="glass"><div class="lab">Truck wait at the door</div><div class="big" style="font-size:44px"><span id="kWait">–</span><small>min</small></div><div class="mini" id="kWaitS"></div></div>
+    <div class="glass"><div class="lab">Pallets in staging</div><div class="big" style="font-size:44px"><span id="kStage">–</span></div><div class="mini" id="kStageS"></div></div>
+    <div class="glass"><div class="lab">Pallets ready when the truck docks</div><div class="big" style="font-size:44px"><span id="kReady">–</span></div><div class="mini" id="kReadyS"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="glass"><h3>Your two decisions</h3>
+      <div class="slider"><div class="lab">Loaders on the morning wave <b id="nV" style="color:var(--yel)"></b></div><input type="range" id="nIn" min="1" max="80" step="1"><div class="ends"><span>1</span><span id="nMaxT">80</span></div></div>
+      <div class="slider"><div class="lab">Pick-ahead buffer: pallets staged this many minutes before the truck docks <b id="bV" style="color:var(--yel)"></b></div><input type="range" id="bIn" min="0" max="120" step="1"><div class="ends"><span>0 min</span><span>120 min</span></div></div>
+      <button class="cta" id="bBest">Find the best plan</button>
+      <p class="mini" id="bestNote" style="margin:8px 0 0"></p>
+    </div>
+    <div class="glass constraints"><div class="lab"><h3>The 3 constraints</h3><span class="st ok" id="feasChip">Feasible</span></div><div id="ruleList"></div>
+      <p class="mini" id="bottTxt" style="margin-top:10px;line-height:1.5"></p></div>
+  </div>
+  <div class="grid g3c" style="margin-top:16px">
+    <div class="glass"><h3>Cost vs number of loaders</h3><p class="hint">Too few loaders: trucks and drivers wait (Kingman). Too many: idle wages. Green = feasible. Click to try.</p><div id="chCost"></div></div>
+    <div class="glass"><h3>Kingman: waiting explodes near 100%</h3><p class="hint">Wait ≈ V × U × T. The dot is your plan.</p><div id="chKing"></div></div>
+    <div class="glass"><h3>The buffer window (Little's Law)</h3><p class="hint">Buffer must be big enough for picking delays (constraint 1) but small enough to fit staging (constraint 2).</p><div id="chWin"></div></div>
+  </div>
+</div>
+</div>
+
+<!-- FORMULAS -->
+<div class="view" id="v-frm">
+<div class="pagehead"><div class="mini">DAY 2 METHOD, STEP BY STEP</div><h2>Day 2 formulas</h2><p class="hint">Flow unit: the truck at the dock door. Resources: loaders and dock doors. Buffers: staged pallets (time buffer) and trucks waiting in the yard (queue).</p></div>
+<div class="lower">
+  <div class="glass"><h3>1 · Process diagram</h3><p class="hint">Rectangles = activities, triangles = buffers, arrows = flow (Day 2).</p><svg id="proc" viewBox="0 0 1000 150" width="100%"></svg></div>
+  <div class="glass" style="margin-top:16px"><h3>2 · Capacity, utilisation, bottleneck and takt time</h3><div style="overflow-x:auto"><table id="tCap"></table></div><p class="mini" id="capNote" style="margin-top:8px;line-height:1.6"></p></div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="glass"><h3>3 · Little's Law: I = R × T</h3><div id="fLittle" class="fbox"></div></div>
+    <div class="glass"><h3>4 · Kingman: Wait ≈ V × U × T</h3><div id="fKing" class="fbox"></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="glass"><h3>5 · Variability is always buffered</h3><div id="fBuf" class="fbox"></div></div>
+    <div class="glass"><h3>6 · Drum, buffer, rope and the five focusing steps</h3><div id="fToc" class="fbox"></div></div>
+  </div>
+</div>
+</div>
+
+<!-- CONSTRAINTS -->
+<div class="view" id="v-con">
+<div class="pagehead"><div class="mini">WBR METHOD</div><h2>Constraints check <span class="st ok" id="feas" style="font-size:14px;vertical-align:middle">Feasible</span></h2>
+<p class="hint">Decisions: loaders (n) and pick-ahead buffer (B). Objective: lowest cost per peak hour = loaders + trucks waiting. Each constraint: left side, sign, right side. 0 = kept, 1 = broken.</p></div>
+<div class="lower">
+  <div class="glass"><h3>The 3 constraints in plain words</h3>
+    <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
+      <li><b style="color:var(--ink)">Pallets ready on time:</b> Φ(B ÷ σ) ≥ <span class="otT">95</span>%. Picking finishes earlier or later than planned (σ). The buffer B is the head start picking gets. <b>Pushes the buffer up.</b></li>
+      <li><b style="color:var(--ink)">Staging space (Little's Law):</b> I = R × T ≤ staging places. Every extra minute of buffer keeps more pallets on the floor in front of the doors. <b>Pushes the buffer down</b> and punishes long truck waits.</li>
+      <li><b style="color:var(--ink)">Busiest resource not overloaded:</b> u = λ × p ÷ c ≤ <span class="uT">85</span>% for loaders and for doors. Above that, waits explode (Kingman). <b>Pushes loaders up.</b></li>
+    </ol>
+    <p class="mini" style="margin-top:8px">Cost pushes loaders down; constraint 3 and truck waiting push them up. The best plan is where these meet.</p></div>
+  <div class="glass" style="margin-top:16px"><table id="tCon"></table></div>
+  <div class="glass" style="margin-top:16px"><h3>Objective: cost per peak hour</h3><table id="tObj"></table></div>
+  <div class="glass" style="margin-top:16px"><h3>Why this is the best: loader counts around the optimum</h3><p class="hint" id="rankHint"></p><div style="overflow-x:auto"><table id="tRank"></table></div></div>
+  <div class="glass" style="margin-top:16px"><h3>Sensitivity: what if volume grows?</h3><p class="hint">Re-solved for each volume. Shows when loaders stop being enough and doors become the limit.</p><div style="overflow-x:auto"><table id="tSens"></table></div></div>
+</div>
+</div>
+
+<!-- SETTINGS -->
+<div class="view" id="v-set">
+<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Change a number and the whole tool solves again. Tags: <span class="src e">EDEKA</span> published by EDEKA · <span class="src l">Step 1</span> from the CO₂ planner · <span class="src s">Standard</span> course slides or norm · <span class="src a">Assumption</span> our estimate.</p></div>
+<div class="lower">
+  <div class="glass"><h3>Numbers you can change</h3><table id="tPar"></table><p style="margin:12px 0 0"><button class="btn2" id="bReset">Reset all settings</button></p></div>
+  <div class="glass" style="margin-top:16px"><h3>Advanced values (editable)</h3><table id="tFix"></table></div>
+</div>
+</div>
+</div></div>
+<div class="tip" id="tip"></div>
+<script>
+// ---------- model ----------
+const DEF={
+ trips:{v:400,l:'Store trips leaving Lauenau per day',u:'trucks',t:'l',n:'From step 1 (about 2,440 trips a week ÷ 6 days). Filled in live when step 1 was opened in this browser'},
+ pal:{v:8500,l:'Pallets shipped per day',u:'pallets',t:'e',n:'EDEKA: about 8,500 pallets a day at Lauenau'},
+ wave:{v:40,l:'Share of trips in the morning wave',u:'%',t:'a',n:'Stores want goods before opening, so departures bunch early'},
+ waveH:{v:4,l:'Length of the morning wave',u:'h',t:'a',n:'03:00 to 07:00'},
+ doors:{v:48,l:'Dock doors for store trucks',u:'doors',t:'a',n:'Not published. Estimate for a 71,000 m² site (SSI Schäfer) with about 400 store trips a day'},
+ stage:{v:33,l:'Staging places per door',u:'pallets',t:'a',n:'One truckload lane in front of each door'},
+ tDock:{v:10,l:'Dock, check and paperwork per truck',u:'min',t:'a',n:'Estimate'},
+ tPal:{v:1.5,l:'Loading time per pallet (one loader)',u:'min',t:'a',n:'Electric pallet truck: about 45 min for a full 30-pallet load'},
+ tIO:{v:5,l:'Truck in and out of the door',u:'min',t:'a',n:'Door is blocked but no loader is needed'},
+ cvp:{v:0.3,l:'Variation of loading time',u:'CV',t:'a',n:'Mixed pallets, roll cages, chilled and dry'},
+ cva0:{v:1.0,l:'Variation of truck arrivals, free departures',u:'CVa',t:'s',n:'Random arrivals (Day 2 slides)'},
+ cva1:{v:0.5,l:'Variation of truck arrivals, fixed departure slots',u:'CVa',t:'s',n:'Day 2 slides: appointment slots cut CVa'},
+ sig:{v:20,l:'Variation of picking finish time',u:'min',t:'a',n:'σ: how far picking runs early or late against plan'},
+ OT:{v:95,l:'Constraint 1: pallets ready when the truck docks',u:'%',t:'s',n:'Service level 95% (z = 1.645), same logic as safety stock'},
+ uMax:{v:85,l:'Constraint 3: busiest resource at most',u:'%',t:'s',n:'Day 2 slides: above about 85% waits explode'},
+ cL:{v:25,l:'Cost of one loader per hour',u:'€/h',t:'a',n:'Same wage as the driver tool'},
+ cT:{v:60,l:'Cost of a waiting truck + driver per hour',u:'€/h',t:'a',n:'EDEKA owns the trucks and pays the drivers'},
+ nMax:{v:80,l:'Most loaders the DC can put on the shift',u:'loaders',t:'a',n:'Choice range for the optimiser'}
+};
+const EDIT=['trips','pal','wave','waveH','doors','stage','tPal','sig','OT','cL','cT','nMax'];
+let P={};function resetP(){for(const k in DEF)P[k]=DEF[k].v;}resetP();
+let slots=false; // fixed departure slots (process choice)
+const DS0={on:false,lo:0,dr:0,pk:0,sl:0,vol:0}; let DS={...DS0};
+const dz=k=>DS.on?DS[k]:0;
+function phi(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+function zOf(p){let lo=-6,hi=6;for(let i=0;i<70;i++){const m=(lo+hi)/2;if(phi(m)<p)lo=m;else hi=m;}return (lo+hi)/2;}
+function base(){ // everything that does not depend on the decision
+  const trips=P.trips*(1+dz('vol')/100), pal=P.pal*(1+dz('vol')/100);
+  const lamH=trips*P.wave/100/P.waveH, lam=lamH/60, q=pal/trips;
+  const tPal=P.tPal*(1+dz('sl')/100), p=P.tDock+q*tPal;
+  const doors=Math.max(0,P.doors-dz('dr')), S=doors*P.stage, sig=P.sig*(1+dz('pk')/100);
+  const cva=slots?P.cva1:P.cva0, V=(cva*cva+P.cvp*P.cvp)/2, z=zOf(P.OT/100), Bmin=Math.max(0,z*sig);
+  return {trips,pal,lamH,lam,q,tPal,p,doors,S,sig,cva,V,z,Bmin,takt:60/lamH};
+}
+function calc(n,B){
+  const b=base(), nE=Math.max(0,Math.round(n*(1-dz('lo')/100))), c=Math.min(nE,b.doors);
+  const uL=c>0?b.lam*b.p/c:Infinity, uD=b.doors>0?b.lam*(b.p+P.tIO)/b.doors:Infinity;
+  const u=Math.max(uL,uD), bott=uL>=uD?'Loaders':'Doors';
+  const Uf=uL<1&&c>0?Math.pow(uL,Math.sqrt(2*(c+1))-1)/(c*(1-uL)):Infinity;
+  const Wq=b.V*Uf*b.p; // Kingman (VUT), c parallel loaders
+  const ready=phi(B/b.sig);
+  const R=b.lam*b.q, Tst=B+Wq+b.p/2, I=R*Tst; // Little: pallets in staging
+  const capL=c*60/b.p, capD=b.doors*60/(b.p+P.tIO), cap=Math.min(capL,capD), flow=Math.min(b.lamH,cap);
+  const costL=n*P.cL, costW=b.lamH*Wq/60*P.cT, cost=costL+costW;
+  const checks=[
+   {k:1,n:'Pallets ready when the truck docks (time buffer)',lhs:ready*100,s:'≥',rhs:P.OT,ok:ready*100>=P.OT-1e-6,u:'%'},
+   {k:2,n:'Staging space: pallets waiting fit the lanes (Little)',lhs:I,s:'≤',rhs:b.S,ok:I<=b.S+1e-6,u:'pallets'},
+   {k:3,n:'Busiest resource (loaders or doors) not overloaded',lhs:u*100,s:'≤',rhs:P.uMax,ok:u*100<=P.uMax+1e-6,u:'%'}];
+  return {...b,n,B,nE,c,uL,uD,u,bott,Uf,Wq,ready,R,Tst,I,capL,capD,cap,flow,costL,costW,cost,checks,ok:checks.every(x=>x.ok)};
+}
+function solve(){ // every loader count, buffer = smallest that meets constraint 1
+  const b=base(), B=Math.ceil(b.Bmin-1e-9), all=[];
+  for(let n=1;n<=P.nMax;n++){const r=calc(n,B);all.push(r);}
+  const feas=all.filter(r=>r.ok);
+  const best=feas.length?feas.reduce((a,r)=>r.cost<a.cost-1e-9?r:a):null;
+  // nothing feasible (a disruption): least broken constraints, then the lowest cost
+  const nb=r=>r.checks.filter(x=>!x.ok).length+(isFinite(r.cost)?0:9);
+  const fallback=best?null:all.reduce((a,r)=>nb(r)<nb(a)||(nb(r)===nb(a)&&r.cost<a.cost)?r:a);
+  return {B,all,best,fallback,pick:best||fallback};
+}
+// ---------- simulation of the morning wave ----------
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function nrm(r){return Math.sqrt(-2*Math.log(r()+1e-12))*Math.cos(2*Math.PI*r());}
+function lgn(r,cv){if(cv<=0)return 1;const s2=Math.log(1+cv*cv);return Math.exp(-s2/2+Math.sqrt(s2)*nrm(r));}
+function sim(n,B,seed,rec){
+  const b=base(),r=rng(seed),W=P.waveH*60,N=Math.max(1,Math.round(b.lamH*P.waveH));
+  const nE=Math.max(0,Math.round(n*(1-dz('lo')/100))),c=Math.max(1,Math.min(nE,b.doors));
+  let arr=[];
+  if(slots){const g=W/N;for(let i=0;i<N;i++)arr.push(Math.min(W,Math.max(0,(i+0.5)*g+(r()-0.5)*g*0.8)));}
+  else for(let i=0;i<N;i++)arr.push(r()*W);
+  arr.sort((a,x)=>a-x);
+  const T=arr.map((a,i)=>({i,arr:a,ready:a-B+nrm(r)*b.sig,svc:b.p*lgn(r,P.cvp)}));
+  const free=Array(c).fill(0); // time each loader-door pair is free
+  T.forEach(t=>{let k=0;for(let j=1;j<c;j++)if(free[j]<free[k])k=j;
+    t.start=Math.max(t.arr,free[k],t.ready);t.wait=Math.max(0,Math.max(t.arr,free[k])-t.arr);t.late=t.ready>t.arr;t.end=t.start+t.svc;t.dock=k;free[k]=t.end+P.tIO;});
+  // staging pallets over time: from ready until mid-loading
+  let maxI=0,sumI=0,steps=0;const fr=[];
+  const tEnd=Math.max(W,...T.map(t=>t.end));
+  for(let t=-60;t<=tEnd;t+=1){let I=0;T.forEach(x=>{if(x.ready<=t&&t<x.start+x.svc/2)I+=b.q;else if(t>=x.start&&t<x.start+x.svc)I+=b.q*Math.max(0,1-2*(t-x.start)/x.svc)*0;});
+    if(t>=0&&t<=W){maxI=Math.max(maxI,I);sumI+=I;steps++;}if(rec&&t>=0)fr.push(I);}
+  const wait=T.reduce((s,t)=>s+t.wait,0)/N,readyP=T.filter(t=>!t.late).length/N;
+  return {T,N,c,wait,readyP,maxI,avgI:sumI/steps,fr,tEnd};
+}
+function simMany(n,B,k=150){let w=0,rp=0,mi=0,ai=0;for(let i=0;i<k;i++){const s=sim(n,B,1000+i*7919,false);w+=s.wait/k;rp+=s.readyP/k;mi+=s.maxI/k;ai+=s.avgI/k;}return {wait:w,readyP:rp,maxI:mi,avgI:ai};}
+// ---------- link to step 1 ----------
+let linked=false;
+(function(){try{const p=JSON.parse(localStorage.getItem('edeka-co2-plan'));if(p&&p.days&&p.days.length===6&&p.days.every(d=>isFinite(d.trips)&&isFinite(d.D))){
+  const tr=p.days.reduce((s,d)=>s+d.trips,0)/6,D=p.days.reduce((s,d)=>s+d.D,0)/6;DEF.trips.v=Math.round(tr);DEF.pal.v=Math.round(D);linked=true;resetP();}}catch(e){}})();
+const $=id=>document.getElementById(id);
+const fmt=(x,d=0)=>!isFinite(+x)?'∞':(+x).toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const NSv='http://www.w3.org/2000/svg';
+function el(n,a,p){const e=document.createElementNS(NSv,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+const tip=$('tip');function showTip(e,h){tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px';}
+function hideTip(){tip.style.display='none';}
+const AX='#7f8b99',GR='rgba(255,255,255,.07)';
+let N=33,B=33,mode='best',seed=7,simRun=null,simT=0,playing=true,speed=1,lastTs=null;
+const hhmm=m=>{const t=180+m;return String(Math.floor(((t%1440)+1440)%1440/60)).padStart(2,'0')+':'+String(Math.floor(((t%60)+60)%60)).padStart(2,'0');};
+
+/* ---------- scene ---------- */
+function drawScene(r){
+  const s=$('dockSvg');s.innerHTML='';const b=base();
+  // picking zone
+  el('rect',{x:10,y:40,width:150,height:220,rx:14,fill:'rgba(10,24,42,.85)',stroke:'rgba(140,180,230,.2)'},s);
+  el('text',{x:24,y:66,fill:'#FFD500','font-size':13,'font-weight':700,'font-family':'Sora'},s).textContent='PICKING';
+  el('text',{x:24,y:84,fill:'#929AA4','font-size':11},s).textContent='orders for each truck';
+  for(let i=0;i<4;i++)for(let j=0;j<5;j++)el('rect',{x:28+j*24,y:104+i*36,width:18,height:22,rx:3,fill:'#8a6a3c',opacity:.85},s);
+  el('text',{x:24,y:250,fill:'#C8D2DE','font-size':11},s).textContent=`ready ${fmt(B,0)} min ahead`;
+  // arrow
+  el('path',{d:'M165 150 L205 150',stroke:'#FFD500','stroke-width':2,'marker-end':'url(#ar)'},s);
+  const df=el('defs',{},s);const mk=el('marker',{id:'ar',markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},df);el('path',{d:'M0,0 L8,4 L0,8 z',fill:'#FFD500'},mk);
+  // staging buffer (triangle + bar)
+  el('path',{d:'M215 70 L285 70 L250 120 Z',fill:'none',stroke:'#F2B66D','stroke-width':2},s);
+  el('text',{x:250,y:92,'text-anchor':'middle',fill:'#F2B66D','font-size':11,'font-weight':700},s).textContent='B';
+  el('text',{x:250,y:56,'text-anchor':'middle',fill:'#F2B66D','font-size':11.5,'font-weight':700},s).textContent='STAGING';
+  el('rect',{x:225,y:130,width:50,height:130,rx:8,fill:'rgba(255,255,255,.06)',stroke:'rgba(255,255,255,.12)'},s);
+  SC.stFill=el('rect',{x:227,y:258,width:46,height:0,rx:6,fill:'#F2B66D'},s);
+  SC.stTxt=el('text',{x:250,y:280,'text-anchor':'middle',fill:'#C8D2DE','font-size':11},s);
+  SC.stCap=el('line',{x1:220,x2:280,y1:130,y2:130,stroke:'#FF6B6B','stroke-dasharray':'4 3'},s);
+  el('path',{d:'M290 150 L330 150',stroke:'#FFD500','stroke-width':2,'marker-end':'url(#ar)'},s);
+  // doors grid
+  const D=Math.max(1,P.doors),cols=Math.min(20,Math.ceil(D/2)),rows=Math.ceil(D/cols),w=Math.min(22,380/cols-4);
+  el('text',{x:340,y:30,fill:'#C8D2DE','font-size':12,'font-weight':700},s).textContent=`DOCK DOORS (${P.doors})`;
+  SC.doors=[];
+  for(let i=0;i<D;i++){const cx=340+(i%cols)*(w+4),cy=40+Math.floor(i/cols)*(rows>2?Math.min(60,220/rows):100);
+    const g=el('g',{},s);const rr=el('rect',{x:cx,y:cy,width:w,height:Math.min(80,(rows>2?Math.min(60,220/rows):100)-14),rx:4,fill:'rgba(255,255,255,.12)'},g);SC.doors.push(rr);}
+  SC.doorTxt=el('text',{x:340,y:284,fill:'#C8D2DE','font-size':12},s);
+  // yard queue
+  el('text',{x:780,y:30,fill:'#FFD500','font-size':12,'font-weight':700},s).textContent='YARD (QUEUE)';
+  el('path',{d:'M780 50 L840 50 L810 90 Z',fill:'none',stroke:'#FFD500','stroke-width':2},s);
+  SC.yard=el('g',{},s);SC.yardTxt=el('text',{x:780,y:284,fill:'#C8D2DE','font-size':12},s);
+  el('text',{x:900,y:30,fill:'#4ADE80','font-size':12,'font-weight':700},s).textContent='DEPARTED';
+  SC.depTxt=el('text',{x:900,y:70,fill:'#EEF3FA','font-size':28,'font-family':'Sora'},s);
+  el('text',{x:900,y:92,fill:'#929AA4','font-size':11},s).textContent='trucks to the stores';
+  SC.lateTxt=el('text',{x:900,y:130,fill:'#FF6B6B','font-size':12},s);
+}
+const SC={};
+function frame(t){
+  if(!simRun)return;const b=base(),T=simRun.T;
+  const loading=T.filter(x=>x.start<=t&&t<x.end),waiting=T.filter(x=>x.arr<=t&&t<x.start),gone=T.filter(x=>x.end<=t);
+  const out=Math.min(dz('dr'),P.doors);
+  SC.doors.forEach((d,i)=>{d.setAttribute('fill',i>=P.doors-out?'#FF6B6B':'rgba(255,255,255,.12)');});
+  loading.forEach(x=>{const d=SC.doors[x.dock];if(d)d.setAttribute('fill','#4C9BFF');});
+  const I=simRun.fr[Math.max(0,Math.min(simRun.fr.length-1,Math.round(t)))]||0,S=b.S||1,h=Math.min(1.15,I/S)*128;
+  SC.stFill.setAttribute('height',h);SC.stFill.setAttribute('y',258-h);SC.stFill.setAttribute('fill',I>S?'#FF6B6B':'#F2B66D');
+  SC.stTxt.textContent=`${fmt(I,0)} / ${fmt(S,0)} pallets`;
+  SC.doorTxt.textContent=`${loading.length} loading · ${simRun.c} loader teams · ${Math.max(0,b.doors-loading.length)} doors free`;
+  SC.yard.innerHTML='';waiting.slice(0,24).forEach((x,k)=>{el('rect',{x:780+(k%4)*28,y:100+Math.floor(k/4)*26,width:24,height:16,rx:3,fill:'#FFD500'},SC.yard);});
+  SC.yardTxt.textContent=`${waiting.length} waiting`+(waiting.length>24?' (+'+(waiting.length-24)+')':'');
+  SC.depTxt.textContent=gone.length+' / '+T.length;
+  const lateN=T.filter(x=>x.start<=t&&x.late).length;SC.lateTxt.textContent=lateN?lateN+' waited for pallets':'';
+  $('clockTxt').textContent=hhmm(t)+' · morning wave '+hhmm(0)+'–'+hhmm(P.waveH*60);
+}
+function loop(ts){if(lastTs===null)lastTs=ts;const dt=(ts-lastTs)/1000;lastTs=ts;
+  if(playing&&simRun&&$('v-ov').classList.contains('on')){simT+=dt*6*speed;if(simT>simRun.tEnd+10)simT=0;frame(simT);}requestAnimationFrame(loop);}
+
+/* ---------- charts ---------- */
+function axes(svg,W,H,m,x0,x1,y0,y1,xl,yl,xf,yf){
+  const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+  for(let k=0;k<=4;k++){const v=y0+(y1-y0)*k/4;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:GR},svg);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':10.5,fill:AX},svg).textContent=yf(v);}
+  for(let k=0;k<=4;k++){const v=x0+(x1-x0)*k/4;el('text',{x:X(v),y:H-m.b+15,'text-anchor':'middle','font-size':10.5,fill:AX},svg).textContent=xf(v);}
+  el('text',{x:(m.l+W-m.r)/2,y:H-3,'text-anchor':'middle','font-size':11,fill:AX},svg).textContent=xl;
+  if(yl)el('text',{x:m.l,y:m.t-4,'font-size':11,fill:AX},svg).textContent=yl;
+  return {X,Y};
+}
+function chCost(sol){
+  const W=380,H=230,m={l:46,r:10,t:16,b:34},box=$('chCost');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
+  const best=sol.pick, lo=Math.max(1,(best?best.n:20)-14), hi=Math.min(P.nMax,(best?best.n:20)+14);
+  const pts=sol.all.filter(r=>r.n>=lo&&r.n<=hi&&isFinite(r.cost));if(!pts.length)return;
+  const cmin=Math.min(...pts.map(r=>r.cost)),cmax=Math.min(cmin*2.2,Math.max(...pts.map(r=>r.cost)));
+  const {X,Y}=axes(svg,W,H,m,lo,hi,0,cmax*1.05,'loaders','€ per peak hour',v=>fmt(v,0),v=>'€'+fmt(v,0));
+  pts.forEach(r=>{if(r.cost>cmax*1.05)return;const bw=Math.max(2,(W-m.l-m.r)/(hi-lo+1)-2);
+    const bar=el('rect',{x:X(r.n)-bw/2,y:Y(r.cost),width:bw,height:Y(0)-Y(r.cost),rx:2,fill:r.ok?'rgba(74,222,128,.7)':'rgba(255,107,107,.45)',style:'cursor:pointer'},svg);
+    if(r.n===N)bar.setAttribute('stroke','#FFD500'),bar.setAttribute('stroke-width',2);
+    bar.addEventListener('mousemove',e=>showTip(e,`<b>${r.n} loaders</b><br>€${fmt(r.costL,0)} wages + €${fmt(r.costW,0)} trucks waiting = <b>€${fmt(r.cost,0)}</b><br>${r.ok?'Feasible':'Not feasible: '+r.checks.filter(x=>!x.ok).map(x=>'constraint '+x.k).join(', ')}`));
+    bar.addEventListener('mouseleave',hideTip);bar.addEventListener('click',()=>{N=r.n;mode='custom';render();});});
+}
+function chKing(r){
+  const W=380,H=230,m={l:40,r:10,t:16,b:34},box=$('chKing');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
+  const c=Math.max(1,r.c),f=u=>r.V*Math.pow(u,Math.sqrt(2*(c+1))-1)/(c*(1-u))*r.p;
+  const ymax=Math.max(10,Math.min(60,f(0.97)));
+  const {X,Y}=axes(svg,W,H,m,0.5,1,0,ymax,'utilisation of the loaders','min wait',v=>fmt(v*100,0)+'%',v=>fmt(v,0));
+  el('rect',{x:X(P.uMax/100),y:m.t,width:X(1)-X(P.uMax/100),height:H-m.t-m.b,fill:'rgba(255,107,107,.08)'},svg);
+  let d='';for(let u=0.5;u<0.995;u+=0.005){const y=Math.min(ymax,f(u));d+=(d?'L':'M')+X(u)+','+Y(y);}
+  el('path',{d,fill:'none',stroke:'#FFD500','stroke-width':2},svg);
+  if(r.uL>=0.5&&r.uL<1)el('circle',{cx:X(r.uL),cy:Y(Math.min(ymax,r.Wq)),r:6,fill:'#4C9BFF',stroke:'#071422','stroke-width':2},svg);
+  el('text',{x:X(P.uMax/100)+4,y:m.t+12,'font-size':10.5,fill:'#FF6B6B'},svg).textContent='limit '+P.uMax+'%';
+}
+function chWin(r){
+  const W=380,H=230,m={l:46,r:10,t:16,b:34},box=$('chWin');box.innerHTML='';const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box);
+  const bmax=Math.max(120,r.Bmin*1.6),Imax=Math.max(r.S*1.25,r.R*(bmax+r.Wq+r.p/2));
+  const {X,Y}=axes(svg,W,H,m,0,bmax,0,Imax,'pick-ahead buffer B (min)','pallets in staging',v=>fmt(v,0),v=>fmt(v,0));
+  const bHi=Math.max(0,r.S/r.R-r.Wq-r.p/2);
+  if(bHi>r.Bmin)el('rect',{x:X(r.Bmin),y:m.t,width:Math.max(0,X(Math.min(bHi,bmax))-X(r.Bmin)),height:H-m.t-m.b,fill:'rgba(74,222,128,.12)'},svg);
+  el('line',{x1:X(0),x2:X(bmax),y1:Y(r.R*(r.Wq+r.p/2)),y2:Y(r.R*(bmax+r.Wq+r.p/2)),stroke:'#F2B66D','stroke-width':2},svg);
+  el('line',{x1:m.l,x2:W-m.r,y1:Y(r.S),y2:Y(r.S),stroke:'#FF6B6B','stroke-dasharray':'5 4'},svg);
+  el('text',{x:m.l+4,y:Y(r.S)-5,'font-size':10.5,fill:'#FF6B6B'},svg).textContent='staging space '+fmt(r.S,0);
+  el('line',{x1:X(r.Bmin),x2:X(r.Bmin),y1:m.t,y2:H-m.b,stroke:'#4C9BFF','stroke-dasharray':'5 4'},svg);
+  el('text',{x:X(r.Bmin)+4,y:H-m.b-6,'font-size':10.5,fill:'#9CCBFF'},svg).textContent='min '+fmt(r.Bmin,0)+' min';
+  el('circle',{cx:X(Math.min(bmax,r.B)),cy:Y(Math.min(Imax,r.I)),r:6,fill:'#FFD500',stroke:'#071422','stroke-width':2},svg);
+  $('chWin').insertAdjacentHTML('beforeend',`<p class="mini" style="margin:4px 0 0">${bHi>r.Bmin?`Green window: buffer between <b>${fmt(r.Bmin,0)}</b> and <b>${fmt(bHi,0)} min</b> keeps constraints 1 and 2.`:'<span style="color:var(--bad)">No window: the buffer needed for picking does not fit in staging. Cut truck waits (more loaders, slots) or add space.</span>'}</p>`);
+}
+
+/* ---------- render ---------- */
+function render(){
+  const sol=solve(), r=calc(N,B), b=r;
+  const broken=r.checks.filter(x=>!x.ok).length;
+  $('nIn').max=P.nMax;$('nMaxT').textContent=P.nMax;$('nIn').value=N;$('nV').textContent=N+' loaders';$('bIn').value=B;$('bV').textContent=B+' min';
+  $('planName').textContent=(mode==='best'?'Best plan':'Your plan')+(slots?' · fixed slots':' · free departures');
+  $('heroSub').textContent=`${fmt(b.trips,0)} store trips a day${linked?' (live from step 1)':''} · ${fmt(b.pal,0)} pallets · morning wave ${fmt(b.lamH,1)} trucks an hour · ${fmt(b.q,1)} pallets a truck · ${b.doors} doors`;
+  $('kCost').textContent=isFinite(r.cost)?'€'+fmt(r.cost,0):'∞';
+  $('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${isFinite(r.costW)?fmt(r.costW,0):'∞'} trucks waiting`+(sol.best&&r.n!==sol.best.n?` · best €${fmt(sol.best.cost,0)}`:'');
+  const sm=simMany(N,B,120);
+  $('kWait').textContent=isFinite(r.Wq)?fmt(r.Wq,1):'∞';$('kWaitS').textContent=`Kingman formula · simulation ${fmt(sm.wait,1)} min`;
+  $('kStage').textContent=isFinite(r.I)?fmt(r.I,0):'∞';$('kStageS').textContent=`of ${fmt(r.S,0)} places (Little: ${fmt(r.R*60,0)} pallets/h × ${isFinite(r.Tst)?fmt(r.Tst,0):'∞'} min)`;
+  $('kReady').textContent=fmt(r.ready*100,1)+'%';$('kReadyS').textContent=`target ${P.OT}% · simulation ${fmt(sm.readyP*100,1)}%`;
+  const det=[`${fmt(r.ready*100,1)}% ≥ ${P.OT}%`,`${isFinite(r.I)?fmt(r.I,0):'∞'} ≤ ${fmt(r.S,0)} pallets`,`${r.bott} ${isFinite(r.u)?fmt(r.u*100,0):'∞'}% ≤ ${P.uMax}%`];
+  $('ruleList').innerHTML=r.checks.map((x,i)=>`<div class="r"><span class="st ${x.ok?'ok':'no'}">${x.ok?'OK':'Broken'}</span><span class="t">${x.k}. ${['Pallets ready on time','Staging space (Little)','Busiest resource (Kingman)'][i]}</span><span class="n">${det[i]}</span></div>`).join('');
+  $('feasChip').textContent=broken?'Not feasible':'Feasible';$('feasChip').className='st '+(broken?'no':'ok');$('feas').textContent=$('feasChip').textContent;$('feas').className=$('feasChip').className;
+  $('bottTxt').innerHTML=`Bottleneck: <b>${r.bott}</b> (loaders ${isFinite(r.uL)?fmt(r.uL*100,0):'∞'}% busy, doors ${fmt(r.uD*100,0)}%). Takt: a truck must leave every <b>${fmt(r.takt*60,0)} seconds</b> in the wave.`;
+  disBanner(sol);
+  chCost(sol);chKing(r);chWin(r);
+  formulas(r);constraintsView(r,sol);
+  simRun=sim(N,B,seed,true);drawScene(r);frame(simT);
+}
+function disBanner(sol){
+  $('bDis').classList.toggle('on',DS.on);$('bDis').textContent=DS.on?'Disruption ON':'Disruption switch';
+  $('disBox').hidden=!DS.on;if(!DS.on)return;
+  [['lo','dLo','%'],['dr','dDr',''],['pk','dPk','%'],['sl','dSl','%'],['vol','dVol','%']].forEach(([k,id,u])=>{$(id).value=DS[k];$(id+'V').textContent=(k==='dr'?'':'+')+DS[k]+u+(k==='dr'?' doors':'');});
+  const keep={...DS};DS.on=false;const nrm=solve();DS={...keep};
+  const p=sol.pick;let t;
+  if(sol.best)t=`<span style="color:#4ADE80"><b>Still feasible.</b></span> Best plan: <b>${p.n} loaders</b> (normal day ${nrm.best?nrm.best.n:'–'}), buffer ${sol.B} min, €${fmt(p.cost,0)} per peak hour${nrm.best?` (${p.cost-nrm.best.cost>=0?'+':''}€${fmt(p.cost-nrm.best.cost,0)})`:''}.`;
+  else{const bad=p.checks.filter(x=>!x.ok).map(x=>x.k);
+    const fix=[];if(bad.includes(3)&&p.bott==='Doors')fix.push('open more doors or move departures out of the wave (doors are the bottleneck; more loaders do not help)');
+    if(bad.includes(3)&&p.bott==='Loaders')fix.push('call in more loaders than the '+P.nMax+' allowed');
+    if(bad.includes(2))fix.push('free extra staging space or cut the buffer by making picking more reliable');
+    if(bad.includes(1))fix.push('make picking more predictable');
+    t=`<span style="color:var(--bad)"><b>Not feasible with any number of loaders.</b></span> Broken: constraint ${bad.join(' and ')}. Closest plan: ${p.n} loaders. What to do: ${fix.join('; ')}.`;}
+  $('disOut').innerHTML=t;
+}
+function formulas(r){
+  // process diagram
+  const s=$('proc');s.innerHTML='';const df=el('defs',{},s);const mk=el('marker',{id:'ar2',markerWidth:8,markerHeight:8,refX:6,refY:4,orient:'auto'},df);el('path',{d:'M0,0 L8,4 L0,8 z',fill:'#C8D2DE'},mk);
+  const box=(x,w,t1,t2,col)=>{el('rect',{x,y:45,width:w,height:60,rx:8,fill:'rgba(255,255,255,.05)',stroke:col,'stroke-width':1.6},s);el('text',{x:x+w/2,y:70,'text-anchor':'middle',fill:'#EEF3FA','font-size':13,'font-weight':600},s).textContent=t1;el('text',{x:x+w/2,y:90,'text-anchor':'middle',fill:'#929AA4','font-size':11},s).textContent=t2;};
+  const tri=(x,t1,t2,col)=>{el('path',{d:`M${x} 50 L${x+50} 50 L${x+25} 90 Z`,fill:'none',stroke:col,'stroke-width':2},s);el('text',{x:x+25,y:110,'text-anchor':'middle',fill:col,'font-size':11.5,'font-weight':700},s).textContent=t1;el('text',{x:x+25,y:126,'text-anchor':'middle',fill:'#929AA4','font-size':10.5},s).textContent=t2;};
+  const arr=(x1,x2)=>el('path',{d:`M${x1} 75 L${x2} 75`,stroke:'#C8D2DE','stroke-width':1.6,'marker-end':'url(#ar2)'},s);
+  el('circle',{cx:30,cy:75,r:18,fill:'none',stroke:'#C8D2DE','stroke-width':1.6},s);el('text',{x:30,y:79,'text-anchor':'middle',fill:'#C8D2DE','font-size':10},s).textContent='Order';
+  arr(50,80);box(82,150,'Pick pallets','picking team','#C8D2DE');arr(234,262);tri(264,'Staging (B)','time buffer','#F2B66D');arr(318,346);
+  tri(348,'Yard queue','Kingman wait','#FFD500');arr(402,430);box(432,190,'Load at the door',`${r.bott==='Loaders'?'loaders = BOTTLENECK':'loaders'} · ${fmt(r.p,0)} min`,r.bott==='Loaders'?'#FF6B6B':'#C8D2DE');
+  arr(624,652);box(654,150,'Leave the dock',r.bott==='Doors'?'doors = BOTTLENECK':`${r.doors} doors`,r.bott==='Doors'?'#FF6B6B':'#C8D2DE');arr(806,840);
+  el('circle',{cx:870,cy:75,r:26,fill:'none',stroke:'#4ADE80','stroke-width':1.6},s);el('text',{x:870,y:79,'text-anchor':'middle',fill:'#4ADE80','font-size':10.5},s).textContent='Stores';
+  // capacity table
+  $('tCap').innerHTML=`<tr><th>Activity</th><th>Resource</th><th class="num">Time per truck</th><th class="num">Units</th><th class="num">Capacity</th><th class="num">Demand</th><th class="num">Utilisation</th></tr>
+   <tr><td>Load the truck</td><td>Loaders (1 per truck)</td><td class="num">${fmt(r.p,1)} min</td><td class="num">${r.c}</td><td class="num">${fmt(r.capL,1)} trucks/h</td><td class="num">${fmt(r.lamH,1)} trucks/h</td><td class="num">${isFinite(r.uL)?fmt(r.uL*100,0):'∞'}%</td></tr>
+   <tr><td>Truck at the door</td><td>Dock doors</td><td class="num">${fmt(r.p+P.tIO,1)} min</td><td class="num">${r.doors}</td><td class="num">${fmt(r.capD,1)} trucks/h</td><td class="num">${fmt(r.lamH,1)} trucks/h</td><td class="num">${fmt(r.uD*100,0)}%</td></tr>`;
+  $('capNote').innerHTML=`Capacity = units × 60 ÷ time per truck. Process capacity = min(${fmt(r.capL,1)}, ${fmt(r.capD,1)}) = <b>${fmt(r.cap,1)} trucks/h</b>. Flow rate R = min(demand, capacity) = <b>${fmt(r.flow,1)} trucks/h</b>, so the docks are ${r.lamH<=r.cap?'demand-constrained (they keep up)':'<span style="color:var(--bad)">supply-constrained (trucks pile up)</span>'}. Bottleneck: <b>${r.bott}</b>. Takt time = ${fmt(P.waveH*60,0)} min ÷ ${fmt(r.lamH*P.waveH,0)} trucks = <b>${fmt(r.takt,2)} min per truck</b>.`;
+  $('fLittle').innerHTML=`Pallets in staging: <span class="eq">I = R × T = ${fmt(r.R*60,0)} pallets/h × ${isFinite(r.Tst)?fmt(r.Tst,1):'∞'} min = ${isFinite(r.I)?fmt(r.I,0):'∞'} pallets</span>
+   T = buffer ${r.B} min + wait at the door ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min + half the loading ${fmt(r.p/2,1)} min. Staging holds ${fmt(r.S,0)} pallets (${r.doors} doors × ${P.stage}).<br>
+   Trucks in the yard: <span class="eq">I = ${fmt(r.lamH,1)} trucks/h × ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min = ${isFinite(r.Wq)?fmt(r.lamH*r.Wq/60,1):'∞'} trucks waiting</span>
+   <b>Lesson:</b> longer waits or bigger buffers fill the same floor faster.`;
+  $('fKing').innerHTML=`<span class="eq">V = (CVa² + CVp²) ÷ 2 = (${fmt(r.cva,2)}² + ${fmt(P.cvp,2)}²) ÷ 2 = ${fmt(r.V,2)}</span>
+   <span class="eq">U = u^(√(2(c+1)) − 1) ÷ (c(1 − u)) = ${isFinite(r.Uf)?fmt(r.Uf,3):'∞'}  (u = ${isFinite(r.uL)?fmt(r.uL*100,0):'∞'}%, c = ${r.c})</span>
+   <span class="eq">T = ${fmt(r.p,1)} min → Wait ≈ ${fmt(r.V,2)} × ${isFinite(r.Uf)?fmt(r.Uf,3):'∞'} × ${fmt(r.p,1)} = ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min</span>
+   With one resource (c = 1) U is the slide's u ÷ (1 − u). With c loaders in parallel the same idea is spread over c. Levers: <b>V</b> fixed departure slots, <b>U</b> more loaders, <b>T</b> faster loading.`;
+  $('fBuf').innerHTML=`Picking finishes up to about ±${fmt(r.sig,0)} min (σ) from plan. We buffer it with <b>time</b>:
+   <span class="eq">B = z × σ = ${fmt(r.z,3)} × ${fmt(r.sig,1)} = ${fmt(r.Bmin,1)} → ${Math.ceil(r.Bmin-1e-9)} min</span>
+   Arrival bunching and loading swings are buffered with <b>capacity</b> (loaders kept below ${P.uMax}%). Trucks waiting in the yard are the queue that forms when neither buffer is big enough. More buffer is not free: it uses staging floor (Little).`;
+  $('fToc').innerHTML=`<b>Drum</b> = the loading docks: they set the pace, one truck every ${fmt(r.takt*60,0)} seconds.<br><b>Buffer</b> = staged pallets, ${r.B} min ahead, so the drum never starves.<br><b>Rope</b> = release picking at departure time − ${r.B} min, not earlier (or staging overflows).<br><br>
+   1 <b>Identify</b>: ${r.bott.toLowerCase()} (${isFinite(r.u)?fmt(r.u*100,0):'∞'}% busy). 2 <b>Exploit</b>: fixed slots, pre-sorted lanes. 3 <b>Subordinate</b>: picking follows the rope. 4 <b>Elevate</b>: more ${r.bott==='Doors'?'doors':'loaders'}. 5 <b>Repeat</b>: then the ${r.bott==='Doors'?'loaders':'doors'} become the limit.`;
+}
+function constraintsView(r,sol){
+  let t='<tr><th>#</th><th>Constraint</th><th class="num">Left side</th><th>Sign</th><th class="num">Right side</th><th>Unit</th><th class="num">Broken? (0/1)</th></tr>';
+  r.checks.forEach(x=>{t+=`<tr><td>${x.k}</td><td>${x.n}</td><td class="num">${isFinite(x.lhs)?fmt(x.lhs,1):'∞'}</td><td>${x.s}</td><td class="num">${fmt(x.rhs,0)}</td><td>${x.u}</td><td class="num ${x.ok?'f0':'f1'}">${x.ok?0:1}</td></tr>`;});
+  t+=`<tr class="grp"><td colspan="6">Sum of flags</td><td class="num">${r.checks.filter(x=>!x.ok).length}</td></tr>`;$('tCon').innerHTML=t;
+  $('tObj').innerHTML=`<tr><th>Part</th><th>Calculation</th><th class="num">€</th></tr><tr><td>Loaders</td><td>${r.n} × €${P.cL}/h</td><td class="num">${fmt(r.costL,0)}</td></tr><tr><td>Trucks waiting</td><td>${fmt(r.lamH,1)} trucks/h × ${isFinite(r.Wq)?fmt(r.Wq,1):'∞'} min × €${P.cT}/h</td><td class="num">${isFinite(r.costW)?fmt(r.costW,0):'∞'}</td></tr><tr class="grp"><td colspan="2">Total per peak hour</td><td class="num">${isFinite(r.cost)?fmt(r.cost,0):'∞'}</td></tr>`;
+  const p=sol.pick,lo=Math.max(1,p.n-5),hi=Math.min(P.nMax,p.n+5);
+  $('rankHint').textContent=`Buffer set to the smallest size that meets constraint 1: ${sol.B} min. Every loader count from 1 to ${P.nMax} was checked; ${sol.all.filter(x=>x.ok).length} are feasible.`;
+  let h='<tr><th class="num">Loaders</th><th class="num">Busiest</th><th class="num">Wait</th><th class="num">Staging</th><th class="num">1 · 2 · 3 broken?</th><th class="num">Cost</th><th></th></tr>';
+  for(let n=lo;n<=hi;n++){const x=sol.all[n-1];h+=`<tr${sol.best&&x.n===sol.best.n?' class="grp"':''}><td class="num">${n}</td><td class="num">${isFinite(x.u)?fmt(x.u*100,0):'∞'}%</td><td class="num">${isFinite(x.Wq)?fmt(x.Wq,1)+' min':'∞'}</td><td class="num">${isFinite(x.I)?fmt(x.I,0):'∞'}</td><td class="num">${x.checks.map(c=>c.ok?0:1).join(' · ')}</td><td class="num">${isFinite(x.cost)?'€'+fmt(x.cost,0):'–'}</td><td>${sol.best&&x.n===sol.best.n?'Optimal':x.ok?'Feasible but not optimal':'Not feasible'}</td></tr>`;}
+  $('tRank').innerHTML=h;
+  const keep={...DS};let s='<tr><th>Volume</th><th class="num">Trucks/h in the wave</th><th class="num">Best loaders</th><th class="num">Cost per peak hour</th><th>What limits</th></tr>';
+  [0,5,10,15,20,25,30].forEach(v=>{DS={...keep,on:true,vol:(keep.on?keep.vol:0)+v};const so=solve(),q=so.pick;s+=`<tr${v===0?' class="grp"':''}><td>+${v}%${v===0?' (current)':''}</td><td class="num">${fmt(q.lamH,1)}</td><td class="num">${so.best?q.n:'–'}</td><td class="num">${so.best?'€'+fmt(q.cost,0):'–'}</td><td>${so.best?(q.uD>q.uL?'doors close to the limit':'loaders'):'<span style="color:var(--bad)">not feasible: '+(q.bott==='Doors'?'doors full':'constraint '+q.checks.filter(c=>!c.ok).map(c=>c.k).join(', '))+'</span>'}</td></tr>`;});
+  DS=keep;$('tSens').innerHTML=s;
+  document.querySelectorAll('.otT').forEach(e=>e.textContent=P.OT);document.querySelectorAll('.uT').forEach(e=>e.textContent=P.uMax);
+}
+/* ---------- settings ---------- */
+const LIM={trips:[10,3000],pal:[100,50000],wave:[5,100],waveH:[1,12],doors:[1,200],stage:[1,100],tDock:[0,60],tPal:[0.2,10],tIO:[0,30],cvp:[0,2],cva0:[0,2],cva1:[0,2],sig:[0,120],OT:[50,99.9],uMax:[50,99],cL:[1,200],cT:[1,500],nMax:[1,300]};
+function renderParams(){
+  const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':d.t==='l'?'Step 1':'Assumption'}</span>`;
+  const row=k=>{const d=DEF[k];return `<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${P[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}${k==='trips'&&linked?' (linked now)':''}</td></tr>`;};
+  const hd='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
+  $('tPar').innerHTML=hd+EDIT.map(row).join('');$('tFix').innerHTML=hd+Object.keys(DEF).filter(k=>!EDIT.includes(k)).map(row).join('');
+  document.querySelectorAll('#tPar input,#tFix input').forEach(inp=>inp.addEventListener('change',e=>{const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=P[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['trips','pal','doors','stage','nMax'].includes(k))v=Math.round(v);e.target.value=v;P[k]=v;doBest();}));
+}
+/* ---------- events ---------- */
+function doBest(){const s=solve();N=s.pick.n;B=s.B;mode='best';render();
+  $('bestNote').textContent=s.best?`Cheapest plan that keeps all 3 constraints: ${N} loaders, ${B} min buffer.`:'No plan keeps all 3 constraints. The closest plan is shown; see the red box.';}
+function goView(v){document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));hideTip();}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
+$('nIn').addEventListener('input',e=>{N=+e.target.value;mode='custom';render();$('bestNote').textContent='Your own plan. Press "Find the best plan" to optimise.';});
+$('bIn').addEventListener('input',e=>{B=+e.target.value;mode='custom';render();$('bestNote').textContent='Your own plan. Press "Find the best plan" to optimise.';});
+$('bBest').addEventListener('click',doBest);
+$('bReset').addEventListener('click',()=>{resetP();DS={...DS0};slots=false;document.querySelectorAll('#slotSeg button').forEach(x=>x.classList.toggle('on',x.dataset.s==='0'));renderParams();doBest();});
+document.querySelectorAll('#slotSeg button').forEach(b=>b.addEventListener('click',()=>{slots=b.dataset.s==='1';document.querySelectorAll('#slotSeg button').forEach(x=>x.classList.toggle('on',x===b));doBest();}));
+$('bDis').addEventListener('click',()=>{DS.on=!DS.on;doBest();});
+[['lo','dLo'],['dr','dDr'],['pk','dPk'],['sl','dSl'],['vol','dVol']].forEach(([k,id])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;doBest();}));
+const Z0={lo:0,dr:0,pk:0,sl:0,vol:0};
+const PRE={flu:{...Z0,lo:15},door:{...Z0,dr:8},it:{...Z0,pk:100},xmas:{...Z0,vol:20},winter:{...Z0,sl:20,pk:30}};
+document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{Object.assign(DS,PRE[b.dataset.p]);doBest();}));
+$('bPlay').addEventListener('click',()=>{playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';});
+document.querySelectorAll('#spdSeg button').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.x;document.querySelectorAll('#spdSeg button').forEach(x=>x.classList.toggle('on',x===b));}));
+$('bNew').addEventListener('click',()=>{seed=Math.floor(Math.random()*1e6);simT=0;simRun=sim(N,B,seed,true);});
+renderParams();doBest();requestAnimationFrame(loop);
+</script></body></html>
