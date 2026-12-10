@@ -121,6 +121,15 @@ footer a{color:#9cc4ff}
 .valb{border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(255,255,255,.03)}.valb b{display:block;font-family:Sora;font-size:16px;margin:4px 0}.valb div:last-child{color:var(--yel);font-weight:600}
 .pdays{display:flex;gap:6px;margin:4px 0 8px}.pdays button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);padding:6px 12px;border-radius:9px;font:600 12.5px Inter;cursor:pointer}.pdays button.on{background:rgba(255,213,0,.16);color:var(--yel);border-color:rgba(255,213,0,.5)}
 table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{font-size:11px;color:var(--mut);padding:4px 6px;text-align:right}table.heat td{border-radius:8px;padding:6px 6px;text-align:center;cursor:pointer;min-width:62px}table.heat td b{display:block;font-size:13px}table.heat td small{font-size:10.5px;opacity:.85}
+
+.ptrack{display:flex;align-items:center;gap:12px;margin:34px 0 34px}.ptrack .tl{font-size:12px;color:var(--mut);min-width:86px;line-height:1.4}.ptrack .tl.r{text-align:right}.ptrack .tl b{color:var(--ink)}
+.ptrack .bar{position:relative;flex:1;height:26px;border-radius:99px;background:rgba(255,255,255,.06);overflow:visible}
+.zn{position:absolute;top:0;height:100%}.zok{background:rgba(74,222,128,.55)}.zt{background:repeating-linear-gradient(45deg,rgba(255,107,107,.35) 0 6px,rgba(255,107,107,.12) 6px 12px)}.zs{background:repeating-linear-gradient(45deg,rgba(242,182,109,.4) 0 6px,rgba(242,182,109,.12) 6px 12px)}.zh{background:rgba(255,107,107,.6)}
+.zn:first-child{border-radius:99px 0 0 99px}.zn:last-of-type{border-radius:0 99px 99px 0}
+.mk{position:absolute;top:-6px;height:38px;border-left:2px dashed}.mk span{position:absolute;left:4px;white-space:nowrap;font-size:11.5px}
+.you{position:absolute;top:-8px;width:4px;height:42px;margin-left:-2px;background:#EEF3FA;border-radius:2px;box-shadow:0 0 0 2px #071422}
+.pcols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pc{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;font-size:13px;line-height:1.5}.pc.hl{border-color:#FFD500;background:rgba(255,213,0,.06)}.pc .big{font-family:Sora;font-size:20px;margin:4px 0}.pc .big small{font-size:12px;color:var(--mut)}
+@media(max-width:700px){.pcols{grid-template-columns:1fr}.ptrack{flex-wrap:wrap;justify-content:space-between}.ptrack .bar{order:3;flex-basis:100%;margin-top:22px}}
 </style>
 </head>
 <body>
@@ -132,7 +141,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
   <div class="right">
     <button class="pill dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button>
     <div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M3 20h12"/><path d="M6 8h6"/><path d="M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span>Drive-time variation <div class="seg" id="ruleSeg"><button data-s="12">12% quiet</button><button data-s="20" class="on">20% normal</button><button data-s="43">43% congested</button></div></div>
-    <div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span>Minden-Hannover</div>
+    <div class="pill">Fuel <div class="seg" id="fuelSeg"><button data-f="diesel" class="on">Diesel</button><button data-f="lng">Bio-LNG</button></div></div>
   </div>
 </div>
 
@@ -222,7 +231,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
   <p style="margin:12px 0 0;line-height:1.7"><b>Objective:</b> minimise CO₂ = Σ days ( <b id="eqX"></b> kg × x + <b id="eqY"></b> kg × y ) <span class="chip" id="objVal" style="margin-left:6px"></span><br>
   <b>(1)</b> x + y = D &nbsp; <b>(2)</b> p × x ÷ 2 ≤ (100% − <span class="otTxt">90</span>%) × D, with p = <b id="eqP"></b> &nbsp; <b>(3)</b> x ≤ pallets of store pairs that fit in one truck &nbsp; <b>Check:</b> <b id="eqHX"></b> h × x + <b id="eqHY"></b> h × y ≤ trucks × shifts × 9 h</p>
   <p class="mini" id="roundNote" style="margin-top:8px"></p></div>
-  <div class="glass" style="margin-top:16px"><h3>Solve it with a pencil (Day 1)</h3><p class="hint">Each constraint is a line in the x–y plane. The corner points are the candidates; slide the CO₂ line to find the best one. Pick a day:</p>
+  <div class="glass" style="margin-top:16px"><h3>How many 2-stop trucks can we run?</h3><p class="hint">Left: every store gets its own truck. Right: every truck serves two stores. Moving right saves CO₂ until a rule stops it. Pick a day:</p>
     <div class="pdays" id="pDays"></div><div id="pencil" style="max-width:900px"></div><p class="mini" id="pencilNote" style="margin-top:6px;line-height:1.5"></p></div>
   <div class="glass" style="margin-top:16px"><h3>One store, one day (worked example)</h3><p class="hint">A typical store orders about <b class="dTxt">14.5</b> pallets a day.</p>
     <div class="store"><div class="b"><b style="color:var(--blue)">x · FTL, 2-stop trip: two stores share the truck</b><div class="tk" id="trF"></div><div id="stF" class="mini" style="color:#C8D2DE"></div></div>
@@ -240,7 +249,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
     <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
       <li><b style="color:var(--ink)">Every pallet delivered (quantity):</b> x + y = demand, every day. CO₂ can't be "saved" by leaving pallets in the DC.</li>
       <li><b style="color:var(--ink)">On time (order qualifier):</b> on an FTL trip the 2nd store waits while the 1st is unloaded. Late pallets = p × x ÷ 2 ≤ <span class="otTxt">90</span>% target, with p = 1 − Φ(buffer ÷ σ) and σ from drive-time variation. <b>Blocks more 2-stops when traffic is unpredictable.</b></li>
-      <li><b style="color:var(--ink)">Truck space:</b> two stores can only share if both orders fit (90% of 36 = 32.4 pallets). Store mix: small 7.25, standard 14.5, large 25.4 pallets a day. On busy days a large + small pair no longer fits, so large stores must go LTL. <b>Blocks more 2-stops on peak days.</b></li>
+      <li><b style="color:var(--ink)">Truck space:</b> two stores can only share if both orders fit (<span class="uTxt">90</span>% of <span class="qTxt">33</span> = <span class="cTxt">29.7</span> pallets; a standard semi-trailer holds 33 Euro pallets). Store mix: <span id="mixTxt">small 7.25, standard 14.5, large 25.4</span> pallets a day. On busy days a large + small pair no longer fits, so large stores must go LTL. <b>Blocks more 2-stops on peak days.</b></li>
       <li><b style="color:var(--ink)">Check, driver hours (law):</b> whole trips × trip hours ≤ trucks × 2 shifts × 9 h (EU 561/2006). FTL saves hours, so this never stops 2-stops; it only bites in a disruption, and then on-time slips.</li>
     </ol>
     <p class="mini" style="margin-top:10px"><b style="color:var(--ink)">How they compete:</b> CO₂ pushes towards 100% FTL. Whichever of on time or truck space is tighter that day is the bottleneck (Day 2). The solutions panel attacks that bottleneck.</p></div>
@@ -248,13 +257,10 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
     <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
       <li>Ordered vs delivered pallets (warehouse system)</li><li>Arrival time vs store slot (truck GPS / proof of delivery); drive-time variation from GPS history</li><li>Pallets per store order vs pallet places loaded (loading system)</li><li>Driver tachograph and shift roster</li></ol></div>
   </div>
-  <div class="glass" style="margin-top:16px"><h3>Sensitivity map: drive-time variation × time buffer</h3><p class="hint">Re-solved for every cell (72 plans). Shows where buffer pays off and where only load space helps.</p><div id="heat" style="overflow-x:auto"></div><p class="mini" id="heatNote" style="margin-top:8px;line-height:1.5"></p></div>
+  <div class="glass" style="margin-top:16px"><h3>Sensitivity map: traffic × time buffer</h3><p class="hint">The one map that matters: how much CO₂ the buffer can save in each kind of traffic. Re-solved for every cell.</p><div id="heat" style="overflow-x:auto"></div><p class="mini" id="heatNote" style="margin-top:8px;line-height:1.5"></p></div>
   <div class="glass" style="margin-top:16px"><h3>Active or slack? Shadow prices (Day 1)</h3><p class="hint">An active constraint holds with equality in the best plan; relaxing it improves the objective. A slack one has room left, so its shadow price is 0. Shadow prices here come from re-solving the plan with one unit more.</p><div style="overflow-x:auto"><table id="tAct"></table></div></div>
   <div class="glass" style="margin-top:16px;max-height:560px;overflow:auto"><table id="tCon"></table></div>
-  <div class="glass" style="margin-top:16px"><h3>What if drive times get more variable? (sensitivity)</h3>
-    <p class="hint">Same week, same disruption, re-solved for each drive-time variation. Real proxy (US truck GPS, FHWA): about 12% on quiet roads, 23% on average, 43% on congested roads.</p>
-    <div style="overflow-x:auto"><table id="tSens"></table></div>
-    <p class="mini" id="sensNote" style="margin-top:8px"></p></div>
+
 </div>
 </div>
 
@@ -285,7 +291,7 @@ const DEF={
  cv:{v:20,l:'Drive-time variation (CV)',u:'%',t:'a',n:'Real proxy: US truck GPS (FHWA TTTR index 1.2 rural to 1.7 congested) = 12% to 43%. Lauenau region: regional roads, so 20%'},
  B:{v:10,l:'Time buffer at the 2nd store',u:'min',t:'a',n:'Slack between planned arrival and end of the store slot. Process choice'},
  OT:{v:90,l:'Constraint 2: on-time target',u:'% of pallets',t:'a',n:'Order qualifier. Same 90% on-time as the store flow tool'},
- Q:{v:36,l:'Constraint 3: truck + trailer size',u:'pallets',t:'a',n:'EDEKA runs truck + trailer; estimate 18 + 18 pallet places'},
+ Q:{v:33,l:'Constraint 3: truck size',u:'pallet places',t:'s',n:'Standard 13.6 m semi-trailer: 33 Euro pallets'},
  uMax:{v:90,l:'Constraint 3: max planned load',u:'%',t:'a',n:'Keeps 10% space for order changes and roll-cage fit'},
  shS:{v:30,l:'Small stores (share)',u:'% of stores',t:'a',n:'Store mix estimate: small 0.5×, standard 1×, large 1.75× the average order'},
  shL:{v:20,l:'Large stores (share)',u:'% of stores',t:'a',n:'The rest are standard stores'},
@@ -301,10 +307,12 @@ const DEF={
  fe:{v:24,l:'Fuel use, empty truck',u:'l/100 km',t:'a',n:'Typical 40 t truck'},
  ff:{v:33,l:'Fuel use, full truck',u:'l/100 km',t:'a',n:'BGL: about 33–34 l/100 km'},
  EF:{v:3.24,l:'CO₂ per litre of diesel',u:'kg CO₂e/l',t:'s',n:'Well-to-wheel, DIN EN 16258'},
+ lng:{v:80,l:'Bio-LNG: CO₂ saving vs diesel',u:'%',t:'a',n:'IVECO/Shell: up to 95% less CO₂ with Bio-LNG; we use a cautious 80%. EDEKA Minden-Hannover runs about 550 Bio-LNG trucks'},
  wk:{v:52,l:'Weeks per year',u:'weeks',t:'s',n:'6 delivery days per week'}
 };
 const MULT={S:0.5,M:1,L:1.75};
 const FACT=[0.90,0.90,0.95,1.00,1.10,1.15]; // demand per weekday vs average (assumption)
+let fuel='diesel';
 let P={}; function resetP(){for(const k in DEF)P[k]=DEF[k].v;} resetP();
 let alphas=DAYS.map(()=>0.8); // a = share of pallets on FTL (2-stop) trips = x / D
 const $=id=>document.getElementById(id);
@@ -323,7 +331,8 @@ function SIG(){const t1=KM1()/SPD()*60,t2=P.kmb/SPD()*60,c=CV();return Math.sqrt
 const pLate=(B=P.B)=>1-Phi(B/SIG());
 const FA=i=>FACT[i]*(1+dz('dem')/100);
 const litres=(km,load)=>km/100*(P.fe+(P.ff-P.fe)*load/2);
-function mix(){const nS=Math.round(P.N*P.shS/100),nL=Math.round(P.N*P.shL/100),nM=P.N-nS-nL;
+const EFc=()=>P.EF*(fuel==='lng'?(1-P.lng/100):1); // kg CO2 per litre-diesel-equivalent
+function mix(){const sS=Math.min(P.shS,100),sL=Math.min(P.shL,100-sS);const nS=Math.round(P.N*sS/100),nL=Math.round(P.N*sL/100),nM=Math.max(0,P.N-nS-nL);
   const base=P.d*P.N/(nS*MULT.S+nM*MULT.M+nL*MULT.L);return {nS,nM,nL,pS:base*MULT.S,pM:base*MULT.M,pL:base*MULT.L};}
 // truck space: most pallets that can travel in pairs whose two orders fit in one truck
 function spaceMax(fa){const m=mix(),C=P.uMax/100*P.Q,s=m.pS*fa,mm=m.pM*fa,l=m.pL*fa;
@@ -337,18 +346,19 @@ function spaceMax(fa){const m=mix(),C=P.uMax/100*P.Q,s=m.pS*fa,mm=m.pM*fa,l=m.pL
   if(2*s<=C){k=Math.floor(nS/2);pair(s,s,k);nS-=2*k;}
   const D=P.N*P.d*fa;return {X,share:X/D,fitLS:l+s<=C,fitMM:2*mm<=C,C,s,mm,l};}
 function consts(fa=1){
-  const pS=P.d*fa, capF=Math.min(2*pS,P.Q);
+  // average store order; a trip never carries more than the planned load limit C = uMax x Q
+  const C=P.uMax/100*P.Q, pS=P.d*fa, capF=Math.min(2*pS,C), capL=Math.min(pS,C);
   const kmF=2*KM1()+P.kmb, kmL=2*KM1();
-  const tF=kmF/SPD()+(2*P.un+P.up*capF)/60+P.ld/60, tL=kmL/SPD()+(P.un+P.up*pS)/60+P.ld/60;
-  const lF=capF/P.Q, lL=Math.min(1,pS/P.Q);
-  const eF=litres(kmF,lF)*P.EF/capF, eL=litres(kmL,lL)*P.EF/pS;
-  const hF=tF/capF, hL=tL/pS;
-  return {pS,capF,kmF,kmL,tF,tL,lF,lL,eF,eL,hF,hL, capY:capF,lY:lF,lX:lL};
+  const tF=kmF/SPD()+(2*P.un+P.up*capF)/60+P.ld/60, tL=kmL/SPD()+(P.un+P.up*capL)/60+P.ld/60;
+  const lF=capF/P.Q, lL=capL/P.Q;
+  const eF=litres(kmF,lF)*EFc()/capF, eL=litres(kmL,lL)*EFc()/capL;
+  const hF=tF/capF, hL=tL/capL;
+  return {C,pS,capF,capL,kmF,kmL,tF,tL,lF,lL,eF,eL,hF,hL,capY:capF,lY:lF,lX:lL};
 }
 function day(i,a,B=P.B){
   const fa=FA(i), c=consts(fa), p=pLate(B), sp=spaceMax(fa);
   const D=P.N*P.d*fa, x=a*D, y=D-x;
-  const nF=x/c.capF, nL=y/c.pS, wF=Math.ceil(nF-1e-9), wL=Math.ceil(nL-1e-9);
+  const nF=x/c.capF, nL=y/c.capL, wF=Math.ceil(nF-1e-9), wL=Math.ceil(nL-1e-9);
   const co2=(x*c.eF+y*c.eL)/1000;
   const hrs=x*c.hF+y*c.hL, hrsW=wF*c.tF+wL*c.tL, cap=shiftsAvail()*P.shH;
   const late=p*x/2, allow=(1-P.OT/100)*D, ontime=1-late/D;
@@ -363,14 +373,19 @@ function limits(i,B=P.B){
   return {hiOT,hiS,loH:Math.max(0,loH),loHraw:loH,D,c,cap,p,sp};
 }
 // best plan: CO2 wants as much FTL as possible; on time and truck space cap it. Driver hours (law) are a check.
-function bestDay(i,B=P.B){const L=limits(i,B);
+function bestDay(i,B=P.B){const L=limits(i,B),c=L.c;
   const hi=Math.min(L.hiOT,L.hiS), bind=L.hiOT<=L.hiS?'ot':'space';
-  let a=Math.floor(hi*1000+1e-9)/1000;
-  if(L.hiS>=1&&L.hiOT>=1)return {a:1,bind:'none',clash:false};
-  if(day(i,a,B).hrsW<=L.cap+1e-6) return {a,bind,clash:false};
+  const a=Math.floor(Math.min(1,hi)*1000+1e-9)/1000;
+  const hOK=x=>day(i,x,B).hrsW<=L.cap+1e-6;
+  if(c.eF>=c.eL){ // 2-stop gives no CO2 gain (e.g. orders already fill a truck): use as few 2-stops as the hours allow
+    for(let k=0;k<=Math.round(a*1000);k++){if(hOK(k/1000))return {a:k/1000,bind:k?'hours':'none',clash:false};}
+  } else {
+    if(L.hiS>=1&&L.hiOT>=1&&hOK(1))return {a:1,bind:'none',clash:false};
+    for(let k=Math.round(a*1000);k>=0;k--){if(hOK(k/1000))return {a:k/1000,bind:k===Math.round(a*1000)?bind:'hours',clash:false};}
+  }
   // not enough driver hours: law first. Use more FTL (fewer hours) as far as truck space allows; on time slips.
-  let b=a;while(b<L.hiS&&day(i,b,B).hrsW>L.cap+1e-6)b=Math.min(L.hiS,b+0.001);
-  return {a:b,bind,clash:true,short:day(i,b,B).hrsW>L.cap+1e-6};
+  let b=a;while(b<L.hiS&&!hOK(b))b=Math.min(L.hiS,b+0.001);
+  return {a:b,bind,clash:true,short:!hOK(b)};
 }
 function best(B=P.B){return DAYS.map((_,i)=>bestDay(i,B));}
 function plan(as,B=P.B){
@@ -496,7 +511,7 @@ function drawScene(pl,c){
   [[BX+24,-3],[BX+24,45],[BX+24,BY+3],[-3,BY+3]].forEach(([x,y])=>{box(g,x,y,0,0.3,0.3,9,{top:'#555',fy:'#3a4a5c',fx:'#334355'});const[cx,cy]=iso(x,y,9.2);el('circle',{cx,cy,r:22,fill:'url(#glow)'},g);el('circle',{cx,cy,r:2.5,fill:'#FFE3B0'},g);});
   const tg=el('g',{},svg);
   if(nF>0){const i=Math.min(nF-1,Math.max(0,nF-2));tagSvg(tg,BX+9,4+i*8.6+1.3,5.2,`Bay ${String(i+1).padStart(2,'0')} · 2-stop trip <i>· ${fmt(c.capY,1)} pallets · ${fmt(c.lY*100,0)}% full</i>`,'#4C9BFF');}
-  if(nF<nB){const i=nB-1;tagSvg(tg,BX+9,4+i*8.6+1.3,5.2,`Bay ${i+1} · 1-stop trip <i>· ${fmt(c.pS,1)} pallets · ${fmt(lL*100,0)}% full</i>`,'#FFD500');}
+  if(nF<nB){const i=nB-1;tagSvg(tg,BX+9,4+i*8.6+1.3,5.2,`Bay ${i+1} · 1-stop trip <i>· ${fmt(c.capL,1)} pallets · ${fmt(lL*100,0)}% full</i>`,'#FFD500');}
   tagSvg(tg,BX+37.5,24,5.2,`To the stores <i>· ${KM1()} km · ${fmt(pl.tripsDay,0)} trips a day</i>`,'#4C9BFF');
   tagSvg(tg,10,50,BZ+1,`Lauenau DC <i>· ${fmt(pl.shareY*100,0)}% of trips are 2-stop</i>`,'#FFD500');
 }
@@ -560,55 +575,44 @@ function chart1(pl){
   hit.addEventListener('mouseleave',()=>{hl.setAttribute('opacity',0);hideTip();});
   hit.addEventListener('click',e=>{animCharts=false;alphas=DAYS.map(()=>near(e).a/100);mode='custom';render();});
 }
-// Day 1: solve it with a pencil
+// simple day view: how many 2-stop (FTL) trips can we run?
 let pDay=3;
 function pencil(){
-  const W=900,H=470,m={l:62,r:18,t:18,b:46};const box_=$('pencil');if(!box_)return;box_.innerHTML='';
-  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box_);
-  const a=alphas[pDay],r=day(pDay,a),L=limits(pDay),c=r.c,D=r.D,M=D*1.08;
-  const X=v=>m.l+v/M*(W-m.l-m.r),Y=v=>H-m.b-v/M*(H-m.t-m.b);
-  for(let k=0;k<=5;k++){const v=M*k/5;el('line',{x1:X(v),x2:X(v),y1:m.t,y2:H-m.b,stroke:GR},svg);el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:GR},svg);
-    el('text',{x:X(v),y:H-m.b+15,'text-anchor':'middle','font-size':11,fill:AX},svg).textContent=fmt(v,0);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':11,fill:AX},svg).textContent=fmt(v,0);}
-  el('text',{x:(m.l+W-m.r)/2,y:H-6,'text-anchor':'middle','font-size':12,fill:'#C8D2DE'},svg).textContent='x = FTL pallets (2-stop)';
-  el('text',{x:14,y:(m.t+H-m.b)/2,'text-anchor':'middle','font-size':12,fill:'#C8D2DE',transform:`rotate(-90 14 ${(m.t+H-m.b)/2})`},svg).textContent='y = LTL pallets (1-stop)';
-  const clip=el('clipPath',{id:'pc'},svg);el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.b-m.t},clip);const g=el('g',{'clip-path':'url(#pc)'},svg);
-  const vline=(xv,col,lab,dy)=>{el('rect',{x:X(xv),y:m.t,width:Math.max(0,X(M)-X(xv)),height:H-m.t-m.b,fill:col.replace('1)','.08)')},g);el('line',{x1:X(xv),x2:X(xv),y1:m.t,y2:H-m.b,stroke:col,'stroke-width':2},g);el('text',{x:X(xv)+5,y:m.t+14+dy,'font-size':12,fill:col},g).textContent=lab;};
-  const xOT=L.hiOT*D,xS=L.hiS*D;
-  vline(xOT,'rgba(255,107,107,1)','(2) on time: x ≤ '+fmt(xOT,0),0);
-  vline(xS,'rgba(242,182,109,1)','(3) truck space: x ≤ '+fmt(xS,0),18);
-  const yAt=x=>(r.cap-c.hF*x)/c.hL;
-  if(yAt(0)<M*1.5){el('line',{x1:X(0),y1:Y(yAt(0)),x2:X(M),y2:Y(yAt(M)),stroke:'#4C9BFF','stroke-width':1.5,'stroke-dasharray':'3 3'},g);
-    el('text',{x:X(M*0.03),y:Math.max(m.t+50,Y(yAt(M*0.03))-8),'font-size':11.5,fill:'#9CCBFF'},g).textContent='check: driver hours ≤ '+fmt(r.cap,0)+' h';}
-  el('line',{x1:X(0),y1:Y(D),x2:X(D),y2:Y(0),stroke:'#EEF3FA','stroke-width':1.5,'stroke-dasharray':'4 4'},g);
-  el('text',{x:X(D*0.06),y:Y(D*0.94)-8,'font-size':12,fill:'#EEF3FA'},g).textContent='(1) x + y = '+fmt(D,0);
-  const lo=L.loH*D,hi=Math.min(xOT,xS,D);
-  if(hi>=lo)el('line',{x1:X(lo),y1:Y(D-lo),x2:X(hi),y2:Y(D-hi),stroke:'#4ADE80','stroke-width':6,'stroke-linecap':'round',opacity:.85},g);
-  const co=x=>(x*c.eF+(D-x)*c.eL)/1000;
-  const cs=[{x:0,n:'All LTL'},{x:lo,n:'Hours corner'},{x:Math.min(xOT,D),n:'On-time corner'},{x:Math.min(xS,D),n:'Space corner'},{x:D,n:'All FTL'}].filter((p,i,arr)=>arr.findIndex(q=>Math.abs(q.x-p.x)<D*0.01)===i).sort((u,v)=>u.x-v.x);
-  cs.forEach((p,k)=>{const ok=p.x>=lo-1&&p.x<=hi+1;el('circle',{cx:X(p.x),cy:Y(D-p.x),r:5,fill:ok?'#4ADE80':'#071422',stroke:ok?'#071422':'#7f8b99','stroke-width':2},g);
-    el('text',{x:X(p.x)+9,y:Y(D-p.x)-9-(k%2)*14,'font-size':11.5,fill:ok?'#C8F5D6':'#929AA4'},g).textContent=`${p.n}: ${fmt(co(p.x),1)} t`;});
-  const Z=r.x*c.eF+r.y*c.eL, yIso=x=>(Z-c.eF*x)/c.eL;
-  el('line',{x1:X(0),y1:Y(yIso(0)),x2:X(M),y2:Y(yIso(M)),stroke:'#FFD500','stroke-width':1.5,'stroke-dasharray':'7 5'},g);
-  el('circle',{cx:X(r.x),cy:Y(r.y),r:7,fill:'#FFD500',stroke:'#071422','stroke-width':2},g);
-  el('text',{x:X(r.x)-10,y:Y(r.y)+24,'text-anchor':'end','font-size':12.5,'font-weight':700,fill:'#FFD500'},g).textContent=`Your plan: ${fmt(r.co2,1)} t CO₂`;
-  const which=xOT<=xS?'on-time':'truck-space';
-  $('pencilNote').innerHTML=`Green = allowed plans on ${DAYS[pDay]}. The yellow dashed line has the same CO₂ everywhere; sliding it towards more FTL lowers CO₂ until it hits the last allowed corner. `+
-    (hi>=lo?`Best corner: <b>${fmt(hi,0)} FTL + ${fmt(D-hi,0)} LTL pallets</b> = ${fmt(co(hi),1)} t CO₂. The <b>${which}</b> line is the bottleneck for more 2-stops on this day.`:`<span style="color:var(--bad)">No allowed plan: there are not enough driver hours even with the most FTL that fits.</span>`);
-  $('pDays').innerHTML=DAYS.map((d,i)=>`<button class="${i===pDay?'on':''}" data-pd="${i}">${d}</button>`).join('');
+  const box_=$('pencil');if(!box_)return;
+  const i=pDay,L=limits(i),bd=bestDay(i),r=day(i,alphas[i]),c=r.c,D=r.D;
+  const A0=day(i,0),A1=day(i,1),Bp=day(i,bd.a);
+  const hiOT=Math.min(1,L.hiOT),hiS=Math.min(1,L.hiS),hi=Math.min(hiOT,hiS),lo=Math.max(0,L.loH);
+  const pct=v=>(v*100).toFixed(2)+'%';
+  const zone=(x0,x1,cls,lab)=>x1>x0+1e-6?`<div class="zn ${cls}" style="left:${pct(x0)};width:${pct(x1-x0)}" title="${lab}"></div>`:'';
+  const first=hiOT<=hiS?{v:hiOT,n:'on time',c:'#FF6B6B'}:{v:hiS,n:'truck space',c:'#F2B66D'}, second=hiOT<=hiS?{v:hiS,n:'truck space',c:'#F2B66D'}:{v:hiOT,n:'on time',c:'#FF6B6B'};
+  let track=zone(0,lo,'zh','Not enough driver hours')+zone(lo,hi,'zok','Allowed')+zone(hi,1,first.n==='on time'?'zt':'zs','Blocked by '+first.n);
+  const mk=(v,lab,col,top)=>v<1-1e-6?`<div class="mk" style="left:${pct(v)};border-color:${col}"><span style="color:${col};${top?'top:-22px':'bottom:-22px'}">${lab}</span></div>`:'';
+  track+=mk(hiOT,'on-time limit '+fmt(hiOT*100,0)+'%','#FF6B6B',true)+mk(hiS,'truck-space limit '+fmt(hiS*100,0)+'%','#F2B66D',hiOT>=1||Math.abs(hiOT-hiS)<0.08?true:false);
+  track+=`<div class="you" style="left:${pct(alphas[i])}" title="Your plan"></div>`;
+  const col=(t,q,ok,why,hl)=>`<div class="pc${hl?' hl':''}"><div class="mini">${t}</div><div class="big">${q.wF} <small>2-stop</small> + ${q.wL} <small>1-stop</small></div><div>${q.wF+q.wL} trucks leave the DC · ${fmt(q.co2,1)} t CO₂</div><div class="mini" style="color:${ok?'#4ADE80':'#FF6B6B'}">${why}</div></div>`;
+  const okA0=lo<=0, why0=okA0?'Allowed, but trucks run '+fmt(c.lL*100,0)+'% full':'Not allowed: not enough driver hours ('+fmt(A0.hrsW,0)+' h needed, '+fmt(A0.cap,0)+' h available)';
+  const okA1=hi>=1, why1=okA1?'Allowed':`Not allowed: ${hiOT<1?'too many 2nd stores late':''}${hiOT<1&&hiS<1?' and ':''}${hiS<1?'large-store pairs do not fit':''}`;
+  const merge=c.capF*(c.eL-c.eF);
+  box_.innerHTML=`<div class="ptrack"><div class="tl">All 1-stop<br><b>${A0.wL} trucks</b></div><div class="bar">${track}</div><div class="tl r">All 2-stop<br><b>${A1.wF} trucks</b></div></div>
+   <div class="legend" style="margin:-8px 0 12px"><span><span class="sw" style="background:rgba(74,222,128,.55)"></span>Allowed</span><span><span class="sw" style="background:rgba(255,107,107,.6)"></span>Not enough driver hours</span><span><span class="sw" style="background:repeating-linear-gradient(45deg,rgba(242,182,109,.6) 0 3px,transparent 3px 6px)"></span>Blocked by a rule</span><span><span class="sw" style="background:#EEF3FA"></span>Your plan</span></div>
+   <div class="pcols">${col('All 1-stop (every store its own truck)',A0,okA0,why0)}${col('Best plan for '+DAYS[i],Bp,!bd.clash||!bd.short,bd.clash?'Law first: driver hours are short':'Stopped by '+first.n+' at '+fmt(hi*100,0)+'% of pallets on 2-stop',true)}${col('All 2-stop (every truck serves 2 stores)',A1,okA1,why1,false)}</div>`;
+  $('pencilNote').innerHTML=`Every time two 1-stop trucks are merged into one 2-stop truck, about <b>${fmt(merge,0)} kg CO₂</b> is saved (one truck instead of two, ${fmt(c.lF*100,0)}% full instead of ${fmt(c.lL*100,0)}%). On ${DAYS[i]} you can merge until the first limit: <b>${first.n}</b> at ${fmt(hi*100,0)}%.`+
+    (second.v<1?` The next limit (${second.n}, ${fmt(second.v*100,0)}%) is not reached.`:'')+` Your plan (white line): <b>${r.wF} 2-stop + ${r.wL} 1-stop</b>, ${fmt(r.co2,1)} t CO₂.`;
+  $('pDays').innerHTML=DAYS.map((d,k)=>`<button class="${k===pDay?'on':''}" data-pd="${k}">${d}</button>`).join('');
 }
 // sensitivity map: drive-time variation × buffer
 function heat(){
   const box_=$('heat');if(!box_)return;
-  const CVs=[10,15,20,25,30,35,40,45],Bs=[0,2.5,5,7.5,10,12.5,15,17.5,20];
+  const CVs=[12,20,30,43],Bs=[0,5,10,15,20];
   const cells=CVs.map(cv=>Bs.map(B=>withP({P:{cv,B}},()=>{const b=best(),q=plan(b.map(z=>z.a));const nOT=b.filter(z=>z.bind==='ot').length,nS=b.filter(z=>z.bind==='space').length;return {cv,B,co2:q.co2,a:q.a,bind:nOT>=nS?(nOT?'T':'–'):'S',clash:b.some(z=>z.clash)};})));
   const flat=cells.flat(),lo=Math.min(...flat.map(c=>c.co2)),hi=Math.max(...flat.map(c=>c.co2));
   const col=v=>{const t=(v-lo)/(hi-lo||1);const a=[214,232,255],b=[23,52,92];const c=a.map((x,i)=>Math.round(x+(b[i]-x)*t));return {bg:`rgb(${c})`,fg:t<0.5?'#0B1A2C':'#EEF3FA'};};
-  let h='<table class="heat"><tr><th>Drive-time variation ↓ · buffer →</th>'+Bs.map(b=>`<th class="n">${b} min</th>`).join('')+'</tr>';
-  cells.forEach(row=>{h+=`<tr><th>${row[0].cv}%${row[0].cv===12?'':''}</th>`+row.map(c=>{const k=col(c.co2),cur=Math.abs(c.cv-P.cv)<0.01&&Math.abs(c.B-P.B)<0.01;
+  const RL={12:'quiet',20:'normal',30:'busy',43:'congested'};let h='<table class="heat"><tr><th>Traffic ↓ · buffer →</th>'+Bs.map(b=>`<th class="n">${b} min</th>`).join('')+'</tr>';
+  cells.forEach(row=>{h+=`<tr><th>${RL[row[0].cv]} (${row[0].cv}%)</th>`+row.map(c=>{const k=col(c.co2),cur=Math.abs(c.cv-P.cv)<0.01&&Math.abs(c.B-P.B)<0.01;
     return `<td class="n" data-cv="${c.cv}" data-b="${c.B}" style="background:${k.bg};color:${k.fg};${cur?'outline:3px solid #FFD500;outline-offset:-3px;':''}" title="${fmt(c.co2,1)} t CO₂ a week · ${fmt(c.a*100,0)}% FTL · ${c.bind==='T'?'on time binds':c.bind==='S'?'truck space binds':'nothing binds'}"><b>${fmt(c.a*100,0)}%</b><small>${fmt(c.co2,0)} t · ${c.bind}${c.clash?'!':''}</small></td>`;}).join('')+'</tr>';});
   box_.innerHTML=h+'</table>';
   box_.querySelectorAll('td[data-cv]').forEach(td=>td.addEventListener('click',()=>{P.cv=+td.dataset.cv;P.B=+td.dataset.b;renderParams();doBest();}));
-  $('heatNote').innerHTML=`Each cell: best FTL share, CO₂ per week and the binding constraint (T = on time, S = truck space, ! = driver hours short). Darker = more CO₂. Your setting is outlined; click any cell to load it. Top-right (calm traffic, big buffer) the <b>truck space</b> is the limit, so only more load space or smoother peaks add 2-stops. Bottom-left (variable traffic, little buffer) <b>on time</b> is the limit, so buffer and time slots pay off.`;
+  $('heatNote').innerHTML=`Each cell = best plan for that traffic and buffer: share of pallets on 2-stop trips, CO₂ a week, and what stops more 2-stops (T = on time, S = truck space, ! = driver hours short). Darker = more CO₂. Your setting is outlined; click a cell to load it. Read across a row: the buffer only lowers CO₂ until truck space (S) takes over. Read down a column: busier traffic needs a bigger buffer for the same result.`;
 }
 function bars(id,data,opts){
   const W=470,H=250,m={l:38,r:8,t:16,b:26};
@@ -652,7 +656,7 @@ function levers(base){
    {n:'Earlier loading or fixed slots: +5 min buffer',hits:'On time',how:'Load 2nd-store pallets first, leave 5 min earlier, or agree a later slot with the 2nd store',q:()=>withP({P:{B:P.B+5}},()=>bestPlan())},
    {n:'Pair closer neighbours: 10 → 5 km between stops',hits:'On time',how:'Re-cluster pairs so the 2nd store is next door: shorter, less variable 2nd leg and fewer km',q:()=>withP({P:{kmb:Math.max(0,P.kmb-5)}},()=>bestPlan())},
    {n:'Faster, steadier unloading at store 1: ±10 → ±5 min',hits:'On time',how:'Roll cages pre-sorted by aisle, store staff ready at the slot (step 3 store tool)',q:()=>withP({P:{su:P.su/2}},()=>bestPlan())},
-   {n:'More load space: 36 → 40 pallet places',hits:'Truck space',how:'Double-deck or longer trailer on the busiest days',q:()=>withP({P:{Q:40}},()=>bestPlan())},
+   {n:`More load space: ${P.Q} → ${P.Q+3} pallet places`,hits:'Truck space',how:'Truck + trailer (about 36) or double-deck trailer on the busiest days',q:()=>withP({P:{Q:P.Q+3}},()=>bestPlan())},
    {n:'Smooth the peak: move 5% of Fri/Sat volume to Mon/Tue',hits:'Truck space',how:'Ask stores to pre-order long-life goods early in the week',q:()=>withP({F:sm},()=>bestPlan())}];
   const rows=L.map(l=>{const q=l.q();return {...l,a:q.a,co2:q.co2,d:base.co2-q.co2,ot:q.minOT};});
   const top=rows.reduce((b,r)=>r.d>b.d?r:b,rows[0]);
@@ -679,14 +683,14 @@ function render(){
   const pl=plan(alphas), bs=best(), bp=plan(bs.map(b=>b.a)), allF=plan(DAYS.map(()=>1)), allL=plan(DAYS.map(()=>0));
   const ch=checks(pl.rows), broken=ch.filter(x=>!x.ok).length;
   const avgA=pl.a;
-  try{localStorage.setItem('edeka-co2-plan',JSON.stringify({ts:Date.now(),mode,feasible:!broken,shH:P.shH,sh:P.sh,fleet:P.fleet,days:pl.rows.map((r,i)=>({d:DAYS[i],hrs:r.hrsW,D:r.D,trucks:r.trucks}))}));}catch(e){}
+  try{localStorage.setItem('edeka-co2-plan',JSON.stringify({ts:Date.now(),mode,fuel,feasible:!broken,shH:P.shH,sh:P.sh,fleet:P.fleet,days:pl.rows.map((r,i)=>({d:DAYS[i],hrs:r.hrsW,D:r.D,trucks:r.trucks}))}));}catch(e){}
   const uniform=alphas.every(a=>Math.abs(a-alphas[0])<1e-9);
   $('alpha').value=Math.round(avgA*100);$('aRead').textContent=(uniform?'':'avg ')+fmt(avgA*100,0)+'%';
   $('buf').value=P.B;$('bufV').textContent=P.B+' min';
   tween('kCO2',pl.co2,1);
   const price=pl.co2-allF.co2;
   $('kDelta').textContent=price<0.05?'lowest possible':'+'+fmt(price,1)+' t vs all FTL';$('kDelta').className='delta'+(price>=0.05?' up':'');
-  $('kCO2s').textContent=`All FTL would be ${fmt(allF.co2,1)} t but only ${fmt(allF.ontime*100,1)}% on time · all LTL ${fmt(allL.co2,1)} t`;
+  $('kCO2s').textContent=`All 1-stop: ${fmt(allL.co2,1)} t (saving ${fmt((1-pl.co2/allL.co2)*100,0)}%) · all 2-stop would be ${fmt(allF.co2,1)} t but breaks the rules`+(fuel==='lng'?` · diesel would be ${fmt(withP({},()=>{const f=fuel;fuel='diesel';try{return plan(alphas).co2;}finally{fuel=f;}}),1)} t`:'');
   tween('kTr',pl.trips,0);$('kTrD').textContent=`${fmt(pl.ontime*100,1)}% on time`;$('kTrD').className='delta'+(pl.minOT<P.OT/100-1e-6?' up':'');
   const EF=Math.floor(effFleet()+1e-9);
   $('kTrs').innerHTML=`<b style="color:var(--ink)">${fmt(pl.tF,0)} FTL</b> + <b style="color:var(--ink)">${fmt(pl.tL,0)} LTL</b> trips (whole trucks) · ${fmt(pl.km,0)} km<br>${pl.trucks} trucks needed on the busiest day, ${EF-pl.trucks>=0?(EF-pl.trucks)+' of '+EF+' spare':(pl.trucks-EF)+' short'}`;
@@ -704,12 +708,15 @@ function render(){
   $('feasChip').textContent=broken?'Not feasible':'Feasible';$('feasChip').className='st '+(broken?'no':'ok');
   $('feas').textContent=broken?'Not feasible':'Feasible';$('feas').className='st '+(broken?'no':'ok');
   const pn={best:'Best plan',custom:'Your plan'}[mode];
-  $('planName').textContent=pn+' · drive-time variation '+P.cv+'%';
+  $('planName').textContent=pn+' · '+(fuel==='lng'?'Bio-LNG':'Diesel')+' · drive-time variation '+P.cv+'%';
+  document.querySelectorAll('.qTxt').forEach(e=>e.textContent=P.Q);document.querySelectorAll('.cTxt').forEach(e=>e.textContent=fmt(P.uMax/100*P.Q,1));document.querySelectorAll('.uTxt').forEach(e=>e.textContent=P.uMax);
+  { const m_=mix();$('mixTxt').textContent=`small ${fmt(m_.pS,1)}, standard ${fmt(m_.pM,1)}, large ${fmt(m_.pL,1)}`; }
+  document.querySelectorAll('#fuelSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===fuel));
   $('routeChip').textContent=broken?'Constraint broken':pn;$('routeChip').className='chip'+(broken?' bad':'');
   $('heroSub').textContent=`${P.N} stores · ${fmt(P.N*P.d,0)} pallets a day on average · Mon–Sat · ${P.fleet} trucks on store tours · EDEKA Minden-Hannover`;
   $('nStores').textContent=P.N;$('km1').textContent=KM1();$('palDay').textContent=fmt(P.N*P.d,0);
   $('splitTxt').textContent=`FTL ${fmt(avgA*100,0)}% · LTL ${fmt((1-avgA)*100,0)}%`;$('bF').style.width=avgA*100+'%';$('bL').style.width=(1-avgA)*100+'%';
-  $('capY').textContent=fmt(c0.capF,0);$('lY').textContent=fmt(c0.lF*100,0);$('pS').textContent=fmt(c0.pS,1);$('lX').textContent=fmt(c0.lL*100,0);
+  $('capY').textContent=fmt(c0.capF,0);$('lY').textContent=fmt(c0.lF*100,0);$('pS').textContent=fmt(c0.capL,1);$('lX').textContent=fmt(c0.lL*100,0);
   document.querySelectorAll('#ruleSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===P.cv));
   // Day 1 value strip
   $('vCap').innerHTML=`${fmt(pl.co2,1)} t CO₂ a week`;$('vQual').innerHTML=`${fmt(pl.minOT*100,1)}% on time (target ${P.OT}%)`;$('vAss').innerHTML=`${P.fleet} trucks × ${P.Q} pallet places`;$('vPro').innerHTML=`${fmt(avgA*100,0)}% FTL · ${P.B} min buffer`;
@@ -721,9 +728,9 @@ function render(){
   // store example (Thursday)
   const c3=day(3,alphas[3]).c;
   const fillT=(id,n,col)=>{$(id).innerHTML='';for(let k=0;k<P.Q;k++){const s=document.createElement('span');if(k<Math.round(n))s.style.background=col;$(id).appendChild(s);}};
-  fillT('trF',c3.capF,'#4C9BFF');fillT('trL',c3.pS,'#FFD500');
+  fillT('trF',c3.capF,'#4C9BFF');fillT('trL',c3.capL,'#FFD500');
   $('stF').innerHTML=`${fmt(c3.capF,1)} pallets (${fmt(c3.lF*100,0)}% full) for 2 stores · ${c3.kmF} km · ${fmt(c3.tF,1)} h<br>CO₂ per pallet <b style="color:var(--ink)">${fmt(c3.eF,2)} kg</b> · hours per pallet <b style="color:var(--ink)">${fmt(c3.hF,3)}</b><br>The 2nd store waits while the 1st is unloaded: late with chance ${fmt(pLate()*100,0)}%.`;
-  $('stL').innerHTML=`${fmt(c3.pS,1)} pallets (${fmt(c3.lL*100,0)}% full) for 1 store · ${c3.kmL} km · ${fmt(c3.tL,1)} h<br>CO₂ per pallet <b style="color:var(--ink)">${fmt(c3.eL,2)} kg</b> · hours per pallet <b style="color:var(--ink)">${fmt(c3.hL,3)}</b><br>Arrives first, on time, but the truck drives half empty.`;
+  $('stL').innerHTML=`${fmt(c3.capL,1)} pallets (${fmt(c3.lL*100,0)}% full) for 1 store · ${c3.kmL} km · ${fmt(c3.tL,1)} h<br>CO₂ per pallet <b style="color:var(--ink)">${fmt(c3.eL,2)} kg</b> · hours per pallet <b style="color:var(--ink)">${fmt(c3.hL,3)}</b><br>Arrives first, on time, but the truck drives half empty.`;
   document.querySelectorAll('.dTxt').forEach(e=>e.textContent=P.d);document.querySelectorAll('.otTxt').forEach(e=>e.textContent=P.OT);
   // decision table (WBR) with whole trips
   let h='<tr><th>Day</th><th class="num">Demand D</th><th class="num" style="text-transform:none">FTL share %</th><th class="num">x FTL pallets</th><th class="num">y LTL pallets</th><th class="num">FTL trips</th><th class="num">LTL trips</th><th class="num">CO₂ (t)</th><th class="num">On time</th><th class="num">Driver h (whole trips)</th><th class="num">Trucks</th></tr>';
@@ -747,21 +754,13 @@ function render(){
    <tr><td>3 Truck space</td><td>${actS?'<span class="st ok" style="background:rgba(255,213,0,.15);color:var(--yel)">Active</span> on '+bs.filter(b=>b.bind==='space').map(b=>DAYS[bs.indexOf(b)]).join(', '):'<span class="st">Slack</span>'}</td><td class="num">${fmt(sp.space,2)} t CO₂ a week per +1 pallet place</td><td class="mini">One more pallet place per truck lets more store pairs fit, so more FTL.</td></tr>
    <tr><td>Check: driver hours</td><td>${actH?'<span class="st no">Active</span>':'<span class="st">Slack</span>'}</td><td class="num">${actH?fmt(sp.shift,2)+' on-time points a week per extra shift a day':'0 (slack)'}</td><td class="mini">${actH?'Each extra driver shift a day lifts on-time this much.':`Hours have room. ${sp.sMax!==null?`They start to bind if <b>${sp.sMax}% of drivers</b> are out (allowable decrease of the fleet).`:'They do not bind even with most drivers out.'}`}</td></tr>
    <tr><td>Buffer (process)</td><td>Parameter</td><td class="num">${fmt(sp.buf,2)} t CO₂ a week per +1 min</td><td class="mini">Excellence moves the frontier: one more minute of buffer lets more pallets go FTL.</td></tr>`;
-  // sensitivity on traffic variability
-  { const rows=[10,12,15,20,25,30,35,43].map(s=>withP({P:{cv:s}},()=>{const b=best(),q=plan(b.map(z=>z.a));return {s,a:q.a,co2:q.co2,ot:q.minOT,hr:Math.max(...q.rows.map(r=>r.hrsW/r.cap)),clash:b.some(z=>z.clash),nOT:b.filter(z=>z.bind==='ot').length,nS:b.filter(z=>z.bind==='space').length};}));
-    const mx=Math.max(...rows.map(r=>r.co2));
-    let h='<tr><th>Drive-time variation</th><th class="num">Best FTL share</th><th>CO₂ per week</th><th class="num">t CO₂</th><th class="num">Lowest on-time day</th><th class="num">Busiest day hours</th><th>Binding</th></tr>';
-    rows.forEach(r=>{const cur=r.s===P.cv;const lab=(CVS.find(z=>z[0]===r.s)||[0,''])[1];
-      h+=`<tr${cur?' class="grp"':''}><td>${r.s}%${lab?' · '+lab:''}${cur?' (current)':''}</td><td class="num">${fmt(r.a*100,0)}%</td><td style="width:24%"><div style="height:10px;border-radius:99px;background:rgba(255,255,255,.08)"><div style="height:10px;border-radius:99px;width:${(r.co2/mx*100).toFixed(1)}%;background:${cur?'var(--yel)':'var(--blue)'}"></div></div></td><td class="num">${fmt(r.co2,1)}</td><td class="num">${fmt(r.ot*100,1)}%</td><td class="num">${fmt(r.hr*100,0)}%</td><td>${r.clash?'<span style="color:var(--bad)">Hours short</span>':`On time ${r.nOT} d · space ${r.nS} d`}</td></tr>`;});
-    $('tSens').innerHTML=h;
-    $('sensNote').textContent=`More drive-time variation → bigger σ → higher chance the 2nd store is late → fewer FTL trips allowed → more CO₂. Around today (20%), each extra 5 points of variation costs about ${fmt((rows[4].co2-rows[3].co2),1)} t CO₂ a week.`; }
   $('objVal').textContent=fmt(pl.co2,2)+' t CO₂ per week';
   const desc={1:'Every pallet delivered: x + y = D',2:`On time: p × x ÷ 2 ≤ ${100-P.OT}% × D (late pallets ≤ allowed)`,3:`Truck space: x ≤ pallets of store pairs whose orders fit in ${fmt(P.uMax/100*P.Q,1)} pallet places`,4:'Check (law): driver hours with whole trips ≤ trucks × shifts × 9 h'};
   let t='<tr><th>#</th><th>Constraint</th><th>Day</th><th class="num">Left side</th><th>Sign</th><th class="num">Right side</th><th>Unit</th><th class="num">Broken? (0/1)</th></tr>';
   [1,2,3,4].forEach(k=>{t+=`<tr class="grp"><td>${k}</td><td colspan="7">${desc[k]}</td></tr>`;ch.filter(x=>x.k===k).forEach(x=>{t+=`<tr><td></td><td></td><td>${x.day}</td><td class="num">${fmt(x.lhs,0)}</td><td>${x.s}</td><td class="num">${fmt(x.rhs,0)}</td><td>${x.u}</td><td class="num ${x.ok?'f0':'f1'}">${x.ok?0:1}</td></tr>`;});});
   t+=`<tr class="grp"><td colspan="7">Sum of flags</td><td class="num">${broken}</td></tr>`;$('tCon').innerHTML=t;
 }
-const LIM={N:[1,2000],d:[1,36],km1:[1,300],fleet:[1,1000],cv:[0,100],uMax:[50,100],shS:[0,100],shL:[0,100],su:[0,60],B:[0,60],OT:[50,99.9],shH:[1,24],Q:[1,60],kmb:[0,100],v:[5,120],un:[0,300],up:[0,30],ld:[0,300],fe:[1,100],ff:[1,100],EF:[0.1,10],sh:[1,3],wk:[1,53]};
+const LIM={lng:[0,100],N:[1,2000],d:[1,60],km1:[1,300],fleet:[1,1000],cv:[0,100],uMax:[50,100],shS:[0,100],shL:[0,100],su:[0,60],B:[0,60],OT:[50,99.9],shH:[1,24],Q:[1,60],kmb:[0,100],v:[5,120],un:[0,300],up:[0,30],ld:[0,300],fe:[1,100],ff:[1,100],EF:[0.1,10],sh:[1,3],wk:[1,53]};
 const FACT0=[...FACT];
 function renderParams(){
   const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':'Assumption'}</span>`;
@@ -780,7 +779,8 @@ function doBest(){const b=best();alphas=b.map(z=>z.a);mode='best';render();
 $('alpha').addEventListener('input',e=>{animCharts=false;alphas=DAYS.map(()=>e.target.value/100);mode='custom';render();$('bestNote').textContent='Your own share. Press "Find the best plan" to optimise.';});
 $('buf').addEventListener('input',e=>{animCharts=false;P.B=+e.target.value;renderParams();doBest();});
 $('bBest').addEventListener('click',()=>{animCharts=true;doBest();});
-$('bReset').addEventListener('click',()=>{animCharts=true;DS={...DS0};resetP();FACT0.forEach((x,i)=>FACT[i]=x);renderParams();doBest();});
+$('bReset').addEventListener('click',()=>{animCharts=true;DS={...DS0};resetP();fuel='diesel';FACT0.forEach((x,i)=>FACT[i]=x);renderParams();doBest();});
+document.querySelectorAll('#fuelSeg button').forEach(b=>b.addEventListener('click',()=>{animCharts=true;fuel=b.dataset.f;doBest();}));
 document.querySelectorAll('#ruleSeg button').forEach(b=>b.addEventListener('click',()=>{animCharts=true;P.cv=+b.dataset.s;renderParams();doBest();}));
 document.addEventListener('click',e=>{const t=e.target.closest('[data-pd]');if(t){pDay=+t.dataset.pd;pencil();}});
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));hideTip();animCharts=true;render();}));
