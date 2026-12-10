@@ -128,7 +128,7 @@ footer a{color:#9cc4ff}
   <div class="nav" id="nav"><button data-v="ov" class="on">Overview</button><button data-v="plan">Plan per day</button><button data-v="constraints">Constraints</button><button data-v="set">Settings</button></div>
   <div class="right">
     <button class="pill dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button>
-    <div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M3 20h12"/><path d="M6 8h6"/><path d="M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span>Management rule <div class="seg" id="ruleSeg"><button data-s="20" class="on">2 · 20%</button><button data-s="30">3 · 30%</button><button data-s="40">4 · 40%</button></div></div>
+    <div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M3 20h12"/><path d="M6 8h6"/><path d="M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span>Management rule <div class="seg" id="ruleSeg"><button data-s="20" class="on">20%</button><button data-s="30">30%</button><button data-s="40">40%</button></div></div>
     <div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span>Minden-Hannover</div>
   </div>
 </div>
@@ -217,7 +217,7 @@ footer a{color:#9cc4ff}
     <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
       <li><b style="color:var(--ink)">Every pallet delivered:</b> x + y = demand, every day. No store goes short.</li>
       <li><b style="color:var(--ink)">Driver hours:</b> hours per pallet × pallets ≤ trucks with a driver × 2 shifts × 9 h (EU 561/2006). A 2-stop trip takes longer per trip but carries two stores, so it needs fewer hours per pallet. More 1-stop trips = more hours.</li>
-      <li><b style="color:var(--ink)">Management rule:</b> x ≥ <b class="sTxt">20</b>% × demand. Because of more traffic, earlier store closing and fear of stockouts, management wants a minimum share on 1-stop trips, which arrive earlier and more reliably. 2 = 20%, 3 = 30%, 4 = 40%.</li>
+      <li><b style="color:var(--ink)">Management rule:</b> x ≥ <b class="sTxt">20</b>% × demand. Because of more traffic, earlier store closing and fear of stockouts, management wants a minimum share on 1-stop trips, which arrive earlier and more reliably. The rule is tested at 20%, 30% and 40%.</li>
     </ol>
     <p class="mini" style="margin-top:10px"><b style="color:var(--ink)">How they compete:</b> CO₂ pushes pallets onto 2-stop trips, the management rule pushes them back onto 1-stop trips, and driver hours cap how many 1-stop trips the drivers can do. In a driver shortage the rule and the hours collide and there is no plan without extra shifts.</p></div>
   <div class="glass"><h3>How to measure them in real life</h3>
@@ -257,7 +257,7 @@ const DEF={
  d:{v:14.5,l:'Pallets per store per day (average)',u:'pallets',t:'e',n:'8,500 pallets a day ÷ 585 stores (EDEKA, Lauenau)'},
  km1:{v:45,l:'Distance DC → store (one way, average)',u:'km',t:'a',n:'EDEKA tours are 150–300 km a day; 45 km out and back fits that'},
  fleet:{v:193,l:'Trucks at Lauenau',u:'trucks',t:'e',n:'EDEKA Minden-Hannover: 193 trucks at Lauenau'},
- s:{v:20,l:'Constraint 3: management minimum on 1-stop trips',u:'%',t:'a',n:'Management choice: 2 = 20% (some traffic variability), 3 = 30%, 4 = 40% (more traffic, earlier closing)'},
+ s:{v:20,l:'Constraint 3: management minimum on 1-stop trips',u:'%',t:'a',n:'Management choice: 20% (some traffic variability), 30%, 40% (more traffic, earlier closing)'},
  shH:{v:9,l:'Constraint 2: hours per driver shift',u:'h',t:'s',n:'EU 561/2006: max 9 h driving per day'},
  Q:{v:36,l:'Truck + trailer size',u:'pallets',t:'a',n:'EDEKA runs truck + trailer; estimate 18 + 18 pallet places'},
  kmb:{v:10,l:'Extra km between the 2 stores of a 2-stop trip',u:'km',t:'a',n:'Neighbouring towns'},
@@ -518,7 +518,7 @@ function bars(id,data,opts){
 /* ---------- render ---------- */
 
 /* ---------- render ---------- */
-const SCN_NAMES={20:'2',30:'3',40:'4'};
+const SCN_NAMES={};
 function noRule(){return plan(fill(best(0),0));}
 function disBanner(pl){
   $('bDis').classList.toggle('on',DS.on); $('bDis').textContent=DS.on?'Disruption ON':'Disruption switch';
