@@ -41,9 +41,9 @@ h1{font-family:Sora;font-weight:400;font-size:56px;margin:8px 0 0;display:flex;a
 .glass{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .cards{display:grid;grid-template-columns:340px 300px;gap:16px}
 .lab{color:#C8D2DE;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-.big{font-family:Sora;font-weight:400;font-size:64px;line-height:1.05;margin:10px 0 4px;display:flex;align-items:baseline;gap:8px}
+.big{font-family:Sora;font-weight:400;font-size:64px;line-height:1.05;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
 .big small{font-size:20px;color:var(--mut);font-family:Inter}
-.delta{font:600 12px Inter;padding:4px 10px;border-radius:99px;background:rgba(74,222,128,.14);color:var(--good)}
+.delta{white-space:nowrap;align-self:center;font:600 12px Inter;padding:4px 10px;border-radius:99px;background:rgba(74,222,128,.14);color:var(--good)}
 .delta.up{background:rgba(255,107,107,.14);color:var(--bad)}
 .mini{font-size:12.5px;color:var(--mut)}
 .slider{margin-top:14px}
@@ -141,10 +141,10 @@ footer a{color:#9cc4ff}
     <h1>Lauenau DC <span class="live"><span class="dot"></span><span id="planName">Today's plan</span></span></h1>
     <div class="disbox" id="disBox" hidden>
       <div class="dh"><b>Disruption</b><span class="mini">Set what is happening today. The plan re-optimises.</span></div>
-      <label><span>Drivers unavailable <i>strike, sickness</i></span><input type="range" id="dDrv" min="0" max="50" step="5"><b id="dDrvV"></b></label>
+      <label><span>More stores with strict delivery windows <i>new noise rule, store opening hours</i></span><input type="range" id="dTw" min="0" max="30" step="5"><b id="dTwV"></b></label>
       <label><span>Extra demand <i>holidays, heat wave</i></span><input type="range" id="dDem" min="0" max="40" step="5"><b id="dDemV"></b></label>
       <label><span>Longer route per tour <i>road closure, detour</i></span><input type="range" id="dKm" min="0" max="40" step="5"><b id="dKmV"></b></label>
-      <div class="presets"><span class="mini">Quick picks:</span><button data-p="strike">Strike (20% drivers)</button><button data-p="flu">Flu wave (10% drivers)</button><button data-p="peak">Holiday peak (+20%)</button><button data-p="road">Road closure (+15 km)</button></div>
+      <div class="presets"><span class="mini">Quick picks:</span><button data-p="windows">Stricter windows (+15 pts)</button><button data-p="peak">Holiday peak (+20%)</button><button data-p="road">Road closure (+15 km)</button><button data-p="bad">All three, smaller</button></div>
       <div id="disOut" class="dout"></div>
     </div>
     <div class="subt" id="heroSub">600 stores · 8,700 pallets a day · Mon–Sat · EDEKA Minden-Hannover</div>
@@ -160,8 +160,8 @@ footer a{color:#9cc4ff}
         </div>
       </div>
       <div class="glass">
-        <div class="lab">Trucks needed <span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg></span></div>
-        <div class="big"><span id="kTr">0</span><small>trucks</small></div>
+        <div class="lab">Trips per week <span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg></span></div>
+        <div class="big"><span id="kTr">0</span><small>trips</small> <span class="delta" id="kTrD">–</span></div>
         <div class="mini" id="kTrs">–</div>
         <div class="list" id="dayList"></div>
       </div>
@@ -286,8 +286,9 @@ let alphas=DAYS.map(()=>P.a0/100), fuel='diesel';
 const $=id=>document.getElementById(id);
 const fmt=(x,d=0)=>x.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
 
-const DS0={on:false,drv:20,dem:0,km:0}; let DS={...DS0};
-const effFleet=()=>P.fleet*(DS.on?1-DS.drv/100:1);
+const DS0={on:false,tw:15,dem:0,km:0}; let DS={...DS0};
+const effFleet=()=>P.fleet;
+const TW=()=>Math.min(100,P.tw+(DS.on?DS.tw:0));
 const KM1=()=>P.km1+(DS.on?DS.km:0);
 const FA=i=>FACT[i]*(DS.on?1+DS.dem/100:1);
 function consts(){
@@ -326,7 +327,7 @@ function checks(rows){
     const maxLoad=Math.max(r.x>0?P.uF:0, r.y>0?r.lL*100:0);
     out.push({k:2,day:DAYS[i],lhs:maxLoad,s:'≤',rhs:P.uMax,ok:maxLoad<=P.uMax+1e-9,u:'% full'});
     out.push({k:3,day:DAYS[i],lhs:r.hrs,s:'≤',rhs:r.cap,ok:r.hrs<=r.cap+1e-9,u:'tour hours'});
-    const w=P.tw/100, l4=w*r.x-(1-w)*r.y; out.push({k:4,day:DAYS[i],lhs:l4,s:'≤',rhs:0,ok:l4<=1e-6,u:'pallets'});
+    const w=TW()/100, l4=w*r.x-(1-w)*r.y; out.push({k:4,day:DAYS[i],lhs:l4,s:'≤',rhs:0,ok:l4<=1e-6,u:'pallets'});
   });
   return out;
 }
@@ -342,7 +343,7 @@ function best(f){
     else if(h0>cap) hi=-1;
     if(P.uF>P.uMax) hi=Math.min(hi,0);
     if(P.d*fa/c.Q*100>P.uMax) lo=Math.max(lo,1);
-    hi=Math.min(hi,1-P.tw/100);
+    hi=Math.min(hi,1-TW()/100);
     lo=Math.max(0,lo); hi=Math.min(1,hi);
     if(hi<lo) return null;
     const r0=day(i,lo,f), r1=day(i,hi,f);
@@ -531,15 +532,16 @@ function bars(id,data,opts){
 function disBanner(pl){
   $('bDis').classList.toggle('on',DS.on); $('bDis').textContent=DS.on?'Disruption ON':'Disruption switch';
   const box=$('disBox'); box.hidden=!DS.on; if(!DS.on) return;
-  $('dDrv').value=DS.drv;$('dDem').value=DS.dem;$('dKm').value=DS.km;
-  $('dDrvV').textContent=DS.drv+'%';$('dDemV').textContent=(DS.dem>0?'+':'')+DS.dem+'%';$('dKmV').textContent='+'+DS.km+' km';
+  $('dTw').value=DS.tw;$('dDem').value=DS.dem;$('dKm').value=DS.km;
+  $('dTwV').textContent='+'+DS.tw+' pts';$('dDemV').textContent=(DS.dem>0?'+':'')+DS.dem+'%';$('dKmV').textContent='+'+DS.km+' km';
+  const c=consts(), T=q=>q.rows.reduce((s,r)=>s+r.nF+r.nL,0), K=q=>q.rows.reduce((s,r)=>s+r.nF*q.kmF+r.nL*q.kmL,0);
   const short=pl.rows.map((r,i)=>({d:DAYS[i],h:Math.max(0,r.hrs-r.cap)})).filter(x=>x.h>0.01);
   const shifts=short.reduce((s,x)=>s+Math.ceil(x.h/P.shH-1e-9),0);
-  const on=DS.on; DS.on=false; const nb=best(fuel), normal=plan(nb.map(v=>v??0.8),fuel); DS.on=on;
+  const on=DS.on; DS.on=false; const nb=best(fuel), normal=plan(nb.map(v=>v??0.8),fuel), cN=consts(); normal.kmF=cN.kmF;normal.kmL=cN.kmL; DS.on=on; pl.kmF=c.kmF;pl.kmL=c.kmL;
   const dCO2=pl.co2-normal.co2;
-  $('disOut').innerHTML=(short.length?`<span style="color:var(--bad)"><b>Not enough driver time</b> on ${short.map(x=>x.d+' ('+fmt(x.h,0)+' h short)').join(', ')}.</span> Even with as many full trucks as the time windows allow, the planner must <b>add ${shifts} extra driver shifts</b> (overtime, agency drivers or drivers from another EDEKA site) or move about <b>${fmt(short.reduce((s,x)=>s+x.h,0)/0.15,0)} pallets</b> to quieter days.`
-   :`<span style="color:#4ADE80"><b>The plan still fits.</b></span> ${Math.floor(effFleet()+1e-9)-pl.trucks} trucks to spare on the busiest day.`)+
-   ` CO₂ this week: <b>${fmt(pl.co2,1)} t</b> (${dCO2>=0?'+':''}${fmt(dCO2,1)} t vs a normal week).`;
+  $('disOut').innerHTML=(short.length?`<span style="color:var(--bad)"><b>Not enough driver time</b> on ${short.map(x=>x.d+' ('+fmt(x.h,0)+' h short)').join(', ')}.</span> Hand this to step 2 (Driver Planner): about <b>${shifts} extra driver shifts</b> are needed, or move pallets to quieter days.`
+   :`<span style="color:#4ADE80"><b>The plan still fits</b></span> in the driver time (${P.fleet-pl.trucks} trucks to spare on the busiest day).`)+
+   ` This week: <b>${fmt(T(pl),0)} trips</b> (${T(pl)-T(normal)>=0?'+':''}${fmt(T(pl)-T(normal),0)}), <b>${fmt(K(pl),0)} km</b> (${K(pl)-K(normal)>=0?'+':''}${fmt(K(pl)-K(normal),0)}) and <b>${fmt(pl.co2,1)} t CO₂</b> (${dCO2>=0?'+':''}${fmt(dCO2,1)} t) vs a normal week. Best share on full trucks now: <b>${fmt(Math.min(...alphas)*100,0)}%</b>.`;
 }
 function render(){
   const c=consts(), pl=plan(alphas,fuel), base=plan(DAYS.map(()=>P.a0/100),'diesel');
@@ -552,12 +554,14 @@ function render(){
   tween('kCO2',pl.co2,1);
   $('kDelta').textContent=(save>=0?'▼ ':'▲ ')+fmt(Math.abs(save)*100,1)+'%';$('kDelta').className='delta'+(save<0?' up':'');
   $('kCO2s').textContent=`vs today (${fmt(base.co2,1)} t) · ${fmt(Math.abs(base.co2-pl.co2)*P.wk,0)} t a year ${save>=0?'saved':'extra'}`;
-  tween('kTr',pl.trucks,0);
-  const EF=Math.floor(effFleet()+1e-9);$('kTrs').textContent=`busiest day · ${EF-pl.trucks>=0?(EF-pl.trucks)+' of '+EF+' spare':(pl.trucks-EF)+' crews short'}${DS.on&&DS.drv>0?' (only '+EF+' of '+P.fleet+' crews available)':''} · today ${base.trucks}`;
+  const cc=consts(),trips=q=>q.rows.reduce((s,r)=>s+r.nF+r.nL,0),kms=q=>q.rows.reduce((s,r)=>s+r.nF*cc.kmF+r.nL*cc.kmL,0);
+  const tP=trips(pl),tB=trips(base),kP=kms(pl),kB=kms(base);
+  tween('kTr',tP,0);$('kTrD').textContent=(tP<=tB?'▼ ':'▲ ')+fmt(Math.abs(tB-tP),0);$('kTrD').className='delta'+(tP>tB?' up':'');
+  const EF=Math.floor(effFleet()+1e-9);$('kTrs').innerHTML=`<b style="color:var(--ink)">${fmt(kP,0)} km</b> a week (${kP<=kB?'−':'+'}${fmt(Math.abs(kB-kP),0)} km vs today ${fmt(kB,0)}) · fewer, fuller trips = less CO₂<br>${pl.trucks} trucks on the busiest day, ${EF-pl.trucks>=0?(EF-pl.trucks)+' of '+EF+' spare':(pl.trucks-EF)+' short'} · today ${base.trucks}`;
   const top=pl.rows.map((r,i)=>({d:DAYS[i],t:r.trucks,p:r.D})).sort((a,b)=>b.t-a.t).slice(0,3);
   $('dayList').innerHTML=top.map(t=>`<div class="r"><b>${t.d}</b><span style="color:var(--mut)">${fmt(t.p,0)} pallets</span><span class="v">${t.t} trucks</span></div>`).join('');
   const names=['No out-of-stock','Healthy load (safety check)','Driver time','Delivery time windows'];
-  const detail=[`${fmt(pl.rows[3].D,0)} pallets delivered (Thu)`,`fullest truck ${fmt(Math.max(P.uF*(avgA>0),...pl.rows.map(r=>r.lL*100)),0)}% of max ${P.uMax}%`,`${fmt(Math.max(...pl.rows.map(r=>r.hrs)),0)} of ${fmt(effFleet()*P.sh*P.shH,0)} tour hours`,`max ${fmt(100-P.tw,0)}% on full trucks · plan ${fmt(Math.max(...pl.rows.map(r=>r.x/r.D*100)),0)}%`];
+  const detail=[`${fmt(pl.rows[3].D,0)} pallets delivered (Thu)`,`fullest truck ${fmt(Math.max(P.uF*(avgA>0),...pl.rows.map(r=>r.lL*100)),0)}% of max ${P.uMax}%`,`${fmt(Math.max(...pl.rows.map(r=>r.hrs)),0)} of ${fmt(effFleet()*P.sh*P.shH,0)} tour hours`,`max ${fmt(100-TW(),0)}% on full trucks · plan ${fmt(Math.max(...pl.rows.map(r=>r.x/r.D*100)),0)}%`];
   $('freshInfo').innerHTML=`Info (not a constraint): food is on the truck ${fmt(Math.max(...pl.rows.map(r=>r.fresh)),0)} min on average · temperature-controlled trucks, max 2 stops per tour`;
   $('ruleList').innerHTML=[1,2,3,4].map(k=>{const ok=ch.filter(x=>x.k===k).every(x=>x.ok);return `<div class="r"><span class="st ${ok?'ok':'no'}">${ok?'OK':'Broken'}</span><span class="t">${k}. ${names[k-1]}</span><span class="n">${detail[k-1]}</span></div>`;}).join('');
   $('feasChip').textContent=broken?'Not feasible':'Feasible';$('feasChip').className='st '+(broken?'no':'ok');
@@ -616,14 +620,14 @@ function renderParams(){
   document.querySelectorAll('#tPar input,#tFix input[data-k]').forEach(inp=>inp.addEventListener('change',e=>{animCharts=false;const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=P[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['N','fleet','sh','wk'].includes(k))v=Math.round(v);e.target.value=v;P[k]=v;render();}));
 }
 $('alpha').addEventListener('input',e=>{animCharts=false;alphas=DAYS.map(()=>e.target.value/100);mode='custom';render();});
-$('bBest').addEventListener('click',()=>{animCharts=true;const b=best(fuel);if(b.some(v=>v===null)){alphas=b.map(v=>v??Math.max(0,Math.min(1,1-P.tw/100)));mode='custom';render();$('bestNote').textContent=DS.on?'Disruption: not enough driver time on some days. See the red box for what to do.':'No plan keeps all 4 constraints with these settings. Relax a constraint in Settings.';}else{alphas=b;mode='best';render();$('bestNote').textContent='Lowest CO₂ that keeps all 4 constraints on every day';}});
+$('bBest').addEventListener('click',()=>{animCharts=true;const b=best(fuel);if(b.some(v=>v===null)){alphas=b.map(v=>v??Math.max(0,Math.min(1,1-TW()/100)));mode='custom';render();$('bestNote').textContent=DS.on?'Disruption: not enough driver time on some days. See the red box for what to do.':'No plan keeps all 4 constraints with these settings. Relax a constraint in Settings.';}else{alphas=b;mode='best';render();$('bestNote').textContent='Lowest CO₂ that keeps all 4 constraints on every day';}});
 $('bToday').addEventListener('click',()=>{animCharts=true;alphas=DAYS.map(()=>P.a0/100);fuel='diesel';mode='today';document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='diesel'));render();});
 $('bReset').addEventListener('click',()=>{animCharts=true;DS={...DS0};resetP();FACT0.forEach((x,i)=>FACT[i]=x);alphas=DAYS.map(()=>START);mode='start';renderParams();render();});
 document.querySelectorAll('#fuelSeg button').forEach(b=>b.addEventListener('click',()=>{animCharts=true;fuel=b.dataset.f;document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x===b));render();}));
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));hideTip();animCharts=true;render();}));
 $('bDis').addEventListener('click',()=>{DS.on=!DS.on;$('bBest').click();});
-[['dDrv','drv'],['dDem','dem'],['dKm','km']].forEach(([id,k])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;animCharts=false;$('bBest').click();}));
-const PRE={strike:{drv:20,dem:0,km:0},flu:{drv:10,dem:0,km:0},peak:{drv:0,dem:20,km:0},road:{drv:0,dem:0,km:15}};
+[['dTw','tw'],['dDem','dem'],['dKm','km']].forEach(([id,k])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;animCharts=false;$('bBest').click();}));
+const PRE={windows:{tw:15,dem:0,km:0},peak:{tw:0,dem:20,km:0},road:{tw:0,dem:0,km:15},bad:{tw:10,dem:10,km:10}};
 document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{Object.assign(DS,PRE[b.dataset.p]);$('bBest').click();}));
 renderParams();render();
 </script>
