@@ -3,633 +3,314 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDEKA Truck Ops – CO₂ planner, Lauenau DC</title>
+<title>EDEKA Truck Ops – CO2 truck planner, Lauenau DC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#071422;--surf:rgba(10,24,42,.78);--surf2:rgba(16,34,58,.85);--line:rgba(140,180,230,.16);--ink:#EEF3FA;--mut:#929AA4;
---yel:#FFD500;--blue:#4C9BFF;--edeka:#0050AA;--warm:#F2B66D;--good:#4ADE80;--bad:#FF6B6B;}
-*{box-sizing:border-box}
-html{background:#071422}body{margin:0;background:radial-gradient(1200px 700px at 70% 20%,#12304f 0%,#0a1c31 45%,var(--bg) 100%) fixed;color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;font-size:14px}
-.disp{font-family:Sora,Inter,sans-serif}
-.app{max-width:1440px;margin:18px auto;padding:0 18px}
-.frame{border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,rgba(18,40,68,.55),rgba(7,20,34,.6));overflow:hidden;position:relative}
-/* top bar */
-.top{display:flex;align-items:center;gap:16px;padding:18px 22px;position:relative;z-index:3;flex-wrap:wrap}
+:root{--bg:#071422;--surf:rgba(10,24,42,.78);--line:rgba(140,180,230,.16);--ink:#EEF3FA;--mut:#929AA4;--soft:#C8D2DE;--yel:#FFD500;--blue:#4C9BFF;--good:#4ADE80;--bad:#FF6B6B;--S:#9CCBFF;--M:#4C9BFF}
+*{box-sizing:border-box}html{background:#071422}
+body{margin:0;background:radial-gradient(1200px 700px at 70% 10%,#12304f 0%,#0a1c31 45%,var(--bg) 100%) fixed;color:var(--ink);font-family:Inter,system-ui,Arial,sans-serif;font-size:14px}
+.app{max-width:1320px;margin:18px auto;padding:0 18px}
+.frame{border:1px solid var(--line);border-radius:28px;background:linear-gradient(180deg,rgba(18,40,68,.55),rgba(7,20,34,.6));overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:18px 22px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px}
-.bicon{width:46px;height:46px;border-radius:12px;background:var(--surf2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
-.bname{font-family:Sora;font-weight:700;font-size:20px;line-height:1}
-.bname span{color:var(--yel)}
+.bicon{width:46px;height:46px;border-radius:12px;background:rgba(16,34,58,.85);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.bname{font-family:Sora;font-weight:700;font-size:20px;line-height:1}.bname span{color:var(--yel)}
 .bsub{font-size:10.5px;letter-spacing:2.5px;color:var(--mut);margin-top:4px}
-.nav{display:flex;gap:4px;padding:5px;border:1px solid var(--line);border-radius:16px;background:rgba(7,20,34,.6);margin-left:40px}
-.nav button{background:none;border:0;color:#C8D2DE;font:500 14.5px Inter;padding:9px 20px;border-radius:12px;cursor:pointer}
-.nav button.on{background:rgba(255,213,0,.16);color:var(--yel);box-shadow:inset 0 0 0 1px rgba(255,213,0,.45)}
-.right{margin-left:auto;display:flex;gap:10px;align-items:center}
-.ic{display:block}.pill{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(7,20,34,.6);font-weight:600}
-.seg{display:inline-flex;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.05)}
-.seg button{border:0;background:none;color:var(--mut);font:600 13px Inter;padding:6px 12px;border-radius:9px;cursor:pointer}
-.seg button.on{background:var(--yel);color:#0B1A2C}
-/* hero */
-.hero{position:relative;min-height:720px}
-#scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.hero .content{position:relative;z-index:2;padding:6px 22px 22px;pointer-events:none}
-.hero .content *{pointer-events:auto}
-h1{font-family:Sora;font-weight:400;font-size:56px;margin:8px 0 0;display:flex;align-items:center;gap:16px}
-.live{font:600 13px Inter;background:rgba(7,20,34,.75);border:1px solid var(--line);padding:6px 12px;border-radius:99px;display:inline-flex;align-items:center;gap:7px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--yel);display:inline-block}
-.subt{color:#C8D2DE;font-size:16px;margin:6px 0 22px}
-.glass{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px 20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 10px 40px rgba(0,0,0,.35)}
-.cards{display:grid;grid-template-columns:340px 300px;gap:16px}
-.lab{color:#C8D2DE;font-size:14px;display:flex;justify-content:space-between;align-items:center}
-.big{font-family:Sora;font-weight:400;font-size:64px;line-height:1.05;margin:10px 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
-.big small{font-size:20px;color:var(--mut);font-family:Inter}
-.delta{white-space:nowrap;align-self:center;font:600 12px Inter;padding:4px 10px;border-radius:99px;background:rgba(74,222,128,.14);color:var(--good)}
-.delta.up{background:rgba(255,107,107,.14);color:var(--bad)}
+.right{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(7,20,34,.6);font-weight:600}
+.dis{border:1px solid rgba(255,107,107,.45);color:#FFB4B4;background:rgba(255,107,107,.08);padding:9px 14px;border-radius:12px;font:600 13px Inter;cursor:pointer}
+.dis.on{background:#FF6B6B;color:#1A0606;font-weight:700}
+.wrap{padding:0 22px 24px}
+h1{font-family:Sora;font-weight:400;font-size:44px;margin:4px 0 6px}
+.glass{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:18px 20px;backdrop-filter:blur(10px)}
+.g2{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-bottom:16px}
+.g2b{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+p.t{margin:4px 0;color:var(--soft);font-size:15px;line-height:1.5}p.t b{color:var(--ink)}
+h3{font-family:Sora;font-weight:600;font-size:16px;margin:0 0 6px}
+.hint{color:var(--mut);font-size:12.5px;margin:0 0 12px;line-height:1.45}
+.rule{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06)}.rule:last-child{border:0}
+.n1{flex:0 0 26px;height:26px;border-radius:50%;background:rgba(255,213,0,.15);color:var(--yel);font-weight:700;display:flex;align-items:center;justify-content:center}
+.rule b{display:block}.rule span{color:var(--mut);font-size:12.5px}
+.eq{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:#DCE6F2;background:rgba(255,255,255,.05);padding:3px 7px;border-radius:6px;display:inline-block;margin-top:3px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+.lab{color:var(--soft);font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.big{font-family:Sora;font-size:42px;line-height:1.05;margin:8px 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}.big small{font-size:16px;color:var(--mut);font-family:Inter}
+.delta{white-space:nowrap;font:600 12px Inter;padding:3px 9px;border-radius:99px;background:rgba(74,222,128,.14);color:var(--good)}.delta.up{background:rgba(255,107,107,.14);color:var(--bad)}
 .mini{font-size:12.5px;color:var(--mut)}
-.slider{margin-top:14px}
+.pick{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:10px 0}
+.opts{display:flex;gap:6px;flex-wrap:wrap}
+.opts button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);padding:8px 13px;border-radius:10px;font:600 13px Inter;cursor:pointer;min-width:44px}
+.opts button.on{background:rgba(255,213,0,.16);color:var(--yel);border-color:rgba(255,213,0,.5)}
+.opts button.bad{text-decoration:line-through;opacity:.55}
+.cta{padding:13px 18px;border:0;border-radius:14px;background:var(--yel);color:#0B1A2C;font:700 15px Inter;cursor:pointer}
+.status{margin-top:12px;font-size:13.5px;line-height:1.5;color:var(--soft)}.status b.ok{color:var(--good)}.status b.no{color:var(--bad)}
 input[type=range]{width:100%;accent-color:var(--yel)}
-.ends{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
-.list{margin-top:8px}
-.list .r{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
-.list .r b{font-weight:700} .list .r .v{color:var(--blue);font-weight:700}
-/* route card */
-.route{position:absolute;right:26px;top:6px;width:380px;z-index:2}
-.rhead{display:flex;justify-content:space-between;align-items:center;color:#C8D2DE}
-.chip{font:700 12.5px Inter;padding:5px 12px;border-radius:99px;background:var(--yel);color:#0B1A2C}
-.chip.bad{background:var(--bad);color:#fff}
-.codes{display:flex;align-items:center;justify-content:space-between;margin:14px 0 2px}
-.codes .c{font-family:Sora;font-size:40px;font-weight:400}
-.codes .ln{flex:1;margin:0 10px;border-top:2px dashed rgba(255,213,0,.5);position:relative;height:0}
-.codes .ln svg{position:absolute;left:50%;top:-12px;transform:translateX(-50%)}
-.cap{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
-.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;display:flex;margin:8px 0}
-.bar div{height:100%}
-.cta{width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:var(--yel);color:#0B1A2C;font:700 16px Inter;cursor:pointer}
-.cta:hover{filter:brightness(1.05)}
-.ghost{width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:none;color:#C8D2DE;font:600 14px Inter;cursor:pointer}
-.tag{position:absolute;z-index:2;display:flex;align-items:center;gap:8px;background:rgba(7,20,34,.82);border:1px solid var(--line);padding:8px 14px;border-radius:99px;font-weight:600;font-size:13.5px;white-space:nowrap}
-.tag i{font-style:normal;color:var(--mut);font-weight:500}
-/* lower */
-.lower{padding:0 22px 26px;position:relative;z-index:2}
-.grid{display:grid;gap:16px}
-.g3{grid-template-columns:1.4fr 1fr 1fr}.g2{grid-template-columns:1fr 1fr}
-h3{font-family:Sora;font-weight:600;font-size:16px;margin:0 0 4px}
-.hint{color:var(--mut);font-size:12.5px;margin:0 0 10px}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-bottom:4px;flex-wrap:wrap}
-.sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.rules .r,.constraints .r{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-.st{font:700 11.5px Inter;padding:3px 9px;border-radius:99px;min-width:46px;text-align:center}
-.st.ok{background:rgba(74,222,128,.15);color:var(--good)} .st.no{background:rgba(255,107,107,.15);color:var(--bad)}
-.rules .r .t,.constraints .r .t{flex:1} .rules .r .n,.constraints .r .n{color:var(--mut);font-size:12.5px;text-align:right}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
-th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-tr.grp td{color:var(--yel);font-weight:700;background:rgba(255,213,0,.05)}
-td input{width:78px;padding:5px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);text-align:right;font:500 13px Inter}
+th,td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.4px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.best td{background:rgba(255,213,0,.08);color:var(--yel);font-weight:700}
+tr.cur td{outline:1px solid rgba(76,155,255,.5)}
+tr.x td{color:#7d8794}
+tr.tot td{font-weight:700;border-top:1px solid rgba(255,255,255,.2)}
 .f0{color:var(--good);font-weight:800}.f1{color:var(--bad);font-weight:800}
-.src{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:700}
-.src.e{background:var(--yel);color:#0B1A2C}.src.s{background:rgba(76,155,255,.2);color:var(--blue)}.src.a{background:rgba(255,255,255,.1);color:#C8D2DE}
-.view{display:none}.view.on{display:block}
-.pagehead{padding:8px 22px 4px}
-.pagehead h2{font-family:Sora;font-weight:400;font-size:40px;margin:6px 0}
-.store{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.store .b{border:1px solid var(--line);border-radius:14px;padding:12px}
-.tk{display:flex;gap:2px;margin:8px 0}.tk span{flex:1;height:14px;border-radius:2px;background:rgba(255,255,255,.08)}
-.tip{position:fixed;pointer-events:none;background:#EEF3FA;color:#0B1A2C;padding:7px 10px;border-radius:8px;font-size:12.5px;display:none;z-index:20;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.disbox{display:none;margin-bottom:16px;border-color:rgba(255,107,107,.45);background:rgba(60,14,20,.55)}.disbox.on{display:block}
+.disrow{display:grid;grid-template-columns:220px 1fr 70px;gap:12px;align-items:center;margin:8px 0}.disrow .v{text-align:right;font-weight:700;color:#FFB4B4}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.presets button{border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#FFD0D0;padding:6px 11px;border-radius:99px;font:600 12px Inter;cursor:pointer}
+.meter{height:12px;border-radius:99px;background:rgba(255,255,255,.08);position:relative;margin:8px 0 4px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--blue)}
+.src{font-size:10.5px;padding:2px 7px;border-radius:99px;font-weight:700;white-space:nowrap}
+.src.e{background:var(--yel);color:#0B1A2C}.src.s{background:rgba(76,155,255,.2);color:var(--blue)}.src.d{background:rgba(255,255,255,.1);color:#C8D2DE}
+.settings td input{width:80px;padding:5px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);text-align:right;font:500 13px Inter}
 details summary{cursor:pointer;font-weight:600;color:var(--yel);padding:6px 0}
-footer{color:var(--mut);font-size:11.5px;padding:14px 22px 22px}
-footer a{color:#9cc4ff}
-.btn2{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);padding:9px 14px;border-radius:10px;font:600 13px Inter;cursor:pointer}
-@media(max-width:1100px){.route{position:relative;right:auto;top:auto;width:auto;margin:16px 0}.g3,.g2{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.tag{display:none}.hero{min-height:0}#scene{opacity:.35}.nav{margin-left:0}}
-@media(max-width:640px){.cards{grid-template-columns:1fr}h1{font-size:40px}.big{font-size:48px}}
-
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
-@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
-.view.on .glass{animation:fadeUp .55s cubic-bezier(.2,.8,.2,1) both}
-.view.on .glass:nth-of-type(2){animation-delay:.06s}.view.on .glass:nth-of-type(3){animation-delay:.12s}.view.on .glass:nth-of-type(4){animation-delay:.18s}
-.anim .grow{transform-box:fill-box;transform-origin:50% 100%;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
-.anim .drawn{animation:draw 1.1s ease-out both}
-#bF,#bL{transition:width .6s cubic-bezier(.2,.8,.2,1)}
-.popv{display:inline-block;animation:pop .45s ease-out}
-.tag{transition:opacity .3s}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(max-width:760px){.top{gap:10px;padding:14px}.nav{margin-left:0;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav button{white-space:nowrap;flex:0 0 auto;padding:8px 14px}.pill{white-space:nowrap}.pill .seg button{white-space:nowrap}}
-.pill.dis{cursor:pointer;border:1px solid rgba(255,107,107,.45);color:#FFB4B4;background:rgba(255,107,107,.08);font:inherit;font-size:13px}.pill.dis.on{background:#FF6B6B;color:#1A0606;font-weight:700}.disbox{margin:8px 0 12px;padding:12px 16px;border-radius:14px;background:rgba(40,12,16,.72);border:1px solid rgba(255,107,107,.45);font-size:13.5px;line-height:1.5;max-width:656px;position:relative;z-index:2}.disbox[hidden]{display:none}.disbox .dh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.disbox label{display:grid;grid-template-columns:minmax(150px,1.2fr) 1.4fr 64px;gap:10px;align-items:center;margin:4px 0}.disbox label i{display:block;font-style:normal;color:var(--mut);font-size:12px}.disbox label b{text-align:right;color:#FFB4B4}.disbox input[type=range]{width:100%;accent-color:#FF6B6B}.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.presets button{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#FFD6D6;cursor:pointer}.dout{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,107,107,.25)}@media(max-width:600px){.disbox label{grid-template-columns:1fr 60px}.disbox label input{grid-column:1/3;grid-row:2}}
+footer{color:var(--mut);font-size:11.5px;padding:4px 22px 22px}
+@media(max-width:1000px){.g2,.g2b{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.kpis{grid-template-columns:1fr}h1{font-size:32px}.pick{grid-template-columns:1fr}.disrow{grid-template-columns:1fr 70px}.disrow input{grid-column:1/3}.right{margin-left:0}}
+</style>
+<style>
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button,.scn button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--soft);padding:8px 13px;border-radius:10px;font:600 13px Inter;cursor:pointer}
+.days button.on,.scn button.on{background:rgba(255,213,0,.16);color:var(--yel);border-color:rgba(255,213,0,.5)}
+.scn{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.scn button{text-align:left;padding:10px 14px}.scn button small{display:block;font-weight:500;color:var(--mut);font-size:11.5px;margin-top:2px}
+.ctl{display:grid;grid-template-columns:200px 1fr 70px;gap:12px;align-items:center;margin:10px 0}.ctl .v{text-align:right;font-weight:700;color:var(--yel)}
+#chart{width:100%;height:auto;display:block}
+.tip{position:absolute;pointer-events:none;background:#0E2238;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px;display:none;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--soft);margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.split{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:10px 0 4px;gap:2px}.split i{display:block}
+@media(max-width:560px){.ctl{grid-template-columns:1fr 70px}.ctl input{grid-column:1/3}}
 </style>
 </head>
 <body>
 <div class="app"><div class="frame">
 <div class="top">
-  <div class="brand"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div>
-    <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">TRUCK OPS · CO₂ PLANNER</div></div></div>
-  <div class="nav" id="nav"><button data-v="ov" class="on">Overview</button><button data-v="plan">Plan per day</button><button data-v="constraints">Constraints</button><button data-v="set">Settings</button></div>
-  <div class="right">
-    <button class="pill dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button>
-    <div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v15"/><path d="M3 20h12"/><path d="M6 8h6"/><path d="M14 9h2l2 2v6a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span>Fuel <div class="seg" id="fuelSeg"><button data-f="diesel" class="on">Diesel</button><button data-f="lng">Bio-LNG</button></div></div>
-    <div class="pill"><span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg></span>Minden-Hannover</div>
+  <div class="brand"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 6h13v10H1zM14 10h4l3 3v3h-7"/><circle cx="5" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></div>
+  <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">TRUCK OPS · STEP 1 · CO₂ TRUCK PLANNER</div></div></div>
+  <div class="right"><button class="dis" id="bDis">Disruption</button><div class="pill">Lauenau DC → 600 stores · 193 trucks</div></div>
+</div>
+<div class="wrap">
+<h1>1-stop or 2-stop trips: which plan has the least CO₂?</h1>
+
+<div class="g2">
+  <div class="glass">
+    <h3>What we are trying to achieve</h3>
+    <p class="t"><b>Goal:</b> deliver every pallet a store needs today with the <b>least CO₂</b>.</p>
+    <p class="t"><b>Two ways to send a pallet:</b></p>
+    <p class="t">• <b>x = 1-stop trip</b> (part-full truck, straight to one store). Short and safe: it arrives early, but the truck drives half empty, so more CO₂ per pallet.</p>
+    <p class="t">• <b>y = 2-stop trip</b> (two stores share one truck). Less CO₂ per pallet, but the second store gets its goods later, so traffic or early closing can cause empty shelves.</p>
+    <p class="t"><b>Management rule:</b> because of more traffic, earlier closing and fear of stockouts, management sets a minimum share of pallets on 1-stop trips. The planner tests 20%, 30% and 40%.</p>
+  </div>
+  <div class="glass">
+    <h3>The equations (one day)</h3>
+    <div class="rule"><div class="n1">◎</div><div><b>Objective: minimise CO₂</b><span>kg CO₂ per pallet on each trip type × pallets</span><br>
+      <span class="eq">min CO₂ = <span id="eEx"></span> · x + <span id="eEy"></span> · y</span></div></div>
+    <div class="rule"><div class="n1">1</div><div><b>Every pallet is delivered today</b><span>Demand must be met, no pallet left behind.</span><br>
+      <span class="eq">x + y = <span id="eD"></span> pallets</span></div></div>
+    <div class="rule"><div class="n1">2</div><div><b>Driver hours</b><span>Hours per pallet on each trip type × pallets ≤ driver hours on duty.</span><br>
+      <span class="eq"><span id="eHx"></span> · x + <span id="eHy"></span> · y ≤ <span id="eH"></span> h</span></div></div>
+    <div class="rule"><div class="n1">3</div><div><b>Management rule: minimum 1-stop share</b><span>Protects stores from late deliveries and stockouts.</span><br>
+      <span class="eq">x ≥ <span id="eS"></span> × <span id="eD2"></span> = <span id="eL"></span> pallets</span></div></div>
   </div>
 </div>
 
-<!-- OVERVIEW -->
-<div class="view on" id="v-ov">
-<div class="hero">
-  <svg id="scene" preserveAspectRatio="xMaxYMax slice"></svg>
-  <div class="content">
-    <h1>Lauenau DC <span class="live"><span class="dot"></span><span id="planName">Today's plan</span></span></h1>
-    <div class="disbox" id="disBox" hidden>
-      <div class="dh"><b>Disruption</b><span class="mini">Set what is happening today. The plan re-optimises.</span></div>
-      <label><span>More stores with strict delivery windows <i>new noise rule, store opening hours</i></span><input type="range" id="dTw" min="0" max="30" step="5"><b id="dTwV"></b></label>
-      <label><span>Extra demand <i>holidays, heat wave</i></span><input type="range" id="dDem" min="0" max="40" step="5"><b id="dDemV"></b></label>
-      <label><span>Longer route per tour <i>road closure, detour</i></span><input type="range" id="dKm" min="0" max="40" step="5"><b id="dKmV"></b></label>
-      <div class="presets"><span class="mini">Quick picks:</span><button data-p="windows">Stricter windows (+15 pts)</button><button data-p="peak">Holiday peak (+20%)</button><button data-p="road">Road closure (+15 km)</button><button data-p="bad">All three, smaller</button></div>
-      <div id="disOut" class="dout"></div>
-    </div>
-    <div class="subt" id="heroSub">600 stores · 8,700 pallets a day · Mon–Sat · EDEKA Minden-Hannover</div>
-    <div class="cards">
-      <div class="glass">
-        <div class="lab">CO₂ per week <span style="color:var(--mut)" title="hub + store deliveries"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15a8 8 0 1 1 16 0"/><path d="M12 15l4-5"/><circle cx="12" cy="15" r="1"/></svg></span></div>
-        <div class="big"><span id="kCO2">0</span><small>t</small> <span class="delta" id="kDelta">–</span></div>
-        <div class="mini" id="kCO2s">–</div>
-        <div class="slider">
-          <div class="lab" style="font-size:13px"><span>Share on <b style="color:var(--yel)">full trucks</b> (α)</span><b id="aRead" style="color:var(--yel)">50%</b></div>
-          <input type="range" min="0" max="100" value="50" id="alpha" aria-label="Share of pallets on full trucks">
-          <div class="ends"><span>0% · all part-full</span><span>100% · all full</span></div>
-        </div>
-      </div>
-      <div class="glass">
-        <div class="lab">Trips per week <span style="color:var(--mut)"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/></svg></span></div>
-        <div class="big"><span id="kTr">0</span><small>trips</small> <span class="delta" id="kTrD">–</span></div>
-        <div class="mini" id="kTrs">–</div>
-        <div class="list" id="dayList"></div>
-      </div>
-    </div>
-    <div class="glass constraints" style="width:656px;max-width:100%;margin-top:16px">
-      <div class="lab" style="margin-bottom:4px">The 4 constraints <span class="st ok" id="feasChip">Feasible</span></div>
-      <div id="ruleList"></div>
-      <div class="mini" id="freshInfo" style="margin-top:8px"></div>
-    </div>
-  </div>
-  <div class="glass route">
-    <div class="rhead"><span>Delivery chain</span><span class="chip" id="routeChip">Today</span></div>
-    <div class="codes"><span class="c">HAM</span><span class="ln"></span><span class="c">LAU</span><span class="ln"></span><span class="c" id="nStores">600</span></div>
-    <div class="cap"><span>Fruit hub · <b id="kmH">170</b> km</span><span>Distribution centre</span><span>Stores · <b id="km1">45</b> km</span></div>
-    <div style="display:flex;justify-content:space-between;margin-top:16px"><span><b id="palDay">8,700</b> <span style="color:var(--mut)">pallets a day</span></span><span style="color:var(--yel);font-weight:700" id="splitTxt">FTL 50% · LTL 50%</span></div>
-    <div class="bar"><div id="bF" style="background:var(--blue);width:50%"></div><div id="bL" style="background:var(--yel);width:50%"></div></div>
-    <div class="cap"><span><span class="sw" style="background:var(--blue)"></span>Full truck: 2 stores, 85% full</span><span><span class="sw" style="background:var(--yel)"></span>Part-full: 1 store</span></div>
+<div class="glass disbox" id="disBox">
+  <h3>Disruption: set what is happening, the plan re-optimises</h3>
+  <div class="disrow"><div>Drivers out<br><span class="mini">sickness, strike</span></div><input type="range" id="dOut" min="0" max="70" step="5"><div class="v" id="vOut"></div></div>
+  <div class="disrow"><div>Slower traffic<br><span class="mini">jams, roadworks, weather</span></div><input type="range" id="dTr" min="0" max="40" step="5"><div class="v" id="vTr"></div></div>
+  <div class="disrow"><div>Extra demand<br><span class="mini">holiday peak</span></div><input type="range" id="dDem" min="0" max="40" step="5"><div class="v" id="vDem"></div></div>
+  <div class="presets"><span class="mini">Quick picks:</span><button data-p="flu">Flu wave (15% drivers out)</button><button data-p="jam">Heavy traffic (25% slower)</button><button data-p="xmas">Christmas peak (+25%)</button><button data-p="strike">Strike (50% drivers out)</button><button data-p="off">Clear</button></div>
+</div>
+
+<div class="kpis">
+  <div class="glass"><div class="lab">CO₂ today<span class="delta" id="kCD"></span></div><div class="big"><span id="kC"></span><small>t</small></div><div class="mini" id="kCs"></div></div>
+  <div class="glass"><div class="lab">Pallets: 1-stop vs 2-stop</div><div class="big"><span id="kX"></span><small>% 1-stop</small></div>
+    <div class="split"><i id="sX" style="background:var(--yel)"></i><i id="sY" style="background:var(--blue)"></i></div><div class="mini" id="kXs"></div></div>
+  <div class="glass"><div class="lab">Driver hours<span class="delta" id="kHD"></span></div><div class="big"><span id="kH"></span><small>h</small></div>
+    <div class="meter"><i id="kHm"></i></div><div class="mini" id="kHs"></div></div>
+  <div class="glass"><div class="lab">Price of the management rule</div><div class="big"><span id="kP"></span><small>t CO₂ per +10 points</small></div><div class="mini" id="kPs"></div></div>
+</div>
+
+<div class="g2b">
+  <div class="glass">
+    <h3>Make the plan</h3>
+    <p class="hint">Pick the day and the management rule. The optimiser then finds the split with the least CO₂ that keeps all three rules.</p>
+    <div class="mini" style="margin-bottom:6px">Day (Saturday is the busiest)</div>
+    <div class="days" id="days"></div>
+    <div class="mini" style="margin:14px 0 2px">Management rule: minimum share on 1-stop trips</div>
+    <div class="scn" id="scn"></div>
+    <div class="ctl"><div>Own minimum share<br><span class="mini">any value</span></div><input type="range" id="sSl" min="0" max="100" step="5"><div class="v" id="sV"></div></div>
+    <div class="ctl"><div>Try your own split<br><span class="mini">% of pallets on 1-stop trips</span></div><input type="range" id="xSl" min="0" max="100" step="1"><div class="v" id="xV"></div></div>
     <button class="cta" id="bBest">Find the best plan</button>
-    <button class="ghost" id="bToday">Back to today</button>
-    <div class="mini" id="bestNote" style="margin-top:8px;text-align:center">Lowest CO₂ that keeps all 4 constraints</div>
+    <div class="status" id="status"></div>
+  </div>
+  <div class="glass" style="position:relative">
+    <h3>Where the best plan sits</h3>
+    <p class="hint">CO₂ rises with every pallet moved to a 1-stop trip. The management rule blocks the left side, driver hours block the right side. The best plan is the lowest point that is still allowed.</p>
+    <svg id="chart" viewBox="0 0 560 300"></svg><div class="tip" id="tip"></div>
+    <div class="legend"><span><i style="background:var(--yel)"></i>CO₂ per day</span><span><i style="background:rgba(255,107,107,.35)"></i>not allowed</span><span><i style="background:#fff;border-radius:50%"></i>your plan</span></div>
   </div>
 </div>
-<div class="lower">
-  <div class="grid g3">
-    <div class="glass"><h3>CO₂ per week for every α</h3><p class="hint">Green zone = all 4 constraints OK. Hover to read values.</p>
-      <div class="legend"><span><span class="sw" style="background:var(--yel)"></span>CO₂ per week</span><span>● your plan</span><span>◆ today</span></div><div id="ch1"></div></div>
-    <div class="glass"><h3>Truck tours per day</h3><p class="hint">Friday and Saturday are busier.</p>
-      <div class="legend"><span><span class="sw" style="background:var(--blue)"></span>Full (FTL)</span><span><span class="sw" style="background:var(--yel)"></span>Part-full (LTL)</span></div><div id="ch2"></div></div>
-    <div class="glass"><h3>Trucks needed vs fleet</h3><p class="hint">Gap to the red line = spare trucks for peaks.</p>
-      <div class="legend"><span><span class="sw" style="background:var(--blue)"></span>Trucks needed</span><span><span class="sw" style="background:var(--bad)"></span>Fleet</span></div><div id="ch3"></div></div>
+
+<div class="g2b">
+  <div class="glass">
+    <h3>Check the rules (Solver style)</h3>
+    <p class="hint">Left side, sign, right side. 0 = rule kept, 1 = rule broken. All zeros = feasible.</p>
+    <table id="cons"></table>
+  </div>
+  <div class="glass">
+    <h3>Management scenarios side by side</h3>
+    <p class="hint">Same day, same disruption. Shows what each stricter rule costs in CO₂ and driver hours.</p>
+    <table id="scen"></table>
   </div>
 </div>
+
+<div class="glass" style="margin-bottom:16px">
+  <h3>Where the numbers per pallet come from</h3>
+  <p class="hint">Each number in the equations is one trip's figure divided by the pallets on that trip.</p>
+  <table id="coef"></table>
+  <p class="mini" style="margin-top:10px" id="coefNote"></p>
 </div>
 
-<!-- PLAN -->
-<div class="view" id="v-plan">
-<div class="pagehead"><div class="mini">DECISION VARIABLES (WBR METHOD)</div><h2>Plan per day</h2><p class="hint">Type a share of full trucks (α) for each day. FTL pallets = α × demand, LTL pallets = the rest.</p></div>
-<div class="lower">
-  <div class="glass"><table id="tDec"></table>
-  <p style="margin:12px 0 0"><b>Objective:</b> minimise total CO₂ per week = Σ days (FTL tours × litres per FTL tour + LTL tours × litres per LTL tour + hub tours × litres per hub tour) × kg CO₂ per litre. <span class="chip" id="objVal" style="margin-left:6px"></span></p></div>
-  <div class="glass" style="margin-top:16px"><h3>One store, one day (worked example)</h3><p class="hint">A typical store orders about <b class="dTxt">14.5</b> pallets a day.</p>
-    <div class="store"><div class="b"><b style="color:var(--blue)">FTL · shares a truck with a neighbour</b><div class="tk" id="trF"></div><div id="stF" class="mini" style="color:#C8D2DE"></div></div>
-    <div class="b"><b style="color:var(--yel)">LTL · own truck, direct</b><div class="tk" id="trL"></div><div id="stL" class="mini" style="color:#C8D2DE"></div></div></div></div>
+<div class="glass">
+  <details><summary>Settings and where each number comes from</summary>
+  <p class="hint">Blue = source, yellow = estimate. Change any value and the plan re-optimises.</p>
+  <table class="settings" id="set"></table>
+  </details>
 </div>
 </div>
-
-<!-- CONSTRAINTS -->
-<div class="view" id="v-constraints">
-<div class="pagehead"><div class="mini">CHECK EVERY DAY (WBR METHOD)</div><h2>Constraints check <span class="st ok" id="feas" style="font-size:14px;vertical-align:middle">Feasible</span></h2>
-<p class="hint">Each constraint is checked every day: left side, sign, right side. "Broken?" = 0 if kept, 1 if broken. Sum of flags = 0 means the plan is Feasible.</p></div>
-<div class="lower">
-  <div class="grid g2">
-  <div class="glass"><h3>The 4 constraints in plain words</h3>
-    <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
-      <li><b style="color:var(--ink)">No out-of-stock:</b> every store gets 100% of its daily order.</li>
-      <li><b style="color:var(--ink)">Healthy load (safety check):</b> no truck planned above <b class="umaxTxt">90</b>% full, so extra orders still fit. Full trucks are planned at 85%, so this only stops a setting from overfilling trucks; it does not shape the best plan.</li>
-      <li><b style="color:var(--ink)">Driver time:</b> max 9 h per driver shift (EU law 561/2006); the fleet must cover all tours.</li>
-      <li><b style="color:var(--ink)">Delivery time windows:</b> <b class="twTxt">20</b>% of stores are near homes, where noise rules ban deliveries 22:00–06:00 (TA Lärm). They open about 07:00, so only one drop fits: they can't share a full truck. Equation: w·x − (1 − w)·y ≤ 0, with x = full-truck pallets, y = part-full pallets, w = <span class="twTxt">20</span>%.</li>
-    </ol>
-    <p class="mini" style="margin-top:10px"><b style="color:var(--ink)">Quality is protected by the trucks, not by a time limit:</b> EU cold-chain rules (Reg. 852/2004, 853/2004, 37/2005) limit temperature, not minutes on the truck. Trucks are temperature-controlled and a full truck stops at most at 2 stores. The average time food is on the truck is shown as information only.</p></div>
-  <div class="glass"><h3>How to measure them in real life</h3>
-    <ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:#C8D2DE">
-      <li>Ordered vs delivered pallets (warehouse system)</li><li>Loaded pallets ÷ 33</li><li>Driver tachograph</li><li>Delivery hours in the store master data</li></ol></div>
-  </div>
-  <div class="glass" style="margin-top:16px;max-height:560px;overflow:auto"><table id="tCon"></table></div>
-  <div class="glass" style="margin-top:16px"><h3>What if more stores have tight delivery windows? (sensitivity)</h3>
-    <p class="hint">Constraint 4 sets how far full trucks can go: best share on full trucks = 100% − tight-window stores. The 20% is an assumption, so this table shows the best plan for other values. Count the real number in the store master data.</p>
-    <div style="overflow-x:auto"><table id="tSens"></table></div>
-    <p class="mini" id="sensNote" style="margin-top:8px"></p></div>
-</div>
-</div>
-
-<!-- SETTINGS -->
-<div class="view" id="v-set">
-<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Change a number and the whole dashboard updates. Tags: <span class="src e">EDEKA</span> published by EDEKA · <span class="src s">Standard</span> law or norm · <span class="src a">Assumption</span> our estimate.</p></div>
-<div class="lower">
-  <div class="glass"><h3>Numbers you can change</h3><table id="tPar"></table><p style="margin:12px 0 0"><button class="btn2" id="bReset">Reset all settings</button></p></div>
-  <div class="glass" style="margin-top:16px"><details><summary>Advanced values (editable)</summary><p class="hint">Used in the calculation: laws, physical facts, or details that rarely change. You can change them; "Reset all settings" brings back the defaults.</p><table id="tFix"></table></details></div>
-</div>
-</div>
-
-<footer><b>Sources:</b>
-<a href="https://verbund.edeka/verbunds-website/verantwortung/handlungsfelder/umwelt/energie-klima/edeka-factsheet-climate-protection-2026.pdf" target="_blank">EDEKA climate factsheet 2026</a> ·
-<a href="https://verbund.edeka/verbund/mh/presse/pdfs-pis/24-09-04-zehn-jahre-edeka-logistikzentrum-in-lauenau.pdf" target="_blank">EDEKA: 10 years Lauenau (585 stores, 8,500 pallets a day)</a> ·
-<a href="https://verbund.edeka/minden-hannover/%C3%BCber-uns/unsere-gro%C3%9Fhandlung/unsere-logistik/unsere-logistik.html" target="_blank">EDEKA Minden-Hannover logistics</a> ·
-<a href="https://logistik-heute.de/news/edeka-news-zu-logistikzentren-standorten-und-technik-252133.html" target="_blank">Logistik Heute: Fruchtkontor Hamburg</a> ·
-<a href="https://www.verkehrsrundschau.de/nachrichten/transport-logistik/neue-co2-umrechnungsfaktoren-fuer-transport-und-logistik-3007064" target="_blank">3.24 kg CO₂e per litre diesel</a> ·
-<a href="https://www.iveco.com/global/Press/PressReleases/2021/Supermarket-cooperative-EDEKA-MindenHannover-to-run-three-IVECO-SWAY-natural-gas-trucks-on-Shell-Bi" target="_blank">IVECO: Bio-LNG</a> · EU Regulation 561/2006.
-<br>Built with public EDEKA figures; not an official EDEKA tool. Illustration drawn in code.</footer>
+<footer>EDEKA Truck Ops · Step 1 (Lauenau DC). Sources: EDEKA Minden-Hannover, "So kommt die Ware vom Lager in die Märkte" (193 trucks, about 620 stores daily, two shifts, tours of 2 stores); EDEKA press (about 8,500 pallets a day for 585 stores); DIN EN 16258 diesel factor. Estimates are marked.</footer>
 </div></div>
-<div class="tip" id="tip"></div>
+
 <script>
-const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'];
-const DEF={
- N:{v:600,l:'Stores served by Lauenau',u:'stores',t:'e',n:'EDEKA: 585 (2024), about 620 (today). Rounded.'},
- d:{v:14.5,l:'Pallets per store per day (average)',u:'pallets',t:'e',n:'8,500 pallets ÷ 585 stores (EDEKA, Lauenau)'},
- Q:{v:33,l:'Truck size',u:'pallets',t:'s',n:'Standard 13.6 m semi-trailer, Euro pallets'},
- uF:{v:85,l:'Planned load of a full truck (FTL)',u:'%',t:'a',n:'About 2 stores per tour'},
- uMax:{v:90,l:'Constraint 2: maximum truck load',u:'%',t:'a',n:'Keeps 10% spare for extra orders'},
- km1:{v:45,l:'Distance DC → store (one way, average)',u:'km',t:'a',n:'Lauenau serves Hannover, Hameln, Minden area'},
- kmb:{v:10,l:'Distance between two neighbour stores',u:'km',t:'a',n:''},
- v:{v:50,l:'Average speed (regional roads + town)',u:'km/h',t:'a',n:''},
- un:{v:45,l:'Unloading time per store',u:'min',t:'a',n:''},
- ld:{v:30,l:'Loading time at the DC',u:'min',t:'a',n:''},
- fe:{v:24,l:'Fuel use, empty truck',u:'l/100 km',t:'a',n:'Typical 40 t semi-trailer truck'},
- ff:{v:33,l:'Fuel use, full truck',u:'l/100 km',t:'a',n:'Typical 40 t semi-trailer truck'},
- EF:{v:3.24,l:'CO₂ per litre of diesel',u:'kg CO₂e/l',t:'s',n:'Well-to-wheel, DIN EN 16258'},
- lng:{v:80,l:'Bio-LNG: CO₂ saving vs diesel',u:'%',t:'a',n:'IVECO says up to 95%; we use a cautious 80%'},
- hub:{v:10,l:'Share of pallets coming from the national hub',u:'%',t:'a',n:'Fruit and bananas from Fruchtkontor Hamburg'},
- kmH:{v:170,l:'Distance Hamburg → Lauenau (one way)',u:'km',t:'a',n:'Motorway A7/A2, approx.'},
- vH:{v:65,l:'Average speed on the motorway',u:'km/h',t:'a',n:''},
- fleet:{v:100,l:'Trucks available for store deliveries',u:'trucks',t:'a',n:'Change to the real number if known'},
- sh:{v:2,l:'Driver shifts per truck per day',u:'shifts',t:'a',n:'Night + day wave'},
- shH:{v:9,l:'Constraint 3: max tour time per driver shift',u:'h',t:'s',n:'EU 561/2006: max 9 h driving per day'},
- tw:{v:20,l:'Constraint 4: stores with a tight delivery window',u:'%',t:'a',n:'Estimate: ~50% of stores near homes (no deliveries 22:00–06:00, TA Lärm) × ~40% of those open at 07:00 = 20%. Real value: count in store master data'},
- a0:{v:50,l:'Today: share of pallets on full trucks',u:'%',t:'a',n:'Our assumption for the comparison'},
- wk:{v:52,l:'Weeks per year',u:'weeks',t:'s',n:'6 delivery days per week'}
-};
-const FACT=[0.90,0.90,0.95,1.00,1.10,1.15]; // demand per weekday vs average (assumption)
-let P={}; function resetP(){for(const k in DEF)P[k]=DEF[k].v;} resetP();
-let alphas=DAYS.map(()=>P.a0/100), fuel='diesel';
-const $=id=>document.getElementById(id);
-const fmt=(x,d=0)=>x.toLocaleString('en-GB',{minimumFractionDigits:d,maximumFractionDigits:d});
+const $=i=>document.getElementById(i);
+const fmt=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const DEF={N:600,pal:14.5,km:45,kmB:10,Q:36,fE:24,fF:9,ef:3.24,sp:50,un:3,dc:0.5,stop:0.25,fleet:193,sh:2,shH:9};
+const META=[
+ ['N','Stores served','stores','s','EDEKA MH: about 620 stores from Lauenau (rounded down)'],
+ ['pal','Pallets per store per day','pallets','s','EDEKA: about 8,500 pallets a day ÷ 585 stores'],
+ ['km','Distance DC to store (one way)','km','e','Estimate: tours are 150–300 km a day (EDEKA)'],
+ ['kmB','Extra km between the 2 stores','km','e','Estimate: neighbouring towns'],
+ ['Q','Truck + trailer size','pallets','e','Estimate: 18 + 18 pallet places'],
+ ['fE','Diesel when empty','l/100 km','e','Estimate; full truck about 33 l/100 km (BGL)'],
+ ['fF','Extra diesel when full','l/100 km','e','Estimate: 24 + 9 = 33 when full'],
+ ['ef','CO₂ per litre diesel','kg/l','s','DIN EN 16258 well-to-wheel'],
+ ['sp','Average speed','km/h','e','Estimate: country roads and towns'],
+ ['un','Unloading time','min/pallet','e','Estimate (same as store flow tool)'],
+ ['dc','Loading and paperwork at DC','h/trip','e','Estimate'],
+ ['stop','Arrive, park, sign at each store','h/stop','e','Estimate'],
+ ['fleet','Trucks (one driver per shift)','trucks','s','EDEKA MH: 193 trucks at Lauenau'],
+ ['sh','Shifts per day','shifts','s','EDEKA MH: two-shift operation'],
+ ['shH','Hours per driver shift','h','e','Estimate (EU limit: 9 h driving a day)']];
+const DAYS=[['Mon',.9],['Tue',.9],['Wed',.95],['Thu',1],['Fri',1.1],['Sat',1.15]];
+const SCN=[[20,',2','Some traffic variability'],[30,',3','Higher traffic variability'],[40,',4','Even higher variability, earlier closing']];
+let P={...DEF},DS={on:false,out:0,tr:0,dem:0},day=3,s=20,mode='best',xm=20;
+const PRE={flu:{on:true,out:15,tr:0,dem:0},jam:{on:true,out:0,tr:25,dem:0},xmas:{on:true,out:0,tr:0,dem:25},strike:{on:true,out:50,tr:0,dem:0},off:{on:false,out:0,tr:0,dem:0}};
 
-const DS0={on:false,tw:15,dem:0,km:0}; let DS={...DS0};
-const effFleet=()=>P.fleet;
-const TW=()=>Math.min(100,P.tw+(DS.on?DS.tw:0));
-const KM1=()=>P.km1+(DS.on?DS.km:0);
-const FA=i=>FACT[i]*(DS.on?1+DS.dem/100:1);
-function consts(){
-  const Q=P.Q,uF=P.uF/100;
-  const kmF=2*KM1()+P.kmb, kmL=2*KM1();
-  const tF=kmF/P.v+2*P.un/60+P.ld/60, tL=kmL/P.v+P.un/60+P.ld/60;   // hours per tour
-  const fresF=(KM1()/P.v*60)+((P.un+P.kmb/P.v*60)/2), fresL=KM1()/P.v*60; // avg minutes on truck
-  return {Q,uF,kmF,kmL,tF,tL,fresF,fresL};
-}
-const litres=(km,load)=>km/100*(P.fe+(P.ff-P.fe)*load/2); // average load over a tour = half the start load
-function ef(f){return P.EF*((f||fuel)==='lng'?(1-P.lng/100):1);}
+function trip(stops){const pal=stops*P.pal,km=2*P.km+(stops-1)*P.kmB,sp=P.sp*(1-(DS.on?DS.tr:0)/100),load=pal/P.Q;
+  const l=km/100*(P.fE+P.fF*load/2),co2=l*P.ef,h=km/sp+pal*P.un/60+P.dc+stops*P.stop;
+  return{stops,pal,km,load,l,co2,h,ePal:co2/pal,hPal:h/pal};}
+function ctx(df){const t1=trip(1),t2=trip(2),D=P.N*P.pal*df*(1+(DS.on?DS.dem:0)/100),H=P.fleet*P.sh*P.shH*(1-(DS.on?DS.out:0)/100);return{t1,t2,D,H};}
+function evalX(c,x,sh){const y=c.D-x,co2=(c.t1.ePal*x+c.t2.ePal*y)/1000,h=c.t1.hPal*x+c.t2.hPal*y,lo=sh/100*c.D;
+  const k1=Math.abs(x+y-c.D)<1e-6,k2=h<=c.H+1e-6,k3=x>=lo-1e-6;return{x,y,co2,h,lo,k1,k2,k3,ok:k1&&k2&&k3,trips1:x/c.t1.pal,trips2:y/c.t2.pal};}
+// exact LP on one variable: x in [lo, D] ∩ hours
+function solve(c,sh){const lo=sh/100*c.D,dh=c.t1.hPal-c.t2.hPal,base=c.t2.hPal*c.D;let a=lo,b=c.D;
+  if(dh>1e-12)b=Math.min(b,(c.H-base)/dh);else if(dh<-1e-12)a=Math.max(a,(c.H-base)/dh);else if(base>c.H)a=b+1;
+  const cap=dh>1e-12?(c.H-base)/dh:null;
+  if(a>b+1e-9){const r=evalX(c,lo,sh);r.inf=true;r.cap=cap;r.short=(r.h-c.H);return r;}
+  const x=(c.t1.ePal-c.t2.ePal)>=0?a:b;const r=evalX(c,x,sh);r.cap=cap;return r;}
 
-function day(i,a,f){
-  const c=consts(), fa=FA(i);
-  const D=P.N*P.d*fa, x=a*D, y=D-x;
-  const lL=Math.min(1,P.d*fa/c.Q);
-  const nF=x/(c.uF*c.Q), nL=y/(P.d*fa);
-  const co2F=nF*litres(c.kmF,c.uF)*ef(f)/1000, co2L=nL*litres(c.kmL,lL)*ef(f)/1000;
-  const H=(P.hub/100)*D, nH=H/(c.uF*c.Q), kmH=2*P.kmH, co2H=nH*litres(kmH,c.uF)*ef(f)/1000;
-  const hrs=nF*c.tF+nL*c.tL, cap=effFleet()*P.sh*P.shH;
-  const trucks=Math.ceil(hrs/(P.sh*P.shH)-1e-9);
-  const hubTrucks=Math.ceil(nH*(kmH/P.vH+1.5)/(P.sh*P.shH)-1e-9);
-  const fresh=D>0?(x*c.fresF+y*c.fresL)/D:0;
-  return {D,x,y,nF,nL,lL,co2F,co2L,co2H,co2:co2F+co2L+co2H,hrs,cap,trucks,hubTrucks,fresh,
-    perPalF:litres(c.kmF,c.uF)*ef(f)/(c.uF*c.Q), perPalL:litres(c.kmL,lL)*ef(f)/(P.d*fa)};
+function render(){const df=DAYS[day][1],c=ctx(df);
+  const B=solve(c,s),R=mode==='best'?B:evalX(c,xm/100*c.D,s);if(mode==='best'&&!B.inf)xm=Math.round(B.x/c.D*100);
+  const base0=solve(c,0);
+  // equations
+  $('eEx').textContent=fmt(c.t1.ePal,2);$('eEy').textContent=fmt(c.t2.ePal,2);$('eD').textContent=fmt(c.D);$('eD2').textContent=fmt(c.D);
+  $('eHx').textContent=fmt(c.t1.hPal,3);$('eHy').textContent=fmt(c.t2.hPal,3);$('eH').textContent=fmt(c.H);$('eS').textContent=s+'%';$('eL').textContent=fmt(s/100*c.D);
+  // KPIs
+  const today=evalX(c,c.D*0.2,0);
+  $('kC').textContent=fmt(R.co2,1);
+  const d0=R.co2-base0.co2;$('kCD').textContent=d0<0.05?'lowest possible':'+'+fmt(d0,1)+' t vs no rule';$('kCD').className='delta'+(d0>=0.05?' up':'');
+  $('kCs').textContent=`If every pallet went 1-stop: ${fmt(evalX(c,c.D,0).co2,1)} t · all 2-stop: ${fmt(evalX(c,0,0).co2,1)} t`;
+  const xs=R.x/c.D*100;$('kX').textContent=fmt(xs);$('sX').style.width=xs+'%';$('sY').style.width=(100-xs)+'%';
+  $('kXs').textContent=`${fmt(R.x)} pallets on ${fmt(Math.ceil(R.trips1))} 1-stop trips · ${fmt(R.y)} on ${fmt(Math.ceil(R.trips2))} 2-stop trips`;
+  $('kH').textContent=fmt(R.h);const u=R.h/c.H*100;$('kHm').style.width=Math.min(100,u)+'%';$('kHm').style.background=R.k2?'var(--blue)':'var(--bad)';
+  $('kHD').textContent=fmt(u)+'% used';$('kHD').className='delta'+(R.k2?'':' up');
+  $('kHs').textContent=`${fmt(c.H)} h on duty (${fmt(P.fleet*P.sh*(1-(DS.on?DS.out:0)/100))} driver shifts × ${P.shH} h)`;
+  const pr=c.D*0.1*(c.t1.ePal-c.t2.ePal)/1000;$('kP').textContent=fmt(pr,2);
+  $('kPs').textContent=`Each pallet moved to a 1-stop trip adds ${fmt(c.t1.ePal-c.t2.ePal,2)} kg CO₂ (shadow price of rule 3)`;
+  // status
+  let st;
+  if(mode==='best'&&B.inf){const need=Math.ceil(B.short/P.shH);st=`<b class="no">No plan fits.</b> The management rule needs at least ${fmt(B.lo)} pallets on 1-stop trips, but the drivers on duty only have hours for ${fmt(Math.max(0,B.cap))}. About <b>${need} extra driver shifts</b> (overtime or agency drivers) are needed, or management must lower the rule to ${fmt(Math.max(0,Math.floor(B.cap/c.D*100)))}%.`;}
+  else if(mode==='best'){const hb=B.cap!==null&&B.cap-B.x<1;st=`<b class="ok">Best plan: ${fmt(xs)}% on 1-stop trips, ${fmt(100-xs)}% shared.</b> CO₂ pushes pallets onto shared trips, so the optimiser puts exactly the management minimum on 1-stop trips. Driver hours would allow up to ${fmt(Math.min(100,B.cap/c.D*100))}% 1-stop` + (hb?', so <b>both rules bind</b>.':', so they are not the limit today.');}
+  else{const br=[];if(!R.k2)br.push('driver hours');if(!R.k3)br.push('management rule');
+    st=br.length?`<b class="no">Your split breaks the ${br.join(' and ')}.</b>`:`<b class="ok">Your split keeps all rules.</b> It uses ${fmt(R.co2-B.co2,1)} t more CO₂ than the best plan.`;}
+  $('status').innerHTML=st;
+  // controls
+  $('days').innerHTML=DAYS.map((d,i)=>`<button class="${i===day?'on':''}" data-d="${i}">${d[0]}</button>`).join('');
+  $('scn').innerHTML=SCN.map(z=>`<button class="${z[0]===s?'on':''}" data-s="${z[0]}">${z[1]} · at least ${z[0]}%<small>${z[2]}</small></button>`).join('');
+  $('sSl').value=s;$('sV').textContent=s+'%';$('xSl').value=Math.round(R.x/c.D*100);$('xV').textContent=fmt(R.x/c.D*100)+'%';
+  // constraints table
+  const f=v=>`<td class="n ${v?'f0':'f1'}">${v?0:1}</td>`;
+  $('cons').innerHTML=`<tr><th>Rule</th><th class="n">Left side</th><th>Sign</th><th class="n">Right side</th><th class="n">Broken</th></tr>
+   <tr><td>1 Every pallet delivered (x + y)</td><td class="n">${fmt(R.x+R.y)}</td><td>=</td><td class="n">${fmt(c.D)}</td>${f(R.k1)}</tr>
+   <tr><td>2 Driver hours</td><td class="n">${fmt(R.h)}</td><td>≤</td><td class="n">${fmt(c.H)}</td>${f(R.k2)}</tr>
+   <tr><td>3 Management: 1-stop pallets (x)</td><td class="n">${fmt(R.x)}</td><td>≥</td><td class="n">${fmt(R.lo)}</td>${f(R.k3)}</tr>
+   <tr class="tot"><td>Feasible?</td><td></td><td></td><td></td><td class="n ${R.ok?'f0':'f1'}">${R.ok?'Yes':'No'}</td></tr>`;
+  // scenarios
+  const rows=[0,20,30,40];if(!rows.includes(s))rows.push(s);rows.sort((a,b)=>a-b);
+  const r20=solve(c,20);
+  $('scen').innerHTML=`<tr><th>Rule</th><th class="n">1-stop pallets</th><th class="n">Trips</th><th class="n">Driver h</th><th class="n">CO₂ t</th><th class="n">vs ,2</th></tr>`+rows.map(v=>{const q=solve(c,v),tr=Math.ceil(q.trips1)+Math.ceil(q.trips2);
+    const lab=v===0?'No rule':(SCN.find(z=>z[0]===v)||[0,'Own'])[1]+' ('+v+'%)';
+    return `<tr class="${v===s?'best':''}${q.inf?' x':''}"><td>${lab}</td><td class="n">${fmt(q.x)}</td><td class="n">${fmt(tr)}</td><td class="n">${fmt(q.h)}</td><td class="n">${q.inf?'no plan':fmt(q.co2,1)}</td><td class="n">${q.inf?'–':(v===20?'–':(q.co2>=r20.co2?'+':'−')+fmt(Math.abs(q.co2-r20.co2),1))}</td></tr>`;}).join('');
+  // coefficients
+  const cr=(lab,a,b,d=1)=>`<tr><td>${lab}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`;
+  $('coef').innerHTML=`<tr><th>Per trip</th><th class="n">1-stop (x)</th><th class="n">2-stop (y)</th></tr>`+
+   cr('Pallets on the truck',fmt(c.t1.pal,1),fmt(c.t2.pal,1))+cr('Truck filled',fmt(c.t1.load*100)+'%',fmt(c.t2.load*100)+'%')+
+   cr('Kilometres',fmt(c.t1.km),fmt(c.t2.km))+cr('Diesel (litres)',fmt(c.t1.l,1),fmt(c.t2.l,1))+cr('CO₂ (kg)',fmt(c.t1.co2,1),fmt(c.t2.co2,1))+
+   cr('Trip hours',fmt(c.t1.h,2),fmt(c.t2.h,2))+
+   `<tr class="tot"><td>CO₂ per pallet (kg) → objective</td><td class="n">${fmt(c.t1.ePal,2)}</td><td class="n">${fmt(c.t2.ePal,2)}</td></tr>`+
+   `<tr class="tot"><td>Hours per pallet → rule 2</td><td class="n">${fmt(c.t1.hPal,3)}</td><td class="n">${fmt(c.t2.hPal,3)}</td></tr>`;
+  $('coefNote').innerHTML=`Diesel = km ÷ 100 × (${P.fE} + ${P.fF} × truck filled ÷ 2); the truck is full going out and empty coming back, so on average half the load. CO₂ = diesel × ${P.ef} kg. Trip hours = km ÷ speed + pallets × ${P.un} min + ${P.dc} h at the DC + ${P.stop} h per store. A 2-stop trip takes longer per trip (${fmt(c.t2.h,1)} h vs ${fmt(c.t1.h,1)} h), but it carries twice the pallets, so it needs fewer hours per pallet.`;
+  drawChart(c,R,B);
+  // hand-off to driver tool (all 6 days, same rule)
+  try{localStorage.setItem('edeka-co2-plan',JSON.stringify({ts:Date.now(),rule:s,fleet:P.fleet,sh:P.sh,shH:P.shH,days:DAYS.map(d=>{const cc=ctx(d[1]),q=solve(cc,s);return{d:d[0],hrs:q.h,D:cc.D,trucks:Math.ceil(q.h/(P.sh*P.shH)-1e-9)};})}));}catch(e){}
 }
-function plan(as,f){
-  const rows=as.map((a,i)=>day(i,a,f));
-  const co2=rows.reduce((s,r)=>s+r.co2,0);
-  return {rows,co2,trucks:Math.max(...rows.map(r=>r.trucks)),hubTrucks:Math.max(...rows.map(r=>r.hubTrucks))};
-}
-function checks(rows){
-  const c=consts(), out=[];
-  rows.forEach((r,i)=>{
-    out.push({k:1,day:DAYS[i],lhs:r.x+r.y,s:'=',rhs:r.D,ok:Math.abs(r.x+r.y-r.D)<1e-6,u:'pallets'});
-    const maxLoad=Math.max(r.x>0?P.uF:0, r.y>0?r.lL*100:0);
-    out.push({k:2,day:DAYS[i],lhs:maxLoad,s:'≤',rhs:P.uMax,ok:maxLoad<=P.uMax+1e-9,u:'% full'});
-    out.push({k:3,day:DAYS[i],lhs:r.hrs,s:'≤',rhs:r.cap,ok:r.hrs<=r.cap+1e-9,u:'tour hours'});
-    const w=TW()/100, l4=w*r.x-(1-w)*r.y; out.push({k:4,day:DAYS[i],lhs:l4,s:'≤',rhs:0,ok:l4<=1e-6,u:'pallets'});
-  });
-  return out;
-}
-// best α per day: CO2 is a straight line in α, so the best value sits at an edge of the allowed range
-function best(f){
-  const c=consts();
-  return DAYS.map((_,i)=>{
-    let lo=0,hi=1;
-    const fa=FA(i),D=P.N*P.d*fa,cap=effFleet()*P.sh*P.shH;
-    const kF=c.tF/(c.uF*c.Q), kL=c.tL/(P.d*fa); // hours per pallet
-    const h0=D*kL, slope=D*(kF-kL);
-    if(Math.abs(slope)>1e-12){const b=(cap-h0)/slope; if(slope<0) lo=Math.max(lo,b); else hi=Math.min(hi,b);}
-    else if(h0>cap) hi=-1;
-    if(P.uF>P.uMax) hi=Math.min(hi,0);
-    if(P.d*fa/c.Q*100>P.uMax) lo=Math.max(lo,1);
-    hi=Math.min(hi,1-TW()/100);
-    lo=Math.max(0,lo); hi=Math.min(1,hi);
-    if(hi<lo) return null;
-    const r0=day(i,lo,f), r1=day(i,hi,f);
-    return r1.co2<=r0.co2?Math.floor(hi*1000+1e-9)/1000:Math.ceil(lo*1000-1e-9)/1000;
-  });
-}
-function feasibleUniform(a){return checks(plan(DAYS.map(()=>a),fuel).rows).every(c=>c.ok);}
-
-
-const EDIT=['N','d','km1','fleet','a0','uMax','tw'];
-const tip=$('tip');
-let tipOwner=null;
-function showTip(e,h){tipOwner=e.currentTarget||null;tip.innerHTML=h;tip.style.display='block';const w=tip.offsetWidth,hh=tip.offsetHeight;let x=e.clientX+14,y=e.clientY+14;if(x+w>innerWidth-8)x=e.clientX-w-14;if(y+hh>innerHeight-8)y=e.clientY-hh-14;tip.style.left=x+'px';tip.style.top=y+'px';}
-function hideTip(){tipOwner=null;tip.style.display='none';}
-['pointermove','pointerdown'].forEach(ev=>document.addEventListener(ev,e=>{if(tipOwner&&(!tipOwner.isConnected||!tipOwner.contains(e.target)))hideTip();},true));
-document.documentElement.addEventListener('mouseleave',hideTip);['scroll','blur','resize'].forEach(ev=>addEventListener(ev,hideTip,true));
-setInterval(()=>{if(tipOwner&&!tipOwner.isConnected)hideTip();},250);
-const NS='http://www.w3.org/2000/svg';
-function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
-let mode='start'; const START=0.70; alphas=DAYS.map(()=>START);
-
-/* ---------- isometric scene ---------- */
-const S=6.2, OX=1030, OY=355;
-const iso=(x,y,z=0)=>[OX+(x-y)*0.866*S, OY+(x+y)*0.5*S-z*S];
-const pts=a=>a.map(p=>iso(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
-function poly(g,arr,fill,extra={}){return el('polygon',Object.assign({points:pts(arr),fill},extra),g);}
-function box(g,x,y,z,dx,dy,dz,c){ // c={top,fy,fx}
-  poly(g,[[x,y,z+dz],[x+dx,y,z+dz],[x+dx,y+dy,z+dz],[x,y+dy,z+dz]],c.top);
-  poly(g,[[x,y+dy,z],[x+dx,y+dy,z],[x+dx,y+dy,z+dz],[x,y+dy,z+dz]],c.fy);
-  poly(g,[[x+dx,y,z],[x+dx,y+dy,z],[x+dx,y+dy,z+dz],[x+dx,y,z+dz]],c.fx);
-}
-// text on planes
-function planeText(g,plane,x,y,z,txt,size,fill,weight=700){
-  const [ex,ey]=iso(x,y,z); let m;
-  if(plane==='top') m=[0.866*S,0.5*S,-0.866*S,0.5*S];
-  if(plane==='fy')  m=[0.866*S,0.5*S,0,S];
-  if(plane==='fx')  m=[0.866*S,-0.5*S,0,S];
-  const t=el('text',{transform:`matrix(${m.join(',')},${ex},${ey})`,'font-size':size,fill,'font-weight':weight,'font-family':'Sora,Inter,sans-serif'},g);t.textContent=txt;return t;
-}
-function tagSvg(g,x,y,z,html,dotCol){
-  const [px,py]=iso(x,y,z);
-  const w=html.replace(/<[^>]+>/g,'').length*6.9+40;
-  el('line',{x1:px,y1:py,x2:px,y2:py-34,stroke:'rgba(238,243,250,.5)','stroke-width':1},g);
-  el('circle',{cx:px,cy:py,r:5,fill:'#EEF3FA',stroke:'#071422','stroke-width':2},g);
-  const fo=el('foreignObject',{x:px-w/2,y:py-70,width:w+10,height:40},g);
-  const d=document.createElement('div');d.className='tag';d.style.position='static';d.style.display='inline-flex';
-  d.innerHTML=`<span class="dot" style="background:${dotCol}"></span>${html}`;fo.appendChild(d);
-}
-function truck(g,x,y,dir,load,col,cab){ // dir 'y': along +y ; trailer starts at y
-  const L=13.6,W=2.6,Hh=3.9,z=1.1;
-  poly(g,[[x-0.6,y,0],[x+W+1.4,y,0],[x+W+1.4,y+L+3.4,0],[x-0.6,y+L+3.4,0]],'rgba(0,0,0,.35)');
-  // wheels
-  [[y+1.5],[y+3],[y+L-1.5]].forEach(([wy])=>box(g,x+W-0.2,wy,0,0.3,1.0,1.1,{top:'#111',fy:'#0a0a0a',fx:'#1a1a1a'}));
-  box(g,x,y,z,W,L,Hh,{top:'#D9E2EE',fy:'#AEBCCD',fx:'#C3CFDD'});
-  // load fill on visible side (x-face), from dock end
-  const fl=L*Math.min(1,load);
-  poly(g,[[x+W+0.01,y,z+0.25],[x+W+0.01,y+fl,z+0.25],[x+W+0.01,y+fl,z+Hh-0.25],[x+W+0.01,y,z+Hh-0.25]],col,{opacity:.88});
-  planeText(g,'fx',x+W+0.02,y+L-0.8,z+2.6,'EDEKA',1.6,'#0050AA',800);
-  box(g,x,y+L+0.3,0.5,W,2.6,3.4,{top:cab,fy:cab,fx:shade(cab)});
-  poly(g,[[x+0.15,y+L+2.91,2.3],[x+W-0.15,y+L+2.91,2.3],[x+W-0.15,y+L+2.91,3.6],[x+0.15,y+L+2.91,3.6]],'#9fd3ff',{opacity:.55});
-}
-function shade(h){const n=parseInt(h.slice(1),16);const f=v=>Math.round(v*.75);return '#'+[(n>>16)&255,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join('');}
-function truckX(g,x,y,load,col,cab){ // along +x, trailer starts at x (dock side)
-  const L=13.6,W=2.6,Hh=3.9,z=1.1;
-  poly(g,[[x,y-0.6,0],[x+L+3.4,y-0.6,0],[x+L+3.4,y+W+1.4,0],[x,y+W+1.4,0]],'rgba(0,0,0,.35)');
-  [x+1.5,x+3,x+L-1.5].forEach(wx=>box(g,wx,y+W-0.2,0,1.0,0.3,1.1,{top:'#111',fy:'#1a1a1a',fx:'#0a0a0a'}));
-  box(g,x,y,z,L,W,Hh,{top:'#D9E2EE',fy:'#C3CFDD',fx:'#AEBCCD'});
-  const fl=L*Math.min(1,load);
-  poly(g,[[x,y+W+0.01,z+0.25],[x+fl,y+W+0.01,z+0.25],[x+fl,y+W+0.01,z+Hh-0.25],[x,y+W+0.01,z+Hh-0.25]],col,{opacity:.9});
-  planeText(g,'fy',x+0.8,y+W+0.02,z+2.6,'EDEKA',1.6,'#0050AA',800);
-  box(g,x+L+0.3,y,0.5,2.6,W,3.4,{top:cab,fy:shade(cab),fx:cab});
-  poly(g,[[x+L+2.91,y+0.15,2.3],[x+L+2.91,y+W-0.15,2.3],[x+L+2.91,y+W-0.15,3.6],[x+L+2.91,y+0.15,3.6]],'#9fd3ff',{opacity:.55});
-}
-function drawScene(pl,c){
-  const svg=$('scene');svg.innerHTML='';svg.setAttribute('viewBox','0 0 1400 800');
-  const defs=el('defs',{},svg);
-  defs.innerHTML='<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#F2B66D" stop-opacity=".55"/><stop offset="1" stop-color="#F2B66D" stop-opacity="0"/></radialGradient>';
-  const g=el('g',{},svg);
-  const BX=34,BY=90,BZ=13;
-  poly(g,[[-10,-20,0],[90,-20,0],[90,110,0],[-10,110,0]],'#0e2238');
-  poly(g,[[BX,-4,0],[BX+24,-4,0],[BX+24,BY+4,0],[BX,BY+4,0]],'#13283f'); // yard
-  for(let i=0;i<10;i++){const y=4+i*8.6-0.9;poly(g,[[BX+1,y,0.01],[BX+21,y,0.01],[BX+21,y+0.15,0.01],[BX+1,y+0.15,0.01]],'rgba(255,213,0,.35)');}
-  // road along y
-  poly(g,[[BX+30,-20,0],[BX+40,-20,0],[BX+40,110,0],[BX+30,110,0]],'#0b1826');
-  for(let y=-18;y<110;y+=8)poly(g,[[BX+34.8,y,0.01],[BX+35.2,y,0.01],[BX+35.2,y+4,0.01],[BX+34.8,y+4,0.01]],'rgba(238,243,250,.35)');
-  poly(g,[[BX+24,40,0],[BX+30,40,0],[BX+30,48,0],[BX+24,48,0]],'#0b1826');
-  // building
-  box(g,0,0,0,BX,BY,BZ,{top:'#1a2d46',fy:'#1b3050',fx:'#22395a'});
-  for(let y=6;y<BY-4;y+=10)poly(g,[[4,y,BZ+0.02],[BX-4,y,BZ+0.02],[BX-4,y+1.4,BZ+0.02],[4,y+1.4,BZ+0.02]],'rgba(242,182,109,.18)');
-  box(g,6,8,BZ,5,6,1.6,{top:'#2a405e',fy:'#20344f',fx:'#263b58'});
-  box(g,20,30,BZ,4,4,1.2,{top:'#2a405e',fy:'#20344f',fx:'#263b58'});
-  // roof logo (reads along y? use top plane along x->no; rotate: place along x axis)
-  poly(g,[[10,62,BZ+0.03],[26,62,BZ+0.03],[26,84,BZ+0.03],[10,84,BZ+0.03]],'#FFD500');
-  { const [ex,ey]=iso(25,60,BZ+0.05); // text along +y direction (down-left) needs det>0: u along -y? use u=+x... draw along y reversed
-    const t=el('text',{transform:`matrix(${-0.866*S},${0.5*S},${0.866*S},${0.5*S},${ex},${ey})`,'font-size':6.6,fill:'#0050AA','font-weight':800,'font-family':'Sora,Inter,sans-serif'},g);
-    // check: u axis = (-0.866,0.5) (along +y), v axis = (0.866,0.5) (along +x). det = -0.866*0.5-0.5*0.866 <0 -> mirrored; fix below
-    t.remove();
-    const t2=el('text',{transform:`matrix(${0.866*S},${-0.5*S},${0.866*S},${0.5*S},${iso(22.5,82,BZ)[0]},${iso(22.5,82,BZ)[1]})`,'font-size':5.2,fill:'#0050AA','font-weight':800,'font-family':'Sora,Inter,sans-serif'},g);
-    t2.textContent='EDEKA';
-  }
-  // dock face windows (x face)
-  for(let y=2;y<BY-2;y+=3.2){const lit=Math.sin(y*7.1)>-0.3;poly(g,[[BX+0.01,y,8.6],[BX+0.01,y+2.4,8.6],[BX+0.01,y+2.4,10.8],[BX+0.01,y,10.8]],lit?'#F2B66D':'#2d4566',{opacity:lit?.85:1});}
-  planeText(g,'fx',BX+0.02,BY-2,12.2,'EDEKA LOGISTIKZENTRUM LAUENAU',1.15,'#FFD500',700);
-  for(let x=3;x<BX-2;x+=3.4)poly(g,[[x,BY+0.01,8.6],[x+2.4,BY+0.01,8.6],[x+2.4,BY+0.01,10.8],[x,BY+0.01,10.8]],'#F2B66D',{opacity:.6});
-  const nB=10,nF=Math.round(pl.avgA*nB),lL=Math.min(1,P.d/P.Q);
-  for(let i=0;i<nB;i++){const y=4+i*8.6;
-    poly(g,[[BX+0.02,y-0.4,0.6],[BX+0.02,y+3,0.6],[BX+0.02,y+3,5],[BX+0.02,y-0.4,5]],'#F2B66D',{opacity:.9});
-    planeText(g,'fx',BX+0.03,y+2.8,6.4,String(i+1).padStart(2,'0'),1.3,'#EEF3FA',600);
-    const [cx,cy]=iso(BX+2,y+1.3,0);el('ellipse',{cx,cy,rx:30,ry:14,fill:'url(#glow)'},g);}
-  SCN={g:el('g',{},g),nF,nB,lL,BX};animScene(performance.now(),true);
-  [[BX+24,-3],[BX+24,45],[BX+24,BY+3],[-3,BY+3]].forEach(([x,y])=>{box(g,x,y,0,0.3,0.3,9,{top:'#555',fy:'#3a4a5c',fx:'#334355'});const[cx,cy]=iso(x,y,9.2);el('circle',{cx,cy,r:22,fill:'url(#glow)'},g);el('circle',{cx,cy,r:2.5,fill:'#FFE3B0'},g);});
-  const tg=el('g',{},svg);
-  if(nF>0){const i=Math.min(nF-1,Math.max(0,nF-2));tagSvg(tg,BX+9,4+i*8.6+1.3,5.2,`Bay ${String(i+1).padStart(2,'0')} · Full truck <i>· ${fmt(P.uF/100*P.Q,0)} pallets · ${P.uF}%</i>`,'#4C9BFF');}
-  if(nF<nB){const i=nB-1;tagSvg(tg,BX+9,4+i*8.6+1.3,5.2,`Bay ${i+1} · Part-full <i>· ${fmt(P.d,1)} pallets · ${fmt(lL*100,0)}%</i>`,'#FFD500');}
-  tagSvg(tg,BX+37.5,24,5.2,`Hub route <i>· ${P.kmH} km · ${pl.hubTrucks} full trucks</i>`,'#4C9BFF');
-  tagSvg(tg,10,50,BZ+1,`Lauenau DC <i>· ${nF} full / ${nB-nF} part-full trucks</i>`,'#FFD500');
-}
-
-/* ---------- scene animation ---------- */
-let SCN=null,animOn=true,lastDraw=0;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-function bayState(i,t){ // returns {dx,load,op} for bay i at time t (s)
-  const T=16,ph=((t+i*1.53)%T+T)%T;
-  if(ph<1.8){const f=ease(ph/1.8);return {dx:8*(1-f),load:0,op:Math.min(1,ph/0.6)};}
-  if(ph<10){return {dx:0,load:(ph-1.8)/8.2,op:1};}
-  if(ph<12.5)return {dx:0,load:1,op:1};
-  if(ph<14.6){const f=ease((ph-12.5)/2.1);return {dx:9*f,load:1,op:Math.min(1,(14.6-ph)/0.7)};}
-  return null;
-}
-function animScene(now,force){
-  if(!SCN)return;
-  if(!force&&now-lastDraw<33)return;lastDraw=now;
-  const t=RM||!animOn?11:now/1000, {g,nF,nB,lL,BX}=SCN; g.innerHTML='';
-  for(let i=0;i<nB;i++){const y=4+i*8.6,isF=i<nF,s=bayState(i,t);if(!s)continue;
-    const full=isF?P.uF/100:lL,tg=el('g',{opacity:s.op.toFixed(2)},g);
-    truckX(tg,BX+0.6+s.dx,y,full*s.load,isF?'#4C9BFF':'#FFD500',isF?'#0050AA':'#E0A100');
-    if(s.load>0&&s.load<1&&s.dx===0){const[cx,cy]=iso(BX+0.3,y+1.3,2.5);el('circle',{cx,cy,r:3+2*Math.abs(Math.sin(t*4+i)),fill:isF?'#4C9BFF':'#FFD500',opacity:.8},tg);}}
-  // road traffic: hub truck arriving (blue) and a store truck leaving (yellow cab)
-  const yA=-26+((t*9)%140), yB=-26+((t*9+70)%140);
-  truck(g,BX+36.2,yA,'y',P.uF/100,'#4C9BFF','#0050AA');
-  truck(g,BX+31.2,yB,'y',isFinite(lL)?lL:0.5,'#FFD500','#E0A100');
-}
-function loop(now){if(!document.hidden&&$('v-ov')&&$('v-ov').classList.contains('on'))animScene(now);requestAnimationFrame(loop);}
-requestAnimationFrame(loop);
-function tween(id,to,d){const e=$(id);const from=parseFloat((e.dataset.v||'0'));e.dataset.v=to;if(RM||Math.abs(from-to)<1e-9){e.textContent=fmt(to,d);return;}
-  cancelAnimationFrame(e._raf);const t0=performance.now(),dur=600;const st=n=>{const f=Math.min(1,(n-t0)/dur),k=1-Math.pow(1-f,3);e.textContent=fmt(from+(to-from)*k,d);if(f<1)e._raf=requestAnimationFrame(st);};e._raf=requestAnimationFrame(st);}
-let animCharts=true;
-
-/* ---------- charts ---------- */
-const AX='#7f8b99', GR='rgba(255,255,255,.07)';
-function chart1(){
-  const W=470,H=250,m={l:44,r:10,t:12,b:36};
-  const box_=$('ch1');box_.innerHTML='';box_.classList.toggle('anim',animCharts);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},box_);
-  const ps=[];for(let a=0;a<=100;a++)ps.push({a,c:plan(DAYS.map(()=>a/100),fuel).co2,ok:feasibleUniform(a/100)});
-  const today=plan(DAYS.map(()=>P.a0/100),'diesel').co2;
-  const ymax=Math.max(today,...ps.map(p=>p.c))*1.1;
-  const X=a=>m.l+a/100*(W-m.l-m.r),Y=c=>H-m.b-c/ymax*(H-m.t-m.b);
-  let s=null;ps.forEach((p,i)=>{if(p.ok&&s===null)s=p.a;if((!p.ok||i===100)&&s!==null){const e=p.ok?p.a:p.a-1;el('rect',{x:X(s),y:m.t,width:Math.max(2,X(e)-X(s)),height:H-m.t-m.b,fill:'rgba(74,222,128,.10)'},svg);s=null;}});
-  for(let k=0;k<=4;k++){const v=ymax*k/4;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:GR},svg);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':10.5,fill:AX},svg).textContent=fmt(v,0);}
-  [0,25,50,75,100].forEach(a=>{el('text',{x:X(a),y:H-m.b+15,'text-anchor':'middle','font-size':10.5,fill:AX},svg).textContent=a+'%';});
-  el('text',{x:W/2,y:H-4,'text-anchor':'middle','font-size':11,fill:AX},svg).textContent='α = share on full trucks · t CO₂ per week';
-  {const pth=el('path',{d:ps.map((p,i)=>(i?'L':'M')+X(p.a)+','+Y(p.c)).join(''),fill:'none',stroke:'#FFD500','stroke-width':2,class:'drawn'},svg);const L=pth.getTotalLength?pth.getTotalLength():1000;pth.style.strokeDasharray=L;pth.style.setProperty('--len',L);if(!animCharts)pth.style.strokeDasharray='none';}
-  el('path',{d:`M${X(P.a0)},${Y(today)-7}l7,7l-7,7l-7,-7z`,fill:'#F2B66D',stroke:'#071422','stroke-width':2},svg);
-  const avgA=alphas.reduce((s,a)=>s+a,0)/6*100;el('circle',{cx:X(avgA),cy:Y(plan(alphas,fuel).co2),r:6,fill:'#4C9BFF',stroke:'#071422','stroke-width':2},svg);
-  const hl=el('line',{y1:m.t,y2:H-m.b,stroke:'#EEF3FA','stroke-dasharray':'3 3',opacity:0},svg);
-  const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
-  hit.addEventListener('mousemove',e=>{const r=svg.getBoundingClientRect();const a=Math.max(0,Math.min(100,Math.round(((e.clientX-r.left)/r.width*W-m.l)/(W-m.l-m.r)*100)));const p=ps[a];hl.setAttribute('x1',X(a));hl.setAttribute('x2',X(a));hl.setAttribute('opacity',.6);showTip(e,`<b>α = ${a}%</b><br>${fmt(p.c,1)} t CO₂ per week<br>${p.ok?'All 4 constraints OK':'Breaks at least one constraint'}`);});
-  hit.addEventListener('mouseleave',()=>{hl.setAttribute('opacity',0);hideTip();});
-}
-function bars(id,data,opts){
-  const W=470,H=250,m={l:38,r:8,t:16,b:26};
-  const b=$(id);b.innerHTML='';b.classList.toggle('anim',animCharts);const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%'},b);
-  const ymax=opts.ymax*1.14,Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
-  for(let k=0;k<=4;k++){const v=ymax*k/4;el('line',{x1:m.l,x2:W-m.r,y1:Y(v),y2:Y(v),stroke:GR},svg);el('text',{x:m.l-6,y:Y(v)+4,'text-anchor':'end','font-size':10.5,fill:AX},svg).textContent=fmt(v,0);}
-  const bw=(W-m.l-m.r)/data.length;
-  data.forEach((d,i)=>{const x=m.l+i*bw+bw*0.22,w=bw*0.56;let base=0;
-    d.parts.forEach((p,j)=>{const y0=Y(base),y1=Y(base+p.v);const r=el('rect',{x,y:y1,width:w,height:Math.max(0,y0-y1-(j?2:0)),fill:p.c,rx:3,class:'grow',style:`animation-delay:${i*60+j*120}ms`},svg);r.addEventListener('mousemove',e=>showTip(e,d.tip));r.addEventListener('mouseleave',hideTip);base+=p.v;});
-    el('text',{x:x+w/2,y:Y(base)-5,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#EEF3FA'},svg).textContent=fmt(base,0);
-    el('text',{x:x+w/2,y:H-m.b+15,'text-anchor':'middle','font-size':11,fill:AX},svg).textContent=d.lab;});
-  if(opts.line!==undefined){el('line',{x1:m.l,x2:W-m.r,y1:Y(opts.line),y2:Y(opts.line),stroke:'#FF6B6B','stroke-width':2,'stroke-dasharray':'6 4'},svg);
-    el('text',{x:W-m.r,y:Y(opts.line)-5,'text-anchor':'end','font-size':11,fill:'#FF6B6B'},svg).textContent='fleet '+opts.line;}
-}
-
-/* ---------- render ---------- */
-function disBanner(pl){
-  $('bDis').classList.toggle('on',DS.on); $('bDis').textContent=DS.on?'Disruption ON':'Disruption switch';
-  const box=$('disBox'); box.hidden=!DS.on; if(!DS.on) return;
-  $('dTw').value=DS.tw;$('dDem').value=DS.dem;$('dKm').value=DS.km;
-  $('dTwV').textContent='+'+DS.tw+' pts';$('dDemV').textContent=(DS.dem>0?'+':'')+DS.dem+'%';$('dKmV').textContent='+'+DS.km+' km';
-  const c=consts(), T=q=>q.rows.reduce((s,r)=>s+r.nF+r.nL,0), K=q=>q.rows.reduce((s,r)=>s+r.nF*q.kmF+r.nL*q.kmL,0);
-  const short=pl.rows.map((r,i)=>({d:DAYS[i],h:Math.max(0,r.hrs-r.cap)})).filter(x=>x.h>0.01);
-  const shifts=short.reduce((s,x)=>s+Math.ceil(x.h/P.shH-1e-9),0);
-  const on=DS.on; DS.on=false; const nb=best(fuel), normal=plan(nb.map(v=>v??0.8),fuel), cN=consts(); normal.kmF=cN.kmF;normal.kmL=cN.kmL; DS.on=on; pl.kmF=c.kmF;pl.kmL=c.kmL;
-  const dCO2=pl.co2-normal.co2;
-  $('disOut').innerHTML=(short.length?`<span style="color:var(--bad)"><b>Not enough driver time</b> on ${short.map(x=>x.d+' ('+fmt(x.h,0)+' h short)').join(', ')}.</span> Hand this to step 2 (Driver Planner): about <b>${shifts} extra driver shifts</b> are needed, or move pallets to quieter days.`
-   :`<span style="color:#4ADE80"><b>The plan still fits</b></span> in the driver time (${P.fleet-pl.trucks} trucks to spare on the busiest day).`)+
-   ` This week: <b>${fmt(T(pl),0)} trips</b> (${T(pl)-T(normal)>=0?'+':''}${fmt(T(pl)-T(normal),0)}), <b>${fmt(K(pl),0)} km</b> (${K(pl)-K(normal)>=0?'+':''}${fmt(K(pl)-K(normal),0)}) and <b>${fmt(pl.co2,1)} t CO₂</b> (${dCO2>=0?'+':''}${fmt(dCO2,1)} t) vs a normal week. Best share on full trucks now: <b>${fmt(Math.min(...alphas)*100,0)}%</b>.`;
-}
-function render(){
-  const c=consts(), pl=plan(alphas,fuel), base=plan(DAYS.map(()=>P.a0/100),'diesel');
-  const ch=checks(pl.rows), broken=ch.filter(x=>!x.ok).length;
-  const avgA=alphas.reduce((s,a)=>s+a,0)/6; pl.avgA=avgA;
-  try{localStorage.setItem('edeka-co2-plan',JSON.stringify({ts:Date.now(),alpha:avgA,fuel,mode,feasible:!broken,shH:P.shH,sh:P.sh,fleet:P.fleet,days:pl.rows.map((r,i)=>({d:DAYS[i],hrs:r.hrs,D:r.D,trucks:r.trucks}))}));}catch(e){}
-  const uniform=alphas.every(a=>Math.abs(a-alphas[0])<1e-9);
-  const save=1-pl.co2/base.co2;
-  $('alpha').value=Math.round(avgA*100);$('aRead').textContent=(uniform?'':'avg ')+fmt(avgA*100,0)+'%';
-  tween('kCO2',pl.co2,1);
-  $('kDelta').textContent=(save>=0?'▼ ':'▲ ')+fmt(Math.abs(save)*100,1)+'%';$('kDelta').className='delta'+(save<0?' up':'');
-  $('kCO2s').textContent=`vs today (${fmt(base.co2,1)} t) · ${fmt(Math.abs(base.co2-pl.co2)*P.wk,0)} t a year ${save>=0?'saved':'extra'}`;
-  const cc=consts(),trips=q=>q.rows.reduce((s,r)=>s+r.nF+r.nL,0),kms=q=>q.rows.reduce((s,r)=>s+r.nF*cc.kmF+r.nL*cc.kmL,0);
-  const tP=trips(pl),tB=trips(base),kP=kms(pl),kB=kms(base);
-  tween('kTr',tP,0);$('kTrD').textContent=(tP<=tB?'▼ ':'▲ ')+fmt(Math.abs(tB-tP),0);$('kTrD').className='delta'+(tP>tB?' up':'');
-  const EF=Math.floor(effFleet()+1e-9);$('kTrs').innerHTML=`<b style="color:var(--ink)">${fmt(kP,0)} km</b> a week (${kP<=kB?'−':'+'}${fmt(Math.abs(kB-kP),0)} km vs today ${fmt(kB,0)}) · fewer, fuller trips = less CO₂<br>${pl.trucks} trucks on the busiest day, ${EF-pl.trucks>=0?(EF-pl.trucks)+' of '+EF+' spare':(pl.trucks-EF)+' short'} · today ${base.trucks}`;
-  const top=pl.rows.map((r,i)=>({d:DAYS[i],t:r.trucks,p:r.D})).sort((a,b)=>b.t-a.t).slice(0,3);
-  $('dayList').innerHTML=top.map(t=>`<div class="r"><b>${t.d}</b><span style="color:var(--mut)">${fmt(t.p,0)} pallets</span><span class="v">${t.t} trucks</span></div>`).join('');
-  const names=['No out-of-stock','Healthy load (safety check)','Driver time','Delivery time windows'];
-  const detail=[`${fmt(pl.rows[3].D,0)} pallets delivered (Thu)`,`fullest truck ${fmt(Math.max(P.uF*(avgA>0),...pl.rows.map(r=>r.lL*100)),0)}% of max ${P.uMax}%`,`${fmt(Math.max(...pl.rows.map(r=>r.hrs)),0)} of ${fmt(effFleet()*P.sh*P.shH,0)} tour hours`,`max ${fmt(100-TW(),0)}% on full trucks · plan ${fmt(Math.max(...pl.rows.map(r=>r.x/r.D*100)),0)}%`];
-  $('freshInfo').innerHTML=`Info (not a constraint): food is on the truck ${fmt(Math.max(...pl.rows.map(r=>r.fresh)),0)} min on average · temperature-controlled trucks, max 2 stops per tour`;
-  $('ruleList').innerHTML=[1,2,3,4].map(k=>{const ok=ch.filter(x=>x.k===k).every(x=>x.ok);return `<div class="r"><span class="st ${ok?'ok':'no'}">${ok?'OK':'Broken'}</span><span class="t">${k}. ${names[k-1]}</span><span class="n">${detail[k-1]}</span></div>`;}).join('');
-  $('feasChip').textContent=broken?'Not feasible':'Feasible';$('feasChip').className='st '+(broken?'no':'ok');
-  $('feas').textContent=broken?'Not feasible':'Feasible';$('feas').className='st '+(broken?'no':'ok');
-  const pn={today:"Today's plan",best:'Best plan',custom:'Your plan',start:'Starting plan (70%)'}[mode];
-  $('planName').textContent=pn+(fuel==='lng'?' · Bio-LNG':' · Diesel');
-  $('routeChip').textContent=broken?'Constraint broken':pn;$('routeChip').className='chip'+(broken?' bad':'');
-  $('heroSub').textContent=`${P.N} stores · ${fmt(P.N*P.d,0)} pallets a day on average · Mon–Sat · EDEKA Minden-Hannover`;
-  $('nStores').textContent=P.N;$('kmH').textContent=P.kmH;$('km1').textContent=KM1();$('palDay').textContent=fmt(P.N*P.d,0);
-  $('splitTxt').textContent=`FTL ${fmt(avgA*100,0)}% · LTL ${fmt((1-avgA)*100,0)}%`;$('bF').style.width=avgA*100+'%';$('bL').style.width=(1-avgA)*100+'%';
-  drawScene(pl,c);
-  chart1();
-  bars('ch2',pl.rows.map((r,i)=>({lab:DAYS[i],parts:[{v:r.nF,c:'#4C9BFF'},{v:r.nL,c:'#FFD500'}],tip:`<b>${DAYS[i]}</b><br>Full-truck tours: ${fmt(r.nF,0)}<br>Part-full tours: ${fmt(r.nL,0)}<br>Pallets: ${fmt(r.D,0)}`})),{ymax:Math.max(...pl.rows.map(r=>r.nF+r.nL),...base.rows.map(r=>r.nF+r.nL))});
-  bars('ch3',pl.rows.map((r,i)=>({lab:DAYS[i],parts:[{v:r.trucks,c:'#4C9BFF'}],tip:`<b>${DAYS[i]}</b><br>Trucks needed: ${r.trucks}<br>Spare: ${Math.floor(effFleet()+1e-9)-r.trucks}`})),{ymax:Math.max(P.fleet,...pl.rows.map(r=>r.trucks)),line:Math.floor(effFleet()+1e-9)});
-  disBanner(pl);
-  // store example
-  const d0=day(3,alphas[3],fuel);
-  const fillT=(id,n,col)=>{$(id).innerHTML='';for(let k=0;k<P.Q;k++){const s=document.createElement('span');if(k<Math.round(n))s.style.background=col;$(id).appendChild(s);}};
-  fillT('trF',c.uF*c.Q,'#4C9BFF');fillT('trL',P.d,'#FFD500');
-  $('stF').innerHTML=`${fmt(c.uF*c.Q,1)} pallets (${P.uF}% full) for 2 stores · ${c.kmF} km tour<br>CO₂ per pallet <b style="color:var(--ink)">${fmt(d0.perPalF,2)} kg</b> · food on truck ≈ ${fmt(c.fresF,0)} min`;
-  $('stL').innerHTML=`${fmt(P.d,1)} pallets (${fmt(P.d/P.Q*100,0)}% full) for 1 store · ${c.kmL} km tour<br>CO₂ per pallet <b style="color:var(--ink)">${fmt(d0.perPalL,2)} kg</b> · food on truck ≈ ${fmt(c.fresL,0)} min`;
-  document.querySelectorAll('.dTxt').forEach(e=>e.textContent=P.d);
-  document.querySelectorAll('.umaxTxt').forEach(e=>e.textContent=P.uMax);document.querySelectorAll('.twTxt').forEach(e=>e.textContent=P.tw);
-  // decision table
-  let h='<tr><th>Day</th><th class="num">Demand factor</th><th class="num">Demand (pallets)</th><th class="num" style="text-transform:none">α (FTL %)</th><th class="num">FTL pallets</th><th class="num">LTL pallets</th><th class="num">FTL tours</th><th class="num">LTL tours</th><th class="num">CO₂ (t)</th><th class="num">Trucks</th></tr>';
-  pl.rows.forEach((r,i)=>{h+=`<tr><td>${DAYS[i]}</td><td class="num">${FACT[i].toFixed(2)}</td><td class="num">${fmt(r.D,0)}</td><td class="num"><input type="number" min="0" max="100" step="1" data-day="${i}" value="${Math.round(alphas[i]*1000)/10}"></td><td class="num">${fmt(r.x,0)}</td><td class="num">${fmt(r.y,0)}</td><td class="num">${fmt(r.nF,1)}</td><td class="num">${fmt(r.nL,1)}</td><td class="num">${fmt(r.co2,2)}</td><td class="num">${r.trucks}</td></tr>`;});
-  const S_=k=>pl.rows.reduce((s,r)=>s+r[k],0);
-  h+=`<tr class="grp"><td>Week</td><td></td><td class="num">${fmt(S_('D'),0)}</td><td></td><td class="num">${fmt(S_('x'),0)}</td><td class="num">${fmt(S_('y'),0)}</td><td class="num">${fmt(S_('nF'),0)}</td><td class="num">${fmt(S_('nL'),0)}</td><td class="num">${fmt(pl.co2,2)}</td><td class="num">${pl.trucks}</td></tr>`;
-  $('tDec').innerHTML=h;
-  $('tDec').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{animCharts=false;alphas[+e.target.dataset.day]=Math.max(0,Math.min(100,+e.target.value||0))/100;mode='custom';render();}));
-  { const base0=plan(DAYS.map(()=>P.a0/100),'diesel').co2,rows=[0,5,10,15,20,25,30].map(m=>{const q=plan(DAYS.map(()=>1-m/100),fuel);return {m,co2:q.co2,tr:q.trucks,ok:checks(q.rows).filter(c=>c.k!==4).every(c=>c.ok)};});
-    const mx=Math.max(...rows.map(r=>r.co2),base0);
-    let h='<tr><th class="num">Tight-window stores</th><th class="num">Best share on full trucks</th><th>CO₂ per week</th><th class="num">t CO₂</th><th class="num">vs today</th><th class="num">Saved per year</th><th class="num">Trucks (busiest day)</th></tr>';
-    rows.forEach(r=>{const cur=r.m===Math.round(P.tw);
-      h+=`<tr${cur?' class="grp"':''}><td class="num">${r.m}%${cur?' (current setting)':''}</td><td class="num">${100-r.m}%</td><td style="width:32%"><div style="height:10px;border-radius:99px;background:rgba(255,255,255,.08)"><div style="height:10px;border-radius:99px;width:${(r.co2/mx*100).toFixed(1)}%;background:${cur?'var(--yel)':'var(--blue)'}"></div></div></td><td class="num">${fmt(r.co2,1)}</td><td class="num">−${fmt((1-r.co2/base0)*100,1)}%</td><td class="num">${fmt((base0-r.co2)*P.wk,0)} t</td><td class="num">${r.tr}${r.ok?'':' (breaks a constraint)'}</td></tr>`;});
-    $('tSens').innerHTML=h;
-    $('sensNote').textContent=`Each 5 points more tight-window stores costs about ${fmt((rows[6].co2-rows[0].co2)/6,1)} t CO₂ a week. Today (${fmt(P.a0,0)}% on full trucks): ${fmt(base0,1)} t.`; }
-  $('objVal').textContent=fmt(pl.co2,2)+' t CO₂ per week';
-  const desc={1:'No out-of-stock: delivered = demand',2:'Healthy load (safety check): fullest truck',3:'Driver time: tour hours ≤ fleet × shifts × 9 h',4:'Delivery time windows: w × FTL pallets − (1 − w) × LTL pallets ≤ 0'};
-  let t='<tr><th>#</th><th>Constraint</th><th>Day</th><th class="num">Left side</th><th>Sign</th><th class="num">Right side</th><th>Unit</th><th class="num">Broken? (0/1)</th></tr>';
-  [1,2,3,4].forEach(k=>{t+=`<tr class="grp"><td>${k}</td><td colspan="7">${desc[k]}</td></tr>`;ch.filter(x=>x.k===k).forEach(x=>{const dp=x.u==='min'||x.u==='% full'?1:0;t+=`<tr><td></td><td></td><td>${x.day}</td><td class="num">${fmt(x.lhs,dp)}</td><td>${x.s}</td><td class="num">${fmt(x.rhs,dp)}</td><td>${x.u}</td><td class="num ${x.ok?'f0':'f1'}">${x.ok?0:1}</td></tr>`;});});
-  t+=`<tr class="grp"><td colspan="7">Sum of flags</td><td class="num">${broken}</td></tr>`;$('tCon').innerHTML=t;
-}
-const LIM={N:[1,2000],d:[1,33],km1:[1,300],fleet:[1,1000],a0:[0,100],uMax:[50,100],tw:[0,100],Q:[1,60],uF:[10,100],kmb:[0,100],v:[5,120],un:[0,300],ld:[0,300],fe:[1,100],ff:[1,100],EF:[0.1,10],lng:[0,100],hub:[0,100],kmH:[1,1000],vH:[5,130],sh:[1,3],shH:[1,24],wk:[1,53]};
-const FACT0=[...FACT];
-function renderParams(){
-  const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':'Assumption'}</span>`;
-  let h='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
-  for(const k of EDIT){const d=DEF[k];h+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${P[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
-  $('tPar').innerHTML=h;
-  let f='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
-  for(const k in DEF){if(EDIT.includes(k))continue;const d=DEF[k];f+=`<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${P[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}</td></tr>`;}
-  f+=`<tr><td>Demand by weekday (Mon–Sat)</td><td class="num">${FACT.map((x,i)=>`<input type="number" step="0.05" min="0.1" max="3" data-f="${i}" value="${x}" title="${DAYS[i]}" style="width:58px;margin:2px">`).join('')}</td><td>× average</td><td><span class="src a">Assumption</span></td><td class="mini">Friday and Saturday are busier</td></tr>`;
-  $('tFix').innerHTML=f;
-  $('tFix').querySelectorAll('input[data-f]').forEach(inp=>inp.addEventListener('change',e=>{animCharts=false;const i=+e.target.dataset.f;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=FACT[i];return;}v=Math.max(0.1,Math.min(3,v));e.target.value=v;FACT[i]=v;render();}));
-  document.querySelectorAll('#tPar input,#tFix input[data-k]').forEach(inp=>inp.addEventListener('change',e=>{animCharts=false;const k=e.target.dataset.k;let v=parseFloat(e.target.value);if(isNaN(v)){e.target.value=P[k];return;}v=Math.max(LIM[k][0],Math.min(LIM[k][1],v));if(['N','fleet','sh','wk'].includes(k))v=Math.round(v);e.target.value=v;P[k]=v;render();}));
-}
-$('alpha').addEventListener('input',e=>{animCharts=false;alphas=DAYS.map(()=>e.target.value/100);mode='custom';render();});
-$('bBest').addEventListener('click',()=>{animCharts=true;const b=best(fuel);if(b.some(v=>v===null)){alphas=b.map(v=>v??Math.max(0,Math.min(1,1-TW()/100)));mode='custom';render();$('bestNote').textContent=DS.on?'Disruption: not enough driver time on some days. See the red box for what to do.':'No plan keeps all 4 constraints with these settings. Relax a constraint in Settings.';}else{alphas=b;mode='best';render();$('bestNote').textContent='Lowest CO₂ that keeps all 4 constraints on every day';}});
-$('bToday').addEventListener('click',()=>{animCharts=true;alphas=DAYS.map(()=>P.a0/100);fuel='diesel';mode='today';document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x.dataset.f==='diesel'));render();});
-$('bReset').addEventListener('click',()=>{animCharts=true;DS={...DS0};resetP();FACT0.forEach((x,i)=>FACT[i]=x);alphas=DAYS.map(()=>START);mode='start';renderParams();render();});
-document.querySelectorAll('#fuelSeg button').forEach(b=>b.addEventListener('click',()=>{animCharts=true;fuel=b.dataset.f;document.querySelectorAll('#fuelSeg button').forEach(x=>x.classList.toggle('on',x===b));render();}));
-document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));hideTip();animCharts=true;render();}));
-$('bDis').addEventListener('click',()=>{DS.on=!DS.on;$('bBest').click();});
-[['dTw','tw'],['dDem','dem'],['dKm','km']].forEach(([id,k])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;animCharts=false;$('bBest').click();}));
-const PRE={windows:{tw:15,dem:0,km:0},peak:{tw:0,dem:20,km:0},road:{tw:0,dem:0,km:15},bad:{tw:10,dem:10,km:10}};
-document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{Object.assign(DS,PRE[b.dataset.p]);$('bBest').click();}));
-renderParams();render();
+function drawChart(c,R,B){const W=560,H=300,L=52,Rg=14,T=14,Bt=40,pw=W-L-Rg,ph=H-T-Bt;
+  const y0=evalX(c,0,0).co2,y1=evalX(c,c.D,0).co2,lo=Math.floor(y0*0.9),hi=Math.ceil(y1*1.05);
+  const X=p=>L+p/100*pw,Y=v=>T+ph-(v-lo)/(hi-lo)*ph;let g='';
+  for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${L}" x2="${W-Rg}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${L-8}" y="${Y(v)+4}" fill="#929AA4" font-size="11" text-anchor="end">${fmt(v)}</text>`;}
+  for(let p=0;p<=100;p+=20)g+=`<text x="${X(p)}" y="${H-Bt+18}" fill="#929AA4" font-size="11" text-anchor="middle">${p}%</text>`;
+  g+=`<text x="${L+pw/2}" y="${H-4}" fill="#C8D2DE" font-size="11.5" text-anchor="middle">Share of pallets on 1-stop trips (x)</text><text x="12" y="${T+ph/2}" fill="#C8D2DE" font-size="11.5" text-anchor="middle" transform="rotate(-90 12 ${T+ph/2})">t CO₂ per day</text>`;
+  const sl=s,cp=B.cap===null?100:Math.max(0,Math.min(100,B.cap/c.D*100));
+  if(sl>0)g+=`<rect x="${X(0)}" y="${T}" width="${X(sl)-X(0)}" height="${ph}" fill="rgba(255,107,107,.16)"/><text x="${X(sl/2)}" y="${T+16}" fill="#FFB4B4" font-size="11" text-anchor="middle">below rule</text>`;
+  if(cp<100)g+=`<rect x="${X(cp)}" y="${T}" width="${X(100)-X(cp)}" height="${ph}" fill="rgba(255,107,107,.16)"/><text x="${X((cp+100)/2)}" y="${T+16}" fill="#FFB4B4" font-size="11" text-anchor="middle">not enough driver hours</text>`;
+  if(sl>0)g+=`<line x1="${X(sl)}" x2="${X(sl)}" y1="${T}" y2="${T+ph}" stroke="#FF6B6B" stroke-dasharray="4 4"/>`;
+  if(cp<100)g+=`<line x1="${X(cp)}" x2="${X(cp)}" y1="${T}" y2="${T+ph}" stroke="#FF6B6B" stroke-dasharray="4 4"/>`;
+  g+=`<line x1="${X(0)}" y1="${Y(y0)}" x2="${X(100)}" y2="${Y(y1)}" stroke="#FFD500" stroke-width="2"/>`;
+  const px=R.x/c.D*100;g+=`<circle cx="${X(px)}" cy="${Y(R.co2)}" r="7" fill="#fff" stroke="#071422" stroke-width="2"/><text x="${X(px)+10}" y="${Y(R.co2)-10}" fill="#fff" font-size="12" font-weight="700">${fmt(R.co2,1)} t</text>`;
+  g+=`<rect id="hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/><line id="xh" y1="${T}" y2="${T+ph}" stroke="rgba(255,255,255,.35)" visibility="hidden"/>`;
+  const svg=$('chart');svg.innerHTML=g;const tip=$('tip');
+  svg.onmousemove=e=>{const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;if(sx<L||sx>W-Rg){tip.style.display='none';return;}
+    const p=Math.round((sx-L)/pw*100),q=evalX(c,p/100*c.D,s);const xh=$('xh');xh.setAttribute('x1',X(p));xh.setAttribute('x2',X(p));xh.setAttribute('visibility','visible');
+    tip.style.display='block';tip.innerHTML=`<b>${p}% 1-stop</b><br>${fmt(q.co2,1)} t CO₂ · ${fmt(q.h)} h<br>${q.ok?'allowed':'not allowed'}`;
+    const pr=svg.parentElement.getBoundingClientRect();tip.style.left=Math.min(e.clientX-pr.left+12,pr.width-150)+'px';tip.style.top=(e.clientY-pr.top+12)+'px';};
+  svg.onmouseleave=()=>{tip.style.display='none';$('xh').setAttribute('visibility','hidden');};
+  svg.onclick=e=>{const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*W;if(sx<L||sx>W-Rg)return;xm=Math.round((sx-L)/pw*100);mode='manual';render();};}
+function syncDis(){$('dOut').value=DS.out;$('dTr').value=DS.tr;$('dDem').value=DS.dem;$('vOut').textContent=DS.out+'%';$('vTr').textContent=DS.tr+'%';$('vDem').textContent='+'+DS.dem+'%';
+  $('disBox').classList.toggle('on',DS.on);$('bDis').classList.toggle('on',DS.on);$('bDis').textContent=DS.on?'Disruption ON':'Disruption';}
+function buildSet(){$('set').innerHTML=`<tr><th>Setting</th><th class="n">Value</th><th>Unit</th><th>Type</th><th>Why this number</th></tr>`+META.map(m=>`<tr><td>${m[1]}</td><td class="n"><input type="number" step="any" data-k="${m[0]}" value="${P[m[0]]}"></td><td class="mini">${m[2]}</td><td><span class="src ${m[3]}">${m[3]==='s'?'source':'estimate'}</span></td><td class="mini">${m[4]}</td></tr>`).join('')+
+ `<tr><td colspan="5"><button class="dis" id="bReset" style="margin-top:6px">Reset to default</button></td></tr>`;
+ document.querySelectorAll('#set input').forEach(i=>i.oninput=()=>{const v=parseFloat(i.value);if(isFinite(v)&&v>0){P[i.dataset.k]=v;mode='best';render();}});
+ $('bReset').onclick=()=>{P={...DEF};buildSet();mode='best';render();};}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-d]'),q=e.target.closest('[data-s]');if(d){day=+d.dataset.d;mode='best';render();}if(q){s=+q.dataset.s;mode='best';render();}});
+$('sSl').oninput=e=>{s=+e.target.value;mode='best';render();};
+$('xSl').oninput=e=>{xm=+e.target.value;mode='manual';render();};
+$('bBest').onclick=()=>{mode='best';render();};
+$('bDis').onclick=()=>{DS.on=!DS.on;if(DS.on&&!DS.out&&!DS.tr&&!DS.dem)DS.out=15;mode='best';syncDis();render();};
+['dOut','dTr','dDem'].forEach((id,i)=>$(id).oninput=e=>{DS[['out','tr','dem'][i]]=+e.target.value;mode='best';syncDis();render();});
+document.querySelectorAll('.presets button').forEach(b=>b.onclick=()=>{Object.assign(DS,PRE[b.dataset.p]);mode='best';syncDis();render();});
+buildSet();syncDis();render();
 </script>
 </body>
 </html>
