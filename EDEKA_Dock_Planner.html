@@ -167,12 +167,12 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
   <b style="color:#FFB4B4">Disruption: set what is happening today</b>
   <div class="dgrid">
     <label><span>Loaders off <i>sickness, strike</i></span><input type="range" id="dLo" min="0" max="50" step="5"><b id="dLoV"></b></label>
-    <label><span>Doors out of service <i>breakdown, repair</i></span><input type="range" id="dDr" min="0" max="20" step="1"><b id="dDrV"></b></label>
+    <label><span>Doors out of service <i>breakdown, repair</i></span><input type="range" id="dDr" min="0" max="40" step="1"><b id="dDrV"></b></label>
     <label><span>Picking less predictable <i>system outage</i></span><input type="range" id="dPk" min="0" max="200" step="10"><b id="dPkV"></b></label>
     <label><span>Slower loading <i>winter, damaged pallets</i></span><input type="range" id="dSl" min="0" max="50" step="5"><b id="dSlV"></b></label>
     <label><span>More volume <i>holiday peak</i></span><input type="range" id="dVol" min="0" max="40" step="5"><b id="dVolV"></b></label>
   </div>
-  <div class="presets"><span class="mini">Quick picks:</span><button data-p="flu">Sickness (15% loaders off)</button><button data-p="door">Door breakdown (14 doors)</button><button data-p="it">Picking system outage</button><button data-p="xmas">Christmas peak (+20%)</button><button data-p="winter">Winter morning</button></div>
+  <div class="presets"><span class="mini">Quick picks:</span><button data-p="flu">Sickness (15% loaders off)</button><button data-p="door">Door breakdown (26 doors)</button><button data-p="it">Picking system outage</button><button data-p="xmas">Christmas peak (+20%)</button><button data-p="winter">Winter morning</button></div>
   <div id="disOut" style="margin-top:8px"></div>
 </div>
 </div>
@@ -237,7 +237,7 @@ const DEF={
  pal:{v:8500,l:'Pallets shipped per day',u:'pallets',t:'e',n:'EDEKA: about 8,500 pallets a day at Lauenau'},
  wave:{v:40,l:'Share of trips in the morning wave',u:'%',t:'a',n:'Stores want goods before opening, so departures bunch early'},
  waveH:{v:4,l:'Length of the morning wave',u:'h',t:'a',n:'03:00 to 07:00'},
- doors:{v:48,l:'Dock doors for store trucks',u:'doors',t:'a',n:'Not published. Estimate for a 71,000 m² site (SSI Schäfer) with about 400 store trips a day'},
+ doors:{v:60,l:'Dock doors for store trucks (outbound)',u:'doors',t:'a',n:'Not published for Lauenau. EDEKA Nord Neumünster: 189 doors on 110,000 m² (2026); EDEKA Minden-Hannover Wiefelstede: about 150 loading points (2018). Same ratio for Lauenau (71,000 m²): about 120 doors, half of them for store trucks = 60'},
  stage:{v:33,l:'Staging places per door',u:'pallets',t:'a',n:'One truckload lane in front of each door'},
  tDock:{v:10,l:'Dock, check and paperwork per truck',u:'min',t:'a',n:'Estimate'},
  tPal:{v:1.5,l:'Loading time per pallet (one loader)',u:'min',t:'a',n:'Electric pallet truck: about 45 min for a full 30-pallet load'},
@@ -460,7 +460,7 @@ function render(){
   $('planName').textContent=(mode==='best'?'Best plan':'Your plan')+(slots?' · fixed slots':' · free departures');
   $('heroSub').textContent=`${fmt(r.trips,0)} store trips a day${linked?' (live from step 1)':''} · ${fmt(r.pal,0)} pallets · ${fmt(r.lamH,1)} trucks an hour in the ${hhmm(0)}–${hhmm(P.waveH*60)} wave · ${fmt(r.q,1)} pallets a truck · ${r.doors} doors`;
   $('aN').textContent=N;
-  $('aNS').innerHTML=N===best.n?`Lowest cost: €${fmt(best.cost,0)} per peak hour. Pick ${B} min ahead of each truck.`:`Best is <b>${best.n}</b> loaders (€${fmt(best.cost,0)}). Yours costs €${fmt(r.cost-best.cost,0)} more per peak hour.`;
+  $('aNS').innerHTML=N===best.n?`One loader per truck. At the peak about <b>${fmt(r.lamH*r.p/60,0)} trucks are loaded at the same time</b>, at ${fmt(r.lamH*(r.p+P.tIO)/60,0)} of the ${r.doors} doors. Lowest cost: €${fmt(best.cost,0)} per peak hour. Pick ${B} min ahead.`:`Best is <b>${best.n}</b> loaders (€${fmt(best.cost,0)}). Yours costs €${fmt(r.cost-best.cost,0)} more per peak hour.`;
   $('kCost').textContent='€'+fmt(r.cost,0);$('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${fmt(r.costW,0)} trucks waiting`;
   const sm=simMany(N,B,100);
   $('kWait').textContent=fmt(r.Wq,1);$('kWaitS').textContent=`formula · simulated mornings ${fmt(sm.wait,1)} min`;
@@ -537,7 +537,7 @@ document.querySelectorAll('#slotSeg button').forEach(b=>b.addEventListener('clic
 $('bDis').addEventListener('click',()=>{DS.on=!DS.on;doBest();});
 [['lo','dLo'],['dr','dDr'],['pk','dPk'],['sl','dSl'],['vol','dVol']].forEach(([k,id])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;doBest();}));
 const Z0={lo:0,dr:0,pk:0,sl:0,vol:0};
-const PRE={flu:{...Z0,lo:15},door:{...Z0,dr:14},it:{...Z0,pk:100},xmas:{...Z0,vol:20},winter:{...Z0,sl:20,pk:30}};
+const PRE={flu:{...Z0,lo:15},door:{...Z0,dr:26},it:{...Z0,pk:100},xmas:{...Z0,vol:20},winter:{...Z0,sl:20,pk:30}};
 document.querySelectorAll('.presets button').forEach(b=>b.addEventListener('click',()=>{Object.assign(DS,PRE[b.dataset.p]);doBest();}));
 $('bPlay').addEventListener('click',()=>{playing=!playing;$('bPlay').textContent=playing?'Pause':'Play';});
 document.querySelectorAll('#spdSeg button').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.x;document.querySelectorAll('#spdSeg button').forEach(x=>x.classList.toggle('on',x===b));}));
