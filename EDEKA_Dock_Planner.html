@@ -141,7 +141,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
 @media(max-width:1100px){.kp{grid-template-columns:1fr 1fr}.g3c{grid-template-columns:1fr}}
 @media(max-width:640px){.kp{grid-template-columns:1fr}}
 @media(max-width:600px){.pagehead h1{font-size:34px!important}.pagehead h1 .live{display:inline-flex;margin:8px 0 0;font-size:12px}.pill{flex-wrap:wrap}}
-.answer{display:grid;grid-template-columns:auto minmax(200px,300px) 1fr;gap:28px;align-items:center}.ansR{max-width:560px;justify-self:end;width:100%}
+.answer{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}.ansR{max-width:560px;justify-self:end;width:100%}
 @media(max-width:900px){.answer{grid-template-columns:1fr}.ansR{justify-self:stretch}}
 .warnline{color:#FFB4B4}
 .steps{margin:8px 0 0;padding-left:22px;line-height:1.65;color:#C8D2DE;font-size:14px}.steps li{margin-bottom:6px}.steps b{color:var(--ink)}
@@ -179,7 +179,6 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
 </div>
 <div class="lower">
   <div class="glass answer"><div class="ansL"><div class="lab">Answer</div><div class="big" style="font-size:56px"><span id="aN">–</span><small> loaders</small></div><div class="mini" id="aNS"></div></div>
-    <div class="ansM"><div class="lab">Outbound bays (fixed)</div><div class="big" style="font-size:56px"><span id="aD">–</span><small> bays</small></div><div class="mini" id="aDS"></div></div>
     <div class="ansR"><div class="slider"><div class="lab">Try your own number <b id="nV" style="color:var(--yel)"></b></div><input type="range" id="nIn" min="1" max="80" step="1"><div class="ends"><span>1</span><span id="nMaxT">80</span></div></div>
     <button class="cta" id="bBest">Find the best number</button><p class="mini" id="bestNote" style="margin:8px 0 0"></p></div></div>
   <div class="grid kp" style="margin-top:16px">
@@ -463,7 +462,6 @@ function render(){
   $('heroSub').textContent=`${fmt(r.trips,0)} store trips a day${linked?' (live from step 1)':''} · ${fmt(r.pal,0)} pallets · ${fmt(r.lamH,1)} trucks an hour in the ${hhmm(0)}–${hhmm(P.waveH*60)} wave · ${fmt(r.q,1)} pallets a truck · ${r.doors} outbound bays`;
   $('aN').textContent=N;
   $('aNS').innerHTML=N===best.n?`${N} loaders across <b>${r.doors} fixed outbound bays</b>, one loader team per truck. Lowest cost: €${fmt(best.cost,0)} per peak hour. Pick ${B} min ahead.`:`Best is <b>${best.n}</b> loaders (€${fmt(best.cost,0)}). Yours costs €${fmt(r.cost-best.cost,0)} more per peak hour.`;
-  $('aD').textContent=r.doors;{const inUse=Math.min(r.doors,Math.round(r.lamH*(r.p+P.tIO)/60));$('aDS').innerHTML=`About <b>${inUse} in use</b> at the peak, ${r.doors-inUse} free.${dz('dr')?` (${dz('dr')} of ${P.doors} bays out of service.)`:''} Fixed number used in this calculation; change it in Settings.`;}
   $('kCost').textContent='€'+fmt(r.cost,0);$('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${fmt(r.costW,0)} trucks waiting`;
   const sm=simMany(N,B,100);
   $('kWait').textContent=fmt(r.Wq,1);$('kWaitS').textContent=`formula · simulated mornings ${fmt(sm.wait,1)} min`;
