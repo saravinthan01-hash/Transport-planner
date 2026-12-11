@@ -388,12 +388,12 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <script>
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'],LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const EX={hist:[[146,148,151,161,156,162],[133,134,154,153,155,161],[148,132,142,155,172,179],[136,131,137,154,164,178],[146,148,138,143,162,171],[135,149,133,150,155,171],[144,138,148,161,156,161],[133,137,138,137,167,157]],
-  busy:[0,0,0,0,0,0],wage:25,hrs:9,prem:25,late:340,max:200,src:'example data',mode:'planner',swing:5,ov:{}};
+  busy:[0,0,0,0,0,0],wage:25,hrs:9,prem:25,late:340,max:250,src:'example data',mode:'planner',swing:5,ov:{}};
 const KEY='edeka-driver-shift-planner-v3';
 // best plan of the CO2 Truck Planner (62% of pallets on 2-stop trips, diesel, 125 trucks) - used if the planner has not been opened in this browser
 const PLAN0={alpha:0.618,fuel:'diesel',mode:'best',feasible:true,shH:9,sh:2,fleet:125,days:[1391.7,1391.7,1503.3,1524.6,1718.1,1761.2].map((h,i)=>({d:['Mon','Tue','Wed','Thu','Fri','Sat'][i],hrs:h}))};
 function getPlan(){try{const p=JSON.parse(localStorage.getItem('edeka-co2-plan'));if(p&&p.days&&p.days.length===6)return {...p,live:true};}catch(e){}return {...PLAN0,live:false};}
-let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.hist))return Object.assign(JSON.parse(JSON.stringify(EX)),s);}catch(e){}return JSON.parse(JSON.stringify(EX));})();
+let S=(()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.hist)){if(s.max===200)s.max=250;return Object.assign(JSON.parse(JSON.stringify(EX)),s);}}catch(e){}return JSON.parse(JSON.stringify(EX));})();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
 let manual=[null,null,null,null,null,null],sel=5,played={n:0,you:0,avg:0},playing=false;
 const $=id=>document.getElementById(id);
@@ -609,7 +609,7 @@ const SET=[
  {k:'hrs',l:'Hours paid in one driver day',u:'h',t:'e',n:'An idle driver is still paid the full day: wage × these hours',lim:[1,15]},
  {k:'prem',l:'Overtime extra',u:'%',t:'s',n:'Collective agreement, commercial transport Lower Saxony (GVN/ver.di MTV §5): +25%',lim:[0,300]},
  {k:'late',l:'Cost of a late store delivery',u:'€ per tour',t:'e',n:'Empty shelves for a while, store staff waiting, a re-planned tour',lim:[0,20000]},
- {k:'max',l:'Most drivers available on one day',u:'drivers',t:'e',n:'Upper limit for the plan, e.g. drivers on the payroll',lim:[1,10000],int:1}];
+ {k:'max',l:'Most drivers available on one day',u:'drivers',t:'e',n:'Upper limit for the plan: 125 trucks × 2 drivers = 250 (drivers on the payroll)',lim:[1,10000],int:1}];
 const TAGN={s:'Source',l:'Tool 1',e:'Estimate'};
 function goView(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo({top:0,behavior:'smooth'});render();}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
