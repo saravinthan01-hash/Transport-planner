@@ -212,6 +212,22 @@ details summary::before{color:var(--edeka)}
 @media(max-width:980px){.hhead h1,h1{font-size:40px}.app{padding:16px}.bbig{font-size:72px}.clock{display:none}}
 .total{flex-wrap:wrap;row-gap:6px}.total small{flex:1 1 150px}
 @media(max-width:600px){.total span{font-size:52px}.total .tt{font-size:40px}}
+
+.nav{display:flex;gap:28px;margin-left:44px}
+.nav button{background:none!important;border:0!important;border-radius:0!important;color:#8C98A4;font:800 19px var(--disp);letter-spacing:1.6px;text-transform:uppercase;padding:6px 0 8px;border-bottom:2.5px solid transparent!important}
+.nav button:hover{color:var(--ink)}.nav button.on{color:var(--ink);border-bottom-color:var(--ink)!important}
+.view{display:none}.view.on{display:block}
+.pagehead{padding:4px 0 14px}.pagehead .mini{font:500 10.5px var(--mono);letter-spacing:1.2px;color:var(--soft)}
+h2.ph{font:800 64px/.95 var(--disp);text-transform:uppercase;margin:8px 0 8px}
+.how1{display:flex;gap:16px;align-items:flex-start;min-width:0}.how1>div{min-width:0}.eq{overflow-wrap:anywhere}.how1 p{line-height:1.65;color:var(--soft);margin:6px 0}.how1 b{color:var(--ink)}
+.how1 h3{font:800 23px var(--disp);text-transform:uppercase;letter-spacing:.5px;margin:2px 0 4px}
+.hn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:500 12px var(--mono)}
+.eq{display:block;font:800 21px var(--disp);letter-spacing:.4px;color:var(--ink);background:#F4F7F6;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+.howt td,.howt th{text-align:right}.howt td:first-child,.howt th:first-child{text-align:left}.howt tr.bst td{background:#FFF7CC}
+.settab td{white-space:normal;vertical-align:middle;text-align:left}.settab td.num{text-align:right;white-space:nowrap}.settab th{text-align:left}
+.nt{text-transform:none!important}
+.hrsrow{display:flex;flex-wrap:nowrap;gap:6px;justify-content:flex-end}.hrsrow label{display:flex;flex-direction:column;align-items:flex-end;font:500 9.5px var(--mono);color:var(--mut)}.hrsrow input{width:66px;padding:6px 5px}
+@media(max-width:980px){.hrsrow{flex-wrap:wrap;justify-content:flex-start}.nav{margin-left:0;order:3;width:100%}h2.ph{font-size:44px}.how1{flex-direction:column;align-items:stretch}}
 </style>
 <style id="ftx">
 .backlink{display:inline-flex;align-items:center;gap:6px;font:500 10px var(--mono);letter-spacing:.5px;text-transform:uppercase;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;margin-right:4px;white-space:nowrap}
@@ -230,9 +246,11 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <div class="top">
   <div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11h5M18.5 8.5v5"/></svg></div>
   <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">STEP 3 OF 3 · DRIVER SHIFT PLANNER</div></div>
-  <div class="right"><a class="backlink" href="index.html" title="Back to the start page">← Back to start</a><button class="dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button><button id="bHow">How it works</button><button id="bSrc">Sources</button><button id="bPrint">Print</button><div class="clock"><b id="clk">--:--:--</b><span>LAUENAU · LOCAL TIME</span></div></div>
+  <div class="nav" id="nav"><button data-v="plan" class="on">Plan</button><button data-v="how">How it works</button><button data-v="set">Settings</button></div>
+  <div class="right"><a class="backlink" href="index.html" title="Back to the start page">← Back to start</a><button class="dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button><button id="bPrint">Print</button><div class="clock"><b id="clk">--:--:--</b><span>LAUENAU · LOCAL TIME</span></div></div>
 </div>
 
+<div class="view on" id="v-plan">
 <section class="hero glass">
   <div class="hhead"><h1>Next week's driver plan</h1><div class="total"><span id="tot" class="num">0</span><small>driver days in the week</small><span class="tsep"></span><span id="totT" class="num tt">0</span><small id="totTs">trucks on the busiest day</small></div></div>
     <p class="qline">This page answers: <b>how many drivers to plan for each day next week</b>, when the real need is never exactly known.</p>
@@ -260,19 +278,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
   <div id="board"></div>
 </section>
 
-<section class="glass srcbar">
-  <div class="srchead"><b>Where the numbers come from</b>
-    <div class="seg" id="srcSeg"><button data-s="planner">CO₂ Truck Planner</button><button data-s="history">Your past weeks</button></div>
-    <a class="link" id="openPlanner" href="EDEKA_CO2_Truck_Planner_dashboard.html" target="_blank">Open the CO₂ planner ↗</a></div>
-  <div id="srcPlanner">
-    <p class="srcline" id="srcLine"></p>
-    <label class="swing">Day-to-day swing (σ) <input type="number" id="swing" min="0" max="50" step="0.5"> % of the average <span class="src a">estimate until you load real history</span></label>
-  </div>
-  <div id="srcHistory" hidden>
-    <div class="dz" id="drop">Drop an Excel or CSV file here (Mon–Sat, one row per week) · <button class="link" id="bData">view / edit data</button> · <span id="dataTxt" class="mini"></span></div>
-    <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" hidden>
-  </div>
-</section>
+
 
 <section class="glass mathbar">
   <h2>How the number is calculated <span class="mini" id="mathDay"></span></h2>
@@ -318,7 +324,34 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
   </section>
 </div>
 
+</div>
+<div class="view" id="v-how">
+<div class="pagehead"><div class="mini">THE CONCEPT, STEP BY STEP</div><h2 class="ph">How it works</h2><p class="hint">This tool uses the <b>newsvendor model</b>: decide one number before demand is known, balancing the cost of too many against the cost of too few. Six steps, with today's numbers. Pick a day:</p><div class="seg dseg" id="howDay"></div></div>
+<div id="howBody"></div>
+</div>
+<div class="view" id="v-set">
+<div class="pagehead"><div class="mini">INPUTS</div><h2 class="ph">Settings</h2><p class="hint">Change a number and the whole plan solves again. Tags: <span class="tag s">Source</span> published figure or agreement · <span class="tag l">Step 1</span> from the CO₂ planner or law · <span class="tag e">Estimate</span> our assumption.</p></div>
+<section class="glass srcbar">
+  <div class="srchead"><b>Where the numbers come from</b>
+    <div class="seg" id="srcSeg"><button data-s="planner">CO₂ Truck Planner</button><button data-s="history">Your past weeks</button></div>
+    <a class="link" id="openPlanner" href="EDEKA_CO2_Truck_Planner_dashboard.html" target="_blank">Open the CO₂ planner ↗</a></div>
+  <div id="srcPlanner">
+    <p class="srcline" id="srcLine"></p>
+    <label class="swing">Day-to-day swing (σ) <input type="number" id="swing" min="0" max="50" step="0.5"> % of the average <span class="src a">estimate until you load real history</span></label>
+  </div>
+  <div id="srcHistory" hidden>
+    <div class="dz" id="drop">Drop an Excel or CSV file here (Mon–Sat, one row per week) · <button class="link" id="bData">view / edit data</button> · <span id="dataTxt" class="mini"></span></div>
+    <input type="file" id="file" accept=".csv,.txt,.xlsx,.xls" hidden>
+  </div>
+</section>
+<section class="glass" style="margin-bottom:16px"><h2>Numbers you can change</h2><div class="scroll"><table id="tSet" class="settab"></table></div></section>
+<section class="glass" id="histCard" style="margin-bottom:16px"><h2>Past weeks: drivers needed each day</h2><p class="hint">Used when the data source above is "Your past weeks". Type over the numbers or paste rows from Excel. Leave a cell empty for an unusual week.</p>
+  <div class="scroll"><table id="tHist"></table></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="bAdd" class="small">+ Week</button><button id="bDel" class="small">− Week</button></p>
+  <textarea id="pasteTxt" placeholder="Or paste cells from Excel here (Mon–Sat)"></textarea>
+  <p style="margin:8px 0 0"><button class="pri small" id="bPaste">Use pasted rows</button> <span class="mini" id="pasteMsg"></span></p></section>
 <p class="foot"><button class="link" id="bReset">Reset everything</button></p>
+</div>
 </div>
 
 <!-- modals -->
@@ -332,15 +365,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
   </ol>
   <p class="mini">This is the newsvendor model: decide once, before demand is known, and leftovers (drivers with no work that day) cannot be saved for later.</p>
 </div></div>
-<div class="modal" id="mData" hidden><div class="mbox glass wide">
-  <button class="x" data-close>×</button>
-  <h2>Past weeks: drivers needed each day</h2>
-  <p class="hint">Type over the numbers or paste rows from Excel below. Leave a cell empty for an unusual week.</p>
-  <div class="scroll"><table id="tHist"></table></div>
-  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="bAdd" class="small">+ Week</button><button id="bDel" class="small">− Week</button></p>
-  <textarea id="pasteTxt" placeholder="Or paste cells from Excel here (Mon–Sat)"></textarea>
-  <p style="margin:8px 0 0"><button class="pri small" id="bPaste">Use pasted rows</button> <span class="mini" id="pasteMsg"></span></p>
-</div></div>
+
 <div class="modal" id="mSrc" hidden><div class="mbox glass wide">
   <button class="x" data-close>×</button>
   <h2>Where each number comes from</h2>
@@ -363,7 +388,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <script>
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'],LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const EX={hist:[[146,148,151,161,156,162],[133,134,154,153,155,161],[148,132,142,155,172,179],[136,131,137,154,164,178],[146,148,138,143,162,171],[135,149,133,150,155,171],[144,138,148,161,156,161],[133,137,138,137,167,157]],
-  busy:[0,0,0,0,0,0],wage:25,hrs:9,prem:25,late:340,max:200,src:'example data',mode:'planner',swing:5};
+  busy:[0,0,0,0,0,0],wage:25,hrs:9,prem:25,late:340,max:200,src:'example data',mode:'planner',swing:5,ov:{}};
 const KEY='edeka-driver-shift-planner-v3';
 // best plan of the CO2 Truck Planner (62% of pallets on 2-stop trips, diesel, 125 trucks) - used if the planner has not been opened in this browser
 const PLAN0={alpha:0.618,fuel:'diesel',mode:'best',feasible:true,shH:9,sh:2,fleet:125,days:[1391.7,1391.7,1503.3,1524.6,1718.1,1761.2].map((h,i)=>({d:['Mon','Tue','Wed','Thu','Fri','Sat'][i],hrs:h}))};
@@ -519,7 +544,7 @@ function renderHist(){let h='<tr><th>Week</th>'+DAYS.map(d=>`<th>${d}</th>`).joi
 $('bAdd').onclick=()=>{S.hist.push([null,null,null,null,null,null]);save();renderHist();};
 $('bDel').onclick=()=>{if(S.hist.length>1){S.hist.pop();save();renderHist();render();}};
 $('bPaste').onclick=()=>{const r=parseRows($('pasteTxt').value);if(!r.length){$('pasteMsg').textContent='No rows with 6 numbers found.';return;}$('pasteTxt').value='';$('pasteMsg').textContent='';setHist(r,'pasted data');};
-$('bData').onclick=()=>{renderHist();$('mData').hidden=false;};$('bHow').onclick=()=>{$('mHow').hidden=false;};$('bSrc').onclick=()=>{$('mSrc').hidden=false;};
+
 $('bDis').onclick=()=>{DS.on=!DS.on;manual=manual.map(()=>null);render();};
 [['dAbs','abs'],['dDem','dem'],['dUnc','unc']].forEach(([id,k])=>$(id).addEventListener('input',e=>{DS[k]=+e.target.value;manual=manual.map(()=>null);render();}));
 const PRE={flu:{abs:10,dem:0,unc:1},strike:{abs:20,dem:0,unc:1},peak:{abs:0,dem:15,unc:1},storm:{abs:0,dem:0,unc:2}};
@@ -573,6 +598,64 @@ function hideTip2(){const t=$('bdTip');if(t)t.style.display='none';}
 {const _r=render;render=function(){_r.apply(this,arguments);renderBoard();};}
 (function clk(){const e=$('clk');if(e)e.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Berlin',hour12:false});setTimeout(clk,1000);})();
 renderBoard();
+/* ---------- tabs, editable settings, how it works ---------- */
+S.ov=S.ov||{};
+{const _gp=getPlan;getPlan=function(){const p=_gp(),o=S.ov||{};const r={...p,days:p.days.map((d,i)=>({...d,hrs:(o.hrs&&o.hrs[i]!=null&&isFinite(o.hrs[i]))?o.hrs[i]:d.hrs}))};if(o.shH)r.shH=o.shH;if(o.sh)r.sh=o.sh;if(o.fleet)r.fleet=o.fleet;return r;};}
+const SET=[
+ {k:'shH',o:1,l:'Hours one driver can drive in a day',u:'h',t:'l',tn:'Law',n:'EU Regulation 561/2006: at most 9 h of driving a day. Tour hours ÷ this = drivers needed',lim:[1,15]},
+ {k:'sh',o:1,l:'Drivers per truck in a day',u:'drivers',t:'s',n:'EDEKA Minden-Hannover runs two shifts, so one truck is driven by 2 drivers a day',lim:[1,3],int:1},
+ {k:'fleet',o:1,l:'Trucks in the fleet',u:'trucks',t:'l',n:'From the CO₂ Truck Planner (trucks on store tours)',lim:[1,2000],int:1},
+ {k:'wage',l:'Driver wage, employer cost',u:'€ / h',t:'e',n:'German truck driver pay including employer costs',lim:[1,200]},
+ {k:'hrs',l:'Hours paid in one driver day',u:'h',t:'e',n:'An idle driver is still paid the full day: wage × these hours',lim:[1,15]},
+ {k:'prem',l:'Overtime extra',u:'%',t:'s',n:'Collective agreement, commercial transport Lower Saxony (GVN/ver.di MTV §5): +25%',lim:[0,300]},
+ {k:'late',l:'Cost of a late store delivery',u:'€ per tour',t:'e',n:'Empty shelves for a while, store staff waiting, a re-planned tour',lim:[0,20000]},
+ {k:'max',l:'Most drivers available on one day',u:'drivers',t:'e',n:'Upper limit for the plan, e.g. drivers on the payroll',lim:[1,10000],int:1}];
+const TAGN={s:'Source',l:'Step 1',e:'Estimate'};
+function goView(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo({top:0,behavior:'smooth'});render();}
+document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
+function renderSet(){
+  const box=$('tSet');if(!box||box.contains(document.activeElement))return;S.ov=S.ov||{};const pl=getPlan(),o=S.ov;
+  let h='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Type</th><th>Why this number</th></tr>';
+  h+=`<tr><td>Tour hours per day (Mon–Sat)</td><td class="num hrsrow">${DAYS.map((d,i)=>`<label><span>${d}</span><input type="number" step="any" min="0" max="20000" data-h="${i}" value="${Math.round(pl.days[i].hrs*10)/10}"></label>`).join('')}</td><td>h of driving</td><td><span class="tag l">Step 1</span></td><td class="mini">Read from the CO₂ Truck Planner (${pl.live?'your last plan':'its best plan'}). Type your own hours to override${o.hrs&&o.hrs.some(x=>x!=null)?' · <button class="link" id="bHrsClr">use step 1 again</button>':''}</td></tr>`;
+  SET.forEach(r=>{const v=r.o?pl[r.k]:S[r.k];h+=`<tr><td>${r.l}</td><td class="num"><input type="number" step="any" min="${r.lim[0]}" max="${r.lim[1]}" data-s="${r.k}" value="${v}"></td><td>${r.u}</td><td><span class="tag ${r.t}">${r.tn||TAGN[r.t]}</span></td><td class="mini">${r.n}</td></tr>`;});
+  box.innerHTML=h;
+  box.querySelectorAll('input[data-h]').forEach(inp=>inp.addEventListener('change',e=>{const i=+e.target.dataset.h;let v=parseFloat(e.target.value);o.hrs=o.hrs||[null,null,null,null,null,null];if(!isFinite(v)){o.hrs[i]=null;}else o.hrs[i]=Math.max(0,Math.min(20000,v));manual=manual.map(()=>null);save();e.target.blur();render();}));
+  box.querySelectorAll('input[data-s]').forEach(inp=>inp.addEventListener('change',e=>{const r=SET.find(x=>x.k===e.target.dataset.s);let v=parseFloat(e.target.value);if(!isFinite(v)){v=r.o?(PLAN0[r.k]):EX[r.k];}v=Math.max(r.lim[0],Math.min(r.lim[1],v));if(r.int)v=Math.round(v);if(r.o)o[r.k]=v;else S[r.k]=v;manual=manual.map(()=>null);save();fillC();e.target.blur();render();}));
+  const c=$('bHrsClr');if(c)c.onclick=()=>{o.hrs=null;save();render();};
+  renderHist();
+}
+function renderHow(P){
+  const box=$('howBody');if(!box||!$('v-how').classList.contains('on'))return;const d=P.days[sel],pl=getPlan();if(!d.ok){box.innerHTML='<p>No data for this day.</p>';return;}
+  const fromPl=S.mode==='planner',k=dF(),e=ec(d.best.Q,d.mu,d.sd,P.Co,P.Cu);
+  $('howDay').innerHTML=DAYS.map((x,i)=>`<button data-i="${i}" class="${i===sel?'on':''}">${x}</button>`).join('');$('howDay').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=+b.dataset.i;render();});
+  const rows=P.days.map((x,i)=>x.ok?`<tr class="${i===sel?'bst':''}"><td>${LONG[i]}</td><td>${fmt(x.mu,1)}</td><td>${fmt(x.sd,1)}</td><td>${fmt(P.z,2)}</td><td>${fmt(x.mu+P.z*x.sd,1)}</td><td><b>${x.best.Q}</b></td><td>${Math.ceil(x.best.Q/(pl.sh||2))}</td></tr>`:'').join('');
+  box.innerHTML=`
+  <div class="glass how1"><div class="hn">1</div><div><h3>The decision: a newsvendor problem</h3>
+   <p>The roster for next week is fixed <b>before</b> anyone knows how many tours each day will really need. A driver who is not needed cannot be "saved" for another day, and a missing driver means overtime or a late store. This is the classic <b>newsvendor</b> problem: one order quantity, uncertain demand, and two costs of being wrong.</p></div></div>
+  <div class="grid g2" style="margin-top:16px">
+  <div class="glass how1"><div class="hn">2</div><div><h3>How many drivers a ${LONG[sel]} needs: <span class="nt">μ</span> and <span class="nt">σ</span></h3>
+   <p>${fromPl?`Average need <b>μ</b> = tour hours ÷ hours one driver can drive = <span class="eq">${fmt(pl.days[sel].hrs,0)} h ÷ ${fmt(pl.shH)} h = ${fmt(pl.days[sel].hrs/pl.shH,1)} drivers</span>`:`Average need <b>μ</b> = the mean of your ${S.hist.length} past ${LONG[sel]}s = <span class="eq">${fmt(stats0()[sel].mu,1)} drivers</span>`}
+   ${S.busy[sel]?'<br>+10% busy week switched on for this day.':''}${DS.on?`<br>Disruption on: ÷ (1 − ${DS.abs}% absent) × (1 + ${DS.dem}% extra tours) = × ${fmt(k,3)}.`:''}
+   <br>Swing <b>σ</b> = ${fromPl?`${fmt(S.swing,1)}% of μ`:'the standard deviation of your past weeks'}${DS.on&&DS.unc!==1?` × ${DS.unc}`:''} = <b>${fmt(d.sd,1)} drivers</b>.</p>
+   <p class="mini">The need is treated as a normal (bell) curve around μ with width σ: most days are close to μ, very busy days are rare.</p></div></div>
+  <div class="glass how1"><div class="hn">3</div><div><h3>The cost of each mistake</h3>
+   <p><b>Too many</b> (overage cost C<sub>o</sub>): an idle driver is paid the full day = <span class="eq">€${fmt(S.wage,2)} × ${fmt(S.hrs)} h = €${fmt(P.Co)}</span>
+   <b>Too few</b> (underage cost C<sub>u</sub>): overtime extra plus a late store = <span class="eq">${fmt(S.prem)}% × €${fmt(P.Co)} + €${fmt(S.late)} = €${fmt(P.Cu)}</span></p></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+  <div class="glass how1"><div class="hn">4</div><div><h3>The critical ratio: how often to be covered</h3>
+   <p><span class="eq">CR = C<sub>u</sub> ÷ (C<sub>u</sub> + C<sub>o</sub>) = ${fmt(P.Cu)} ÷ (${fmt(P.Cu)} + ${fmt(P.Co)}) = ${fmt(P.CR,2)}</span>
+   Plan enough drivers to cover the need on <b>${fmt(P.CR*100)}% of days</b>. When being short costs more than being idle, CR is above 50% and the plan sits above the average.</p></div></div>
+  <div class="glass how1"><div class="hn">5</div><div><h3>The number to plan: <span class="nt">Q* = μ + z × σ</span></h3>
+   <p>z is read from the normal table for CR = ${fmt(P.CR,2)}: <b>z = ${fmt(P.z,2)}</b> (Excel: NORMSINV).
+   <span class="eq">Q* = ${fmt(d.mu,1)} + ${fmt(P.z,2)} × ${fmt(d.sd,1)} = ${fmt(d.mu+P.z*d.sd,1)} → ${d.best.Q} drivers</span>
+   Rounded to whole drivers by checking the expected cost of each nearby number: ${d.best.Q} costs €${fmt(e.c)} a ${LONG[sel]} on average, the lowest.${d.capped?` Limited to ${S.max} drivers available.`:''}</p></div></div>
+  </div>
+  <div class="glass how1" style="margin-top:16px"><div class="hn">6</div><div style="flex:1;min-width:0"><h3>The same steps for every day</h3><div class="scroll"><table class="howt"><tr><th>Day</th><th><span class="nt">μ</span> drivers</th><th class="nt">σ</th><th class="nt">z</th><th class="nt">μ + zσ</th><th>Plan Q*</th><th>Trucks (÷ ${pl.sh||2})</th></tr>${rows}</table></div>
+   <p class="mini">Change any input in Settings and every number on this page updates.</p></div></div>`;
+}
+{const _r=render;render=function(){_r.apply(this,arguments);const P=plan();renderSet();renderHow(P);};}
+$('bData').onclick=()=>goView('set');
 </script>
 <div id="jgTip"></div>
 <script>
