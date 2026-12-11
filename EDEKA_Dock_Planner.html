@@ -144,6 +144,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
 .answer{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}.ansR{max-width:560px;justify-self:end;width:100%}
 @media(max-width:800px){.answer{grid-template-columns:1fr}.ansR{justify-self:stretch}}
 .warnline{color:#FFB4B4}
+.steps{margin:8px 0 0;padding-left:22px;line-height:1.65;color:#C8D2DE;font-size:14px}.steps li{margin-bottom:6px}.steps b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -180,6 +181,7 @@ table.heat{border-collapse:separate;border-spacing:3px;width:100%}table.heat th{
   <div class="glass answer"><div class="ansL"><div class="lab">Answer</div><div class="big" style="font-size:56px"><span id="aN">–</span><small> loaders</small></div><div class="mini" id="aNS"></div></div>
     <div class="ansR"><div class="slider"><div class="lab">Try your own number <b id="nV" style="color:var(--yel)"></b></div><input type="range" id="nIn" min="1" max="80" step="1"><div class="ends"><span>1</span><span id="nMaxT">80</span></div></div>
     <button class="cta" id="bBest">Find the best number</button><p class="mini" id="bestNote" style="margin:8px 0 0"></p></div></div>
+  <div class="glass" style="margin-top:16px"><h3>How we get to this number</h3><ol id="steps" class="steps"></ol></div>
   <div class="grid kp" style="margin-top:16px">
     <div class="glass"><div class="lab">Cost per peak hour</div><div class="big" style="font-size:40px"><span id="kCost">–</span></div><div class="mini" id="kCostS"></div></div>
     <div class="glass"><div class="lab">Truck wait at the door</div><div class="big" style="font-size:40px"><span id="kWait">–</span><small>min</small></div><div class="mini" id="kWaitS"></div></div>
@@ -461,6 +463,16 @@ function render(){
   $('heroSub').textContent=`${fmt(r.trips,0)} store trips a day${linked?' (live from step 1)':''} · ${fmt(r.pal,0)} pallets · ${fmt(r.lamH,1)} trucks an hour in the ${hhmm(0)}–${hhmm(P.waveH*60)} wave · ${fmt(r.q,1)} pallets a truck · ${r.doors} doors`;
   $('aN').textContent=N;
   $('aNS').innerHTML=N===best.n?`One loader per truck. At the peak about <b>${fmt(r.lamH*r.p/60,0)} trucks are loaded at the same time</b>, at ${fmt(r.lamH*(r.p+P.tIO)/60,0)} of the ${r.doors} doors. Lowest cost: €${fmt(best.cost,0)} per peak hour. Pick ${B} min ahead.`:`Best is <b>${best.n}</b> loaders (€${fmt(best.cost,0)}). Yours costs €${fmt(r.cost-best.cost,0)} more per peak hour.`;
+  { const bb=sol.best, lo=Math.max(1,bb.n-3), hi=Math.min(P.nMax,bb.n+3), ex=[lo,bb.n,hi].filter((v,i,a)=>a.indexOf(v)===i).map(n=>sol.all[n-1]);
+    const wk=r.lamH*r.p/60;
+    $('steps').innerHTML=[
+    `<b>Trucks per hour:</b> ${fmt(r.trips,0)} trips a day × ${P.wave}% leave in the ${fmt(P.waveH,0)}-hour morning wave = <b>${fmt(r.lamH,1)} trucks an hour</b>.`,
+    `<b>Time to load one truck:</b> ${fmt(P.tDock,0)} min to dock and check + ${fmt(r.q,1)} pallets × ${fmt(r.tPal,1)} min = <b>${fmt(r.p,0)} min</b>. One loader team loads one truck at one door.`,
+    `<b>Bare minimum:</b> ${fmt(r.lamH,1)} trucks × ${fmt(r.p,0)} min ÷ 60 = <b>${fmt(wk,1)} loaders</b> busy all the time. With exactly that many, any bunching of trucks builds a queue that never clears.`,
+    `<b>Doors:</b> while loading, a truck blocks a door, plus ${fmt(P.tIO,0)} min to drive in and out. So about <b>${fmt(r.lamH*(r.p+P.tIO)/60,0)} of the ${r.doors} doors</b> are in use at the peak. Lauenau's door count is not published: EDEKA Nord Neumünster has 189 doors on 110,000 m² and Wiefelstede about 150, so Lauenau (71,000 m²) has about 120, half for store trucks (estimate, change in Settings).`,
+    `<b>Extra loaders vs waiting trucks:</b> each extra loader costs €${P.cL} an hour; each hour a truck and driver wait costs €${P.cT}. ${ex.map(x=>`${x.n} loaders: ${fmt(x.Wq,1)} min wait, €${fmt(x.cost,0)}`).join(' · ')}.`,
+    `<b>Answer:</b> the tool tries every number from 1 to ${P.nMax} and keeps the cheapest: <b>${bb.n} loaders</b> (${fmt(bb.uL*100,0)}% busy). Below it, waiting costs more than the wages saved; above it, the extra loaders stand idle.`
+    ].map(x=>`<li>${x}</li>`).join(''); }
   $('kCost').textContent='€'+fmt(r.cost,0);$('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${fmt(r.costW,0)} trucks waiting`;
   const sm=simMany(N,B,100);
   $('kWait').textContent=fmt(r.Wq,1);$('kWaitS').textContent=`formula · simulated mornings ${fmt(sm.wait,1)} min`;
