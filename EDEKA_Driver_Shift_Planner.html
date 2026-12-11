@@ -378,7 +378,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
   <tr><td>Overtime extra</td><td>25%</td><td><span class="tag s">Source</span></td><td>Collective agreement for commercial transport in Lower Saxony (GVN/ver.di MTV, §5): +25% for overtime hours.</td></tr>
   <tr><td>Late store delivery</td><td>€340</td><td><span class="tag e">Estimate</span></td><td>Empty shelves for a while, store staff waiting, a re-planned tour.</td></tr>
   <tr><td>Day-to-day swing</td><td>5%</td><td><span class="tag e">Estimate</span></td><td>Normal week-to-week change in volume. Replace with your own past weeks for real use.</td></tr>
-  <tr><td>Trucks, drivers per truck</td><td>100, 2 a day</td><td><span class="tag e">Estimate</span></td><td>Same as the CO₂ planner. EDEKA Minden-Hannover runs its own fleet and drivers.</td></tr>
+  <tr><td>Trucks, drivers per truck</td><td>125, 2 a day</td><td><span class="tag e">Estimate</span></td><td>Same as the CO₂ planner. EDEKA Minden-Hannover runs its own fleet and drivers.</td></tr>
   <tr><td>Drivers absent (disruption)</td><td>10% default</td><td><span class="tag s">Source</span></td><td>DAK: German sick rate hit a record 5.5% on average in 2022, higher during flu waves. 10% is a bad week.</td></tr>
   </table></div>
   <p class="mini">Past tours show what was driven, not what was needed: on days you were short, the real need was higher. Keep that in mind when you load your own history.</p>
@@ -448,7 +448,7 @@ function render(){
     $('ba'+i).style.width=((Math.min(d.mu,d.Q)-base)/(mx-base)*100)+'%';$('bs'+i).style.width=(Math.max(0,d.Q-d.mu)/(mx-base)*100)+'%';
     $('s'+i).textContent=manual[i]!=null?`your pick · best is ${d.best.Q}`:d.capped?`limit of ${S.max} reached`:`${fmt(d.mu)} average + ${fmt(Math.max(0,d.Q-d.mu))} spare`;});
   tween($('tot'),tot);
-  const pl=getPlan(),spt=pl.sh||2,fleet=pl.fleet||100;let maxT=0,maxI=0;
+  const pl=getPlan(),spt=pl.sh||2,fleet=pl.fleet||125;let maxT=0,maxI=0;
   P.days.forEach((d,i)=>{if(!d.ok)return;const t=Math.ceil(d.Q/spt);$('t'+i).innerHTML=`= <b>${t}</b> trucks`;if(t>maxT){maxT=t;maxI=i;}});
   tween($('totT'),maxT);$('totTs').textContent=`of ${fleet} trucks on ${LONG[maxI]} (each truck is driven by ${spt} drivers a day, one after the other)`;
   // source strip
@@ -573,7 +573,7 @@ buildCards();fillC();render();
 let _bdKey='';
 function renderBoard(){
   const P=plan(),d=P.days[sel],box=$('board');if(!box)return;
-  const pl=getPlan(),spt=pl.sh||2,fleet=Math.max(1,pl.fleet||100);
+  const pl=getPlan(),spt=pl.sh||2,fleet=Math.max(1,pl.fleet||125);
   $('bdDay').textContent=LONG[sel];
   if(!d||!d.ok){box.innerHTML='';$('bdQ').textContent='–';return;}
   const Q=d.Q,avg=Math.min(Q,Math.round(d.mu)),need=Math.ceil(Q/spt),N=Math.max(fleet,need);
