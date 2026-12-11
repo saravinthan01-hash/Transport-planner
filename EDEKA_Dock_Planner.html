@@ -565,9 +565,8 @@ function drawProc(r){
   const tri=(cx,title,l1,l2,col)=>{el('path',{d:`M${cx} ${Y0-36} L${cx+38} ${Y0+30} L${cx-38} ${Y0+30} Z`,fill:col.replace(')',',.15)').replace('rgb','rgba'),stroke:col,'stroke-width':1.8},s);
     t(cx,Y0+50,title,{fill:col,'font-size':12,'font-weight':700});t(cx,Y0+66,l1,{fill:'#15263A'});t(cx,Y0+82,l2);};
   oval(64,'Store order','released','#34414F');arr(124,152);
-  rect(154,140,'Pick pallets',['picking team','finishes ± '+fmt(r.sig,0)+' min'],false);arr(296,330);
-  tri(372,'Staging lane',`${fmt(r.I,0)} pallets wait`,`${fmt(r.Tst,0)} min each`,'rgb(217,130,43)');arr(412,448);
-  tri(490,'Yard',`${fmt(r.lamH*r.Wq/60,1)} trucks wait`,`${fmt(r.Wq,1)} min each`,'rgb(200,146,0)');arr(530,566);
+  rect(154,140,'Pick pallets',['picking team','finishes ± '+fmt(r.sig,0)+' min'],false);arr(296,391);
+  tri(431,'Wait before loading',`${fmt(r.I,0)} pallets staged · ${fmt(r.Tst,0)} min`,`${fmt(r.lamH*r.Wq/60,1)} trucks in yard · ${fmt(r.Wq,1)} min`,'rgb(217,130,43)');arr(471,566);
   const bl=r.bott==='Loaders';
   rect(568,220,'Load the truck at a bay',[`${r.c} loaders · ${fmt(r.uL*100,0)}% busy`,`${r.doors} bays · ${fmt(r.uD*100,0)}% busy`,`${fmt(r.p,0)} min a truck · bottleneck: ${bl?'loaders':'bays'}`],true);arr(790,818);
   oval(878,'Truck leaves','for the store','#1E8A4C');
