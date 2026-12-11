@@ -2,51 +2,74 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EDEKA Truck Ops: the Lauenau transport planner's weekly plan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@300;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Big+Shoulders+Stencil+Display:wght@700;800&family=Martian+Mono:wght@400;500;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;background:radial-gradient(1200px 600px at 20% -10%,#123150 0,#071422 60%);color:#EEF3FA;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:56px 20px;box-sizing:border-box}
-h1{font-family:Sora,sans-serif;font-weight:600;font-size:34px;margin:0 0 10px;text-align:center}h1 span{color:#FFD500}
-.decision{max-width:860px;text-align:center;font-size:19px;line-height:1.5;margin:0 0 8px}.decision b{color:#FFD500;font-weight:600}
-p.sub{color:#929AA4;margin:0 0 34px;text-align:center}
-.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch;max-width:1040px;width:100%}
-.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;color:#929AA4;font-size:12px;text-align:center;width:92px}
-.arrow b{font-size:26px;color:#FFD500;line-height:1}
-a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:22px;transition:.2s}
-a.card:hover{border-color:#FFD500;transform:translateY(-3px);background:rgba(255,255,255,.08)}
-.tag{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4C9BFF}
-h2{font-family:Sora,sans-serif;font-weight:600;font-size:20px;margin:6px 0 8px}
-.q{color:#EEF3FA;line-height:1.45;margin:0 0 12px}
-dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px}dt{color:#929AA4}dd{margin:0;color:#C8D2DE}
-.go{color:#FFD500;font-weight:600;margin-top:auto}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1040px;width:100%;margin:0 0 28px}.kpi{background:rgba(255,213,0,.06);border:1px solid rgba(255,213,0,.25);border-radius:16px;padding:16px 20px;text-align:center}.kpi b{display:block;font-family:Sora,sans-serif;font-size:30px;font-weight:600;color:#FFD500;line-height:1.2}.kpi span{font-size:13px;color:#C8D2DE}
-@media(max-width:700px){.kpis{grid-template-columns:1fr}}
-.how{max-width:1040px;width:100%;margin-top:30px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px 24px;box-sizing:border-box}
-.how h3{font-family:Sora,sans-serif;font-weight:600;margin:0 0 10px;font-size:18px}.how ol{margin:0;padding-left:20px;line-height:1.6;color:#C8D2DE}.how b{color:#EEF3FA}
-footer{margin-top:36px;color:#929AA4;font-size:13px;text-align:center}
-@media(max-width:900px){.chain{grid-template-columns:1fr}.arrow{width:auto;flex-direction:row;gap:8px}.arrow b{transform:rotate(90deg)}}
-</style></head><body>
-<h1><span>EDEKA</span> Truck Ops</h1>
+:root{--paper:#E6ECEA;--paper2:#DCE4E1;--ink:#15263A;--soft:#34414F;--mut:#56636F;--line:rgba(21,38,58,.13);--line2:rgba(21,38,58,.07);--yel:#FFD000;--blue:#1D57B5;--edeka:#0050AA;--disp:'Big Shoulders Display','Arial Narrow',sans-serif;--sten:'Big Shoulders Stencil Display',sans-serif;--mono:'Martian Mono',ui-monospace,monospace;--body:'Barlow',system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#11151a}
+body{color:var(--ink);font-family:var(--body);font-size:15px}
+.frame{max-width:1444px;margin:18px auto;border-radius:26px;background:var(--paper);background-image:linear-gradient(var(--line2) 1px,transparent 1px),linear-gradient(90deg,var(--line2) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px;position:relative;overflow:hidden;padding:26px 30px 30px}
+.top{display:flex;align-items:center;gap:14px;position:relative;z-index:2;flex-wrap:wrap}
+.bicon{width:46px;height:46px;border-radius:10px;background:var(--edeka);display:flex;align-items:center;justify-content:center}
+.bname{font:800 31px/.9 var(--disp);letter-spacing:.5px}.bname span{color:var(--yel)}
+.bsub{font:500 10.5px var(--mono);letter-spacing:1.6px;color:var(--soft);margin-top:5px;text-transform:uppercase}
+.clock{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end}.clock b{font:800 34px/.9 var(--disp);font-variant-numeric:tabular-nums}.clock span{font:400 9.5px var(--mono);color:var(--mut);margin-top:3px}
+#map{position:absolute;left:0;top:0;width:100%;height:640px;z-index:0}
+.hero{position:relative;z-index:1;padding:40px 0 0;min-height:520px;max-width:640px}
+h1{font:800 92px/.86 var(--disp);text-transform:uppercase;margin:0 0 18px;letter-spacing:.3px}h1 span{color:var(--edeka)}
+.decision{font-size:20px;line-height:1.5;margin:0 0 10px;color:var(--soft)}.decision b{color:var(--ink);background:linear-gradient(transparent 60%,rgba(255,208,0,.55) 60%);font-weight:600}
+p.sub{font:400 10.5px/1.7 var(--mono);text-transform:uppercase;letter-spacing:.4px;color:var(--soft);margin:0 0 26px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 16px;position:relative;z-index:1}
+.kpi{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 14px 40px -18px rgba(21,38,58,.35);border:1px solid rgba(21,38,58,.08)}
+.kpi b{display:block;font:800 64px/.9 var(--sten);color:var(--ink);margin-bottom:8px}.kpi span{font:500 10.5px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.4px;color:var(--soft)}
+.chain{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:14px;align-items:stretch;position:relative;z-index:1}
+.arrow{display:flex;flex-direction:column;justify-content:center;align-items:center;font:500 10px var(--mono);text-transform:uppercase;color:var(--mut);text-align:center;width:92px;gap:8px}
+.arrow b{font-size:0;width:60px;border-top:2px dotted var(--edeka);position:relative}.arrow b::after{content:'';position:absolute;right:-2px;top:-6px;border:5px solid transparent;border-left:8px solid var(--edeka)}
+a.card{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:#fff;border:1px solid rgba(21,38,58,.08);border-radius:16px;padding:22px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;box-shadow:0 14px 40px -18px rgba(21,38,58,.35)}
+a.card:hover{transform:translateY(-5px);box-shadow:0 24px 50px -20px rgba(21,38,58,.5)}
+.tag{font:500 10.5px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--edeka);display:flex;align-items:center;gap:8px}
+.tag::before{content:attr(data-n);width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:10px}
+h2{font:800 34px/.95 var(--disp);text-transform:uppercase;margin:12px 0 10px;letter-spacing:.3px}
+.q{line-height:1.45;margin:0 0 14px;color:var(--soft);font-size:15.5px}
+dl{margin:0 0 16px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13.5px;border-top:1px solid var(--line);padding-top:12px}dt{font:500 9.5px var(--mono);text-transform:uppercase;color:var(--mut);padding-top:3px}dd{margin:0;color:var(--ink)}
+.go{margin-top:auto;background:var(--ink);color:#fff;font:800 18px var(--disp);letter-spacing:1.2px;text-transform:uppercase;padding:12px 14px;border-radius:8px;text-align:center;transition:background .2s}
+a.card:hover .go{background:var(--edeka)}
+.how{margin-top:16px;background:#fff;border:1px solid rgba(21,38,58,.08);border-radius:16px;padding:22px 26px;box-shadow:0 14px 40px -18px rgba(21,38,58,.35);position:relative;z-index:1}
+.how h3{font:800 24px var(--disp);text-transform:uppercase;letter-spacing:.5px;margin:0 0 10px}.how ol{margin:0;padding-left:20px;line-height:1.65;color:var(--soft)}.how b{color:var(--ink)}
+footer{margin-top:22px;font:400 10px var(--mono);text-transform:uppercase;letter-spacing:.5px;color:var(--mut);text-align:center}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.kpi,a.card,.how{animation:up .6s cubic-bezier(.2,.8,.2,1) both}.kpi:nth-child(2){animation-delay:.08s}.kpi:nth-child(3){animation-delay:.16s}.chain a:nth-of-type(1){animation-delay:.2s}.chain a:nth-of-type(2){animation-delay:.28s}.chain a:nth-of-type(3){animation-delay:.36s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1000px){.chain{grid-template-columns:1fr}.arrow{width:auto;flex-direction:row}.arrow b{transform:rotate(90deg);width:30px}#map{height:420px;opacity:.5}h1{font-size:64px}.kpis{grid-template-columns:1fr}.hero{min-height:0}}
+@media(max-width:600px){#map{opacity:.2}.frame{padding:18px 14px;margin:0;border-radius:0}h1{font-size:52px}.clock{display:none}}
+</style></head><body><div class="frame">
+<svg id="map"></svg>
+<div class="top"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div><div><div class="bname">EDEKA<span>.</span></div><div class="bsub">Truck Ops · Lauenau DC</div></div><div class="clock"><b id="clk">--:--:--</b><span>LAUENAU · LOCAL TIME</span></div></div>
+<div class="hero">
+<h1><span>EDEKA</span><br>Truck Ops</h1>
 <p class="decision">Our tool helps the <b>Lauenau transport planner</b> decide, every week, <b>how to load the trucks, how many loaders the docks need and how many drivers to plan</b>, and how to react when something goes wrong.</p>
 <p class="sub">EDEKA Minden-Hannover · Lauenau logistics centre · 585 stores · Mon–Sat. Study project, not an official EDEKA tool.</p>
 
+</div>
+</div>
 <div class="kpis">
 <div class="kpi"><b>&minus;3,400 t CO&#8322;</b><span>a year from more 2-stop trips (&minus;25%)</span></div>
-<div class="kpi"><b>1.3 min</b><span>truck wait at the dock door, 33 loaders</span></div>
+<div class="kpi"><b>1.3 min</b><span>truck wait at the bay, 33 loaders</span></div>
 <div class="kpi"><b>199 drivers</b><span>to plan on Saturday, the busiest day</span></div>
 </div>
 
 <div class="chain">
-<a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag">Step 1 · Load the trucks</div><h2>CO&#8322; Truck Planner</h2>
+<a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag" data-n="1">Step 1 · Load the trucks</div><h2>CO&#8322; Truck Planner</h2>
 <p class="q">How many stores can share one truck (2-stop trip) for the least CO&#8322;, while stores still get goods on time?</p>
 <dl><dt>Course tool</dt><dd>Linear programme (Solver)</dd><dt>Answer</dt><dd>62% of pallets on 2-stop trips: 201 t CO&#8322; a week instead of 266 t (&minus;25%)</dd><dt>Disruption</dt><dd>Breakdowns, storms, floods, sickness, peaks, accidents</dd></dl>
 <span class="go">Open step 1 &rarr;</span></a>
 <div class="arrow"><b>&rarr;</b>truck plan</div>
-<a class="card" href="EDEKA_Dock_Planner.html"><div class="tag">Step 2 · Load at the DC</div><h2>Dock Planner</h2>
+<a class="card" href="EDEKA_Dock_Planner.html"><div class="tag" data-n="2">Step 2 · Load at the DC</div><h2>Dock Planner</h2>
 <p class="q">How many loaders and how much pick-ahead time does the morning wave need, so trucks leave on time?</p>
 <dl><dt>Course tool</dt><dd>Process diagram, capacity, Little's Law, Kingman, time buffer (z&sigma;)</dd><dt>Answer</dt><dd>33 loaders, pallets ready 33 min ahead: &euro;878 per peak hour</dd><dt>Disruption</dt><dd>Loaders sick, bays broken, picking delays, peaks</dd></dl>
 <span class="go">Open step 2 &rarr;</span></a>
 <div class="arrow"><b>&rarr;</b>trucks out on time</div>
-<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag">Step 3 · Plan the drivers</div><h2>Driver Shift Planner</h2>
+<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag" data-n="3">Step 3 · Plan the drivers</div><h2>Driver Shift Planner</h2>
 <p class="q">How many drivers should we plan each day when the real need is never exactly known?</p>
 <dl><dt>Course tool</dt><dd>Newsvendor (critical ratio, Q* = &mu; + z&sigma;)</dd><dt>Answer</dt><dd>199 drivers on Saturday (about 100 trucks &times; 2 shifts)</dd><dt>Disruption</dt><dd>Drivers absent, extra tours, unpredictable days</dd></dl>
 <span class="go">Open step 3 &rarr;</span></a>
@@ -60,4 +83,82 @@ footer{margin-top:36px;color:#929AA4;font-size:13px;text-align:center}
 <li>Every box, slider and switch is yours to change. Every number has its source or is marked as an estimate.</li>
 </ol></div>
 <footer>Esade · Operational Excellence &amp; Production Strategies · Harbour Lab prototype</footer>
+</div>
+</div>
+<script>(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map');
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+const T=(x,y,t,o={},p)=>{const e=el('text',Object.assign({x,y,'font-family':"'Martian Mono',monospace",'font-size':10.5,fill:'#15263A','letter-spacing':.5},o),p);e.textContent=t;return e;};
+svg.setAttribute('viewBox','0 0 1444 640');svg.setAttribute('preserveAspectRatio','xMaxYMin slice');
+const DC=[1180,190];
+el('path',{d:'M760 420 C820 380 900 400 940 450 C960 500 880 540 800 520 C740 505 720 450 760 420 Z',fill:'#D6E1DA'});
+for(let r=90;r<900;r+=90)el('circle',{cx:DC[0],cy:DC[1],r,fill:'none',stroke:'rgba(21,38,58,.12)','stroke-dasharray':'2 6'});
+[[1,'10 km'],[2,'20 km'],[3,'30 km'],[4,'40 km']].forEach(([k,l])=>T(DC[0]-k*90*0.82-6,DC[1]+k*90*0.57+14,l,{fill:'#56636F','font-size':9.5}));
+const a2='M640 80 C800 120 1000 60 1180 110 S1400 150 1460 130';
+el('path',{d:a2,fill:'none',stroke:'#C8D1CD','stroke-width':22});el('path',{d:a2,fill:'none',stroke:'#F2F4F3','stroke-width':17});
+const sh=el('g',{transform:'translate(860,88)'});el('rect',{x:-15,y:-10,width:30,height:20,rx:4,fill:'#0050AA'},sh);T(0,4,'A2',{'text-anchor':'middle',fill:'#fff','font-weight':700,'letter-spacing':0},sh);
+// DC
+el('rect',{x:DC[0]-40,y:DC[1]-30,width:230,height:120,fill:'#fff',stroke:'#15263A','stroke-width':1.4});
+el('rect',{x:DC[0]-20,y:DC[1]-12,width:96,height:30,fill:'#FFD000'});
+const t=el('text',{x:DC[0]+28,y:DC[1]+11,'text-anchor':'middle','font-family':"'Big Shoulders Display',sans-serif",'font-weight':800,'font-size':24,fill:'#0050AA','letter-spacing':3});t.textContent='EDEKA';
+T(DC[0]-20,DC[1]+52,'LAUENAU DC',{'font-weight':700});T(DC[0]-20,DC[1]+68,'585 STORES · MON–SAT',{fill:'#56636F','font-size':9});
+for(let i=0;i<10;i++)el('rect',{x:DC[0]-40+12+i*21,y:DC[1]+88,width:14,height:4,fill:'#15263A'});
+// stores
+const S=[[760,300],[880,560],[1060,600],[700,470]];
+S.forEach(([x,y],k)=>{el('rect',{x:x-14,y:y-10,width:28,height:20,fill:'#fff',stroke:'#15263A','stroke-width':1.2});el('rect',{x:x-10,y:y-6,width:20,height:6,fill:'#FFD000'});});
+// route DC -> store 1 -> store 2 -> back
+const route=`M${DC[0]+40} ${DC[1]+92} C1150 330 1000 420 ${S[1][0]+14} ${S[1][1]-10} L${S[2][0]-14} ${S[2][1]} C1180 560 1260 420 ${DC[0]+120} ${DC[1]+92}`;
+const rp=el('path',{d:route,fill:'none',stroke:'#1D57B5','stroke-width':2.4,'stroke-dasharray':'1 7','stroke-linecap':'round'});
+const W=[[1296,330,'1','LOAD THE TRUCKS',0],[DC[0]-58,DC[1]+40,'2','LOAD AT THE BAYS',1],[960,480,'3','PLAN THE DRIVERS',0]];
+W.forEach(([x,y,n,l,left])=>{el('circle',{cx:x,cy:y,r:11,fill:'#15263A'});T(x,y+3.5,n,{'text-anchor':'middle',fill:'#fff','font-size':10,'letter-spacing':0});T(left?x-18:x+18,y+4,l,{'font-weight':700,'font-size':9.5,'text-anchor':left?'end':'start'});});
+// moving truck
+const tr=el('g',{});
+el('rect',{x:-30,y:-7,width:46,height:14,rx:1.5,fill:'#fff',stroke:'#8D99A3'},tr);
+[0,1,2,3,4,5].forEach(i=>el('rect',{x:-28+i*7.4,y:-5,width:6.2,height:10,rx:1,fill:i<3?'#FFD000':'#1D57B5'},tr));
+el('rect',{x:18,y:-6.5,width:12,height:13,rx:3,fill:'#0050AA'},tr);
+const L=rp.getTotalLength(),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function step(ts){const f=RM?0.3:((ts/1000)*0.035)%1,p=rp.getPointAtLength(f*L),q=rp.getPointAtLength(Math.min(L,f*L+1));tr.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${(Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI).toFixed(1)}) scale(1.3)`);if(!RM)requestAnimationFrame(step);}
+requestAnimationFrame(step);
+T(1120,630,'MAP NOT TO SCALE',{fill:'#56636F','font-size':9});
+(function clk(){const e=document.getElementById('clk');if(e)e.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Berlin',hour12:false});setTimeout(clk,1000);})();
+})();
+</script>
+<script>(function(){
+const NS='http://www.w3.org/2000/svg',svg=document.getElementById('map');
+const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;};
+const T=(x,y,t,o={},p)=>{const e=el('text',Object.assign({x,y,'font-family':"'Martian Mono',monospace",'font-size':10.5,fill:'#15263A','letter-spacing':.5},o),p);e.textContent=t;return e;};
+svg.setAttribute('viewBox','0 0 1444 640');svg.setAttribute('preserveAspectRatio','xMaxYMin slice');
+const DC=[1180,190];
+el('path',{d:'M760 420 C820 380 900 400 940 450 C960 500 880 540 800 520 C740 505 720 450 760 420 Z',fill:'#D6E1DA'});
+for(let r=90;r<900;r+=90)el('circle',{cx:DC[0],cy:DC[1],r,fill:'none',stroke:'rgba(21,38,58,.12)','stroke-dasharray':'2 6'});
+[[1,'10 km'],[2,'20 km'],[3,'30 km'],[4,'40 km']].forEach(([k,l])=>T(DC[0]-k*90*0.82-6,DC[1]+k*90*0.57+14,l,{fill:'#56636F','font-size':9.5}));
+const a2='M640 80 C800 120 1000 60 1180 110 S1400 150 1460 130';
+el('path',{d:a2,fill:'none',stroke:'#C8D1CD','stroke-width':22});el('path',{d:a2,fill:'none',stroke:'#F2F4F3','stroke-width':17});
+const sh=el('g',{transform:'translate(860,88)'});el('rect',{x:-15,y:-10,width:30,height:20,rx:4,fill:'#0050AA'},sh);T(0,4,'A2',{'text-anchor':'middle',fill:'#fff','font-weight':700,'letter-spacing':0},sh);
+// DC
+el('rect',{x:DC[0]-40,y:DC[1]-30,width:230,height:120,fill:'#fff',stroke:'#15263A','stroke-width':1.4});
+el('rect',{x:DC[0]-20,y:DC[1]-12,width:96,height:30,fill:'#FFD000'});
+const t=el('text',{x:DC[0]+28,y:DC[1]+11,'text-anchor':'middle','font-family':"'Big Shoulders Display',sans-serif",'font-weight':800,'font-size':24,fill:'#0050AA','letter-spacing':3});t.textContent='EDEKA';
+T(DC[0]-20,DC[1]+52,'LAUENAU DC',{'font-weight':700});T(DC[0]-20,DC[1]+68,'585 STORES · MON–SAT',{fill:'#56636F','font-size':9});
+for(let i=0;i<10;i++)el('rect',{x:DC[0]-40+12+i*21,y:DC[1]+88,width:14,height:4,fill:'#15263A'});
+// stores
+const S=[[760,300],[880,560],[1060,600],[700,470]];
+S.forEach(([x,y],k)=>{el('rect',{x:x-14,y:y-10,width:28,height:20,fill:'#fff',stroke:'#15263A','stroke-width':1.2});el('rect',{x:x-10,y:y-6,width:20,height:6,fill:'#FFD000'});});
+// route DC -> store 1 -> store 2 -> back
+const route=`M${DC[0]+40} ${DC[1]+92} C1150 330 1000 420 ${S[1][0]+14} ${S[1][1]-10} L${S[2][0]-14} ${S[2][1]} C1180 560 1260 420 ${DC[0]+120} ${DC[1]+92}`;
+const rp=el('path',{d:route,fill:'none',stroke:'#1D57B5','stroke-width':2.4,'stroke-dasharray':'1 7','stroke-linecap':'round'});
+const W=[[1296,330,'1','LOAD THE TRUCKS',0],[DC[0]-58,DC[1]+40,'2','LOAD AT THE BAYS',1],[960,480,'3','PLAN THE DRIVERS',0]];
+W.forEach(([x,y,n,l,left])=>{el('circle',{cx:x,cy:y,r:11,fill:'#15263A'});T(x,y+3.5,n,{'text-anchor':'middle',fill:'#fff','font-size':10,'letter-spacing':0});T(left?x-18:x+18,y+4,l,{'font-weight':700,'font-size':9.5,'text-anchor':left?'end':'start'});});
+// moving truck
+const tr=el('g',{});
+el('rect',{x:-30,y:-7,width:46,height:14,rx:1.5,fill:'#fff',stroke:'#8D99A3'},tr);
+[0,1,2,3,4,5].forEach(i=>el('rect',{x:-28+i*7.4,y:-5,width:6.2,height:10,rx:1,fill:i<3?'#FFD000':'#1D57B5'},tr));
+el('rect',{x:18,y:-6.5,width:12,height:13,rx:3,fill:'#0050AA'},tr);
+const L=rp.getTotalLength(),RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function step(ts){const f=RM?0.3:((ts/1000)*0.035)%1,p=rp.getPointAtLength(f*L),q=rp.getPointAtLength(Math.min(L,f*L+1));tr.setAttribute('transform',`translate(${p.x.toFixed(1)},${p.y.toFixed(1)}) rotate(${(Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI).toFixed(1)}) scale(1.3)`);if(!RM)requestAnimationFrame(step);}
+requestAnimationFrame(step);
+T(1120,630,'MAP NOT TO SCALE',{fill:'#56636F','font-size':9});
+(function clk(){const e=document.getElementById('clk');if(e)e.textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Europe/Berlin',hour12:false});setTimeout(clk,1000);})();
+})();
+</script>
 </body></html>
