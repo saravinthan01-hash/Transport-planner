@@ -281,7 +281,7 @@ const DEF={
  fleet:{v:125,l:'Trucks on store tours',u:'trucks',t:'a',n:'Planning number. EDEKA has 193 trucks at Lauenau; the rest run other tours'},
  cv:{v:20,l:'Drive-time variation (CV)',u:'%',t:'a',n:'Real proxy: US truck GPS (FHWA TTTR index 1.2 rural to 1.7 congested) = 12% to 43%. Lauenau region: regional roads, so 20%'},
  B:{v:10,l:'Time buffer at the 2nd store',u:'min',t:'a',n:'Slack between planned arrival and end of the store slot. Process choice'},
- OT:{v:90,l:'Constraint 2: on-time target',u:'% of pallets',t:'a',n:'Order qualifier. Same 90% on-time as the store flow tool'},
+ OT:{v:90,l:'Constraint 2: on-time target',u:'% of pallets',t:'a',n:'Order qualifier: stores must get goods before opening. Estimate'},
  Q:{v:33,l:'Constraint 3: truck size',u:'pallet places',t:'s',n:'Standard 13.6 m semi-trailer: 33 Euro pallets'},
  uMax:{v:90,l:'Constraint 3: max planned load',u:'%',t:'a',n:'Keeps 10% space for order changes and roll-cage fit'},
  shS:{v:30,l:'Small stores (share)',u:'% of stores',t:'a',n:'Store mix estimate: small 0.5×, standard 1×, large 1.75× the average order'},
@@ -293,7 +293,7 @@ const DEF={
  sh:{v:2,l:'Driver shifts per truck per day',u:'shifts',t:'e',n:'EDEKA Minden-Hannover: two-shift operation'},
  v:{v:50,l:'Average speed (regional roads + town)',u:'km/h',t:'a',n:''},
  un:{v:15,l:'Arrive, park and sign at each store',u:'min',t:'a',n:''},
- up:{v:3,l:'Unloading time per pallet',u:'min',t:'a',n:'Roll containers, same as the store flow tool'},
+ up:{v:3,l:'Unloading time per pallet',u:'min',t:'a',n:'Roll containers. Estimate'},
  ld:{v:30,l:'Loading time at the DC',u:'min',t:'a',n:''},
  fe:{v:24,l:'Fuel use, empty truck',u:'l/100 km',t:'a',n:'Typical 40 t truck'},
  ff:{v:33,l:'Fuel use, full truck',u:'l/100 km',t:'a',n:'BGL: about 33–34 l/100 km'},
@@ -647,7 +647,7 @@ function levers(base){
   const L=[
    {n:'Earlier loading or fixed slots: +5 min buffer',hits:'On time',how:'Load 2nd-store pallets first, leave 5 min earlier, or agree a later slot with the 2nd store',q:()=>withP({P:{B:P.B+5}},()=>bestPlan())},
    {n:'Pair closer neighbours: 10 → 5 km between stops',hits:'On time',how:'Re-cluster pairs so the 2nd store is next door: shorter, less variable 2nd leg and fewer km',q:()=>withP({P:{kmb:Math.max(0,P.kmb-5)}},()=>bestPlan())},
-   {n:'Faster, steadier unloading at store 1: ±10 → ±5 min',hits:'On time',how:'Roll cages pre-sorted by aisle, store staff ready at the slot (step 2 store tool)',q:()=>withP({P:{su:P.su/2}},()=>bestPlan())},
+   {n:'Faster, steadier unloading at store 1: ±10 → ±5 min',hits:'On time',how:'Roll cages pre-sorted by aisle, store staff ready at the slot',q:()=>withP({P:{su:P.su/2}},()=>bestPlan())},
    {n:`More load space: ${P.Q} → ${P.Q+3} pallet places`,hits:'Truck space',how:'Truck + trailer (about 36) or double-deck trailer on the busiest days',q:()=>withP({P:{Q:P.Q+3}},()=>bestPlan())},
    {n:'Smooth the peak: move 5% of Fri/Sat volume to Mon/Tue',hits:'Truck space',how:'Ask stores to pre-order long-life goods early in the week',q:()=>withP({F:sm},()=>bestPlan())}];
   const rows=L.map(l=>{const q=l.q();return {...l,a:q.a,co2:q.co2,d:base.co2-q.co2,ot:q.minOT};});
@@ -683,7 +683,7 @@ function render(){
   const price=pl.co2-allF.co2;
   $('kDelta').textContent=price<0.05?'lowest possible':'+'+fmt(price,1)+' t vs all FTL';$('kDelta').className='delta'+(price>=0.05?' up':'');
   $('kCO2s').textContent=`All 1-stop: ${fmt(allL.co2,1)} t (saving ${fmt((1-pl.co2/allL.co2)*100,0)}%) · all 2-stop would be ${fmt(allF.co2,1)} t but is not feasible`+(fuel==='lng'?` · diesel would be ${fmt(withP({},()=>{const f=fuel;fuel='diesel';try{return plan(alphas).co2;}finally{fuel=f;}}),1)} t`:'');
-  tween('kTr',pl.trips,0);$('kTrD').textContent=`${fmt(pl.ontime*100,1)}% on time`;$('kTrD').className='delta'+(pl.minOT<P.OT/100-1e-6?' up':'');
+  tween('kTr',pl.trips,0);$('kTrD').textContent=`${fmt(pl.ontime*100,1)}% on time (week average)`;$('kTrD').className='delta'+(pl.minOT<P.OT/100-1e-6?' up':'');
   const EF=Math.floor(effFleet()+1e-9);
   $('kTrs').innerHTML=`<b style="color:var(--ink)">${fmt(pl.tF,0)} FTL</b> + <b style="color:var(--ink)">${fmt(pl.tL,0)} LTL</b> trips (whole trucks) · ${fmt(pl.km,0)} km<br>${pl.trucks} trucks needed on the busiest day, ${EF-pl.trucks>=0?(EF-pl.trucks)+' of '+EF+' spare':(pl.trucks-EF)+' short'}`;
   const top=pl.rows.map((r,i)=>({d:DAYS[i],t:r.trucks,p:r.D,o:r.ontime})).sort((a,b)=>b.t-a.t).slice(0,3);
@@ -705,13 +705,13 @@ function render(){
   { const m_=mix();$('mixTxt').textContent=`small ${fmt(m_.pS,1)}, standard ${fmt(m_.pM,1)}, large ${fmt(m_.pL,1)}`; }
   document.querySelectorAll('#fuelSeg button').forEach(b=>b.classList.toggle('on',b.dataset.f===fuel));
   $('routeChip').textContent=broken?'Constraint broken':pn;$('routeChip').className='chip'+(broken?' bad':'');
-  $('heroSub').textContent=`${fmt(Math.round(nStoresDay()),0)} stores · ${fmt(P.PD,0)} pallets a day on average · Mon–Sat · ${P.fleet} trucks on store tours · EDEKA Minden-Hannover`;
+  $('heroSub').textContent=`${fmt(Math.round(nStoresDay()),0)} store deliveries a day · ${fmt(P.PD,0)} pallets a day on average · Mon–Sat · ${P.fleet} trucks on store tours · EDEKA Minden-Hannover`;
   $('nStores').textContent=fmt(Math.round(nStoresDay()),0);$('km1').textContent=KM1();$('palDay').textContent=fmt(P.PD,0);
   $('splitTxt').textContent=`FTL ${fmt(avgA*100,0)}% · LTL ${fmt((1-avgA)*100,0)}%`;$('bF').style.width=avgA*100+'%';$('bL').style.width=(1-avgA)*100+'%';
   $('capY').textContent=fmt(c0.capF,0);$('lY').textContent=fmt(c0.lF*100,0);$('pS').textContent=fmt(c0.capL,1);$('lX').textContent=fmt(c0.lL*100,0);
   document.querySelectorAll('#ruleSeg button').forEach(b=>b.classList.toggle('on',+b.dataset.s===P.cv));
   // value strip
-  $('vCap').innerHTML=`${fmt(pl.co2,1)} t CO₂ a week`;$('vQual').innerHTML=`${fmt(pl.minOT*100,1)}% on time (target ${P.OT}%)`;$('vAss').innerHTML=`${P.fleet} trucks × ${P.Q} pallet places`;$('vPro').innerHTML=`${fmt(avgA*100,0)}% FTL · ${P.B} min buffer`;
+  $('vCap').innerHTML=`${fmt(pl.co2,1)} t CO₂ a week`;$('vQual').innerHTML=`${fmt(pl.minOT*100,1)}% on time on the hardest day (target ${P.OT}%)`;$('vAss').innerHTML=`${P.fleet} trucks × ${P.Q} pallet places`;$('vPro').innerHTML=`${fmt(avgA*100,0)}% FTL · ${P.B} min buffer`;
   drawScene(pl,c0);
   chart1(pl);
   bars('ch2',pl.rows.map((r,i)=>({lab:DAYS[i],parts:[{v:r.wF,c:'#4C9BFF'},{v:r.wL,c:'#FFD500'}],tip:`<b>${DAYS[i]}</b><br>FTL trips (2-stop): ${r.wF}<br>LTL trips (1-stop): ${r.wL}<br>Pallets: ${fmt(r.D,0)}`})),{ymax:Math.max(...pl.rows.map(r=>r.wF+r.wL))});

@@ -205,7 +205,7 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 <div class="row2">
   <section class="glass">
     <h2>Overtime or idle drivers: which costs more?</h2>
-    <p class="hint">Every plan risks two mistakes: drivers sitting idle (you pay them for nothing) or too few drivers (overtime and late stores). Move the slider to say how bad being short is for you. The slider changes the cost of a late store delivery, so the cost of a missing driver changes with it. "Reset everything" at the bottom brings back €453.</p>
+    <p class="hint">Every plan risks two mistakes: drivers sitting idle (you pay them for nothing) or too few drivers (overtime and late stores). Move the slider to say how bad being short is for you. The slider changes the cost of a late store delivery, so the cost of a missing driver changes with it. "Reset everything" at the bottom brings back the default costs.</p>
     <div class="slabels"><span>← Overtime is cheap: plan fewer drivers</span><span>Late stores are costly: plan more drivers →</span></div>
     <input type="range" id="risk" min="30" max="95" step="1">
     <p class="say2" id="riskTxt"></p>
@@ -263,7 +263,7 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
   <tr><td>Tour hours per day</td><td>1,392–1,761 h</td><td><span class="tag l">From CO₂ planner</span></td><td>Best plan of the CO₂ Truck Planner (62% of pallets on 2-stop trips, 125 trucks). Pallet volume: EDEKA, about 8,500 pallets a day at Lauenau.</td></tr>
   <tr><td>Hours in one driver's day</td><td>9 h</td><td><span class="tag l">Law</span></td><td>EU Regulation 561/2006: at most 9 hours of driving a day (10 h twice a week).</td></tr>
   <tr><td>Driver wage</td><td>€25 / h</td><td><span class="tag e">Estimate</span></td><td>German truck driver pay including employer costs.</td></tr>
-  <tr><td>Overtime extra</td><td>50%</td><td><span class="tag e">Estimate</span></td><td>A common overtime supplement in German collective agreements.</td></tr>
+  <tr><td>Overtime extra</td><td>25%</td><td><span class="tag s">Source</span></td><td>Collective agreement for commercial transport in Lower Saxony (GVN/ver.di MTV, §5): +25% for overtime hours.</td></tr>
   <tr><td>Late store delivery</td><td>€340</td><td><span class="tag e">Estimate</span></td><td>Empty shelves for a while, store staff waiting, a re-planned tour.</td></tr>
   <tr><td>Day-to-day swing</td><td>5%</td><td><span class="tag e">Estimate</span></td><td>Normal week-to-week change in volume. Replace with your own past weeks for real use.</td></tr>
   <tr><td>Trucks, drivers per truck</td><td>100, 2 a day</td><td><span class="tag e">Estimate</span></td><td>Same as the CO₂ planner. EDEKA Minden-Hannover runs its own fleet and drivers.</td></tr>
@@ -276,7 +276,7 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 <script>
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat'],LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const EX={hist:[[146,148,151,161,156,162],[133,134,154,153,155,161],[148,132,142,155,172,179],[136,131,137,154,164,178],[146,148,138,143,162,171],[135,149,133,150,155,171],[144,138,148,161,156,161],[133,137,138,137,167,157]],
-  busy:[0,0,0,0,0,0],wage:25,hrs:9,prem:50,late:340,max:200,src:'example data',mode:'planner',swing:5};
+  busy:[0,0,0,0,0,0],wage:25,hrs:9,prem:25,late:340,max:200,src:'example data',mode:'planner',swing:5};
 const KEY='edeka-driver-shift-planner-v3';
 // best plan of the CO2 Truck Planner (62% of pallets on 2-stop trips, diesel, 125 trucks) - used if the planner has not been opened in this browser
 const PLAN0={alpha:0.618,fuel:'diesel',mode:'best',feasible:true,shH:9,sh:2,fleet:125,days:[1391.7,1391.7,1503.3,1524.6,1718.1,1761.2].map((h,i)=>({d:['Mon','Tue','Wed','Thu','Fri','Sat'][i],hrs:h}))};
