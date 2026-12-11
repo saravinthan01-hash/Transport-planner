@@ -250,7 +250,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <div class="lower">
   <div class="grid kp" style="margin-top:16px">
     <div class="glass"><div class="lab">Cost per peak hour</div><div class="big" style="font-size:40px"><span id="kCost">–</span></div><div class="mini" id="kCostS"></div></div>
-    <div class="glass"><div class="lab">Truck wait at the bay</div><div class="big" style="font-size:40px"><span id="kWait">–</span><small>min</small></div><div class="mini" id="kWaitS"></div></div>
+    <div class="glass"><div class="lab">Average wait per truck</div><div class="big" style="font-size:40px"><span id="kWait">–</span><small>min</small></div><div class="mini" id="kWaitS"></div></div>
     <div class="glass"><div class="lab">Loaders busy</div><div class="big" style="font-size:40px"><span id="kBusy">–</span></div><div class="mini" id="kBusyS"></div></div>
     <div class="glass"><div class="lab">Pallets ready when the truck docks</div><div class="big" style="font-size:40px"><span id="kReady">–</span></div><div class="mini" id="kReadyS"></div></div>
   </div>
@@ -581,7 +581,7 @@ function render(){
   $('aNS').innerHTML=N===best.n?`${N} loaders across <b>${r.doors} fixed outbound bays</b>, one loader team per truck. Lowest cost: €${fmt(best.cost,0)} per peak hour. Pick ${B} min ahead.`:`Best is <b>${best.n}</b> loaders (€${fmt(best.cost,0)}). Yours costs €${fmt(r.cost-best.cost,0)} more per peak hour.`;
   $('kCost').textContent='€'+fmt(r.cost,0);$('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${fmt(r.costW,0)} trucks waiting`;
   const sm=simMany(N,B,100);
-  $('kWait').textContent=fmt(r.Wq,1);$('kWaitS').textContent=`formula · simulated mornings ${fmt(sm.wait,1)} min`;
+  $('kWait').textContent=fmt(r.Wq,1);$('kWaitS').textContent=`whole truck, not per pallet · in the yard before loading starts · simulated mornings ${fmt(sm.wait,1)} min`;
   $('kBusy').textContent=fmt(r.uL*100,0)+'%';$('kBusyS').innerHTML=r.over?'<span class="warnline">Overloaded: the line grows all morning</span>':r.uL>0.9?'<span class="warnline">Very busy: small delays build long lines</span>':`bays ${fmt(r.uD*100,0)}% busy`;
   $('kReady').textContent=fmt(r.ready*100,1)+'%';$('kReadyS').textContent=`picking starts ${B} min ahead · simulated ${fmt(sm.readyP*100,1)}%`;
   disBanner(sol);drawProc(r);chCost(sol);chTime();chKing(r);formulas(r,sol);
@@ -630,7 +630,7 @@ function formulas(r,sol){
   $('fCost').innerHTML=`<span class="eq">Cost per peak hour = loaders × €${P.cL} + trucks per hour × wait × €${P.cT} per hour</span>
    ${r.n} × €${P.cL} + ${fmt(r.lamH,1)} × ${fmt(r.Wq,1)} ÷ 60 × €${P.cT} = <b>€${fmt(r.cost,0)}</b>. The tool tries every number from 1 to ${P.nMax} and keeps the cheapest: <b>${best.n} loaders</b>.`;
   const lo=Math.max(1,best.n-4),hi=Math.min(P.nMax,best.n+4);
-  let h='<tr><th class="num">Loaders</th><th class="num">Busy</th><th class="num">Truck wait</th><th class="num">Wages</th><th class="num">Waiting cost</th><th class="num">Total</th><th></th></tr>';
+  let h='<tr><th class="num">Loaders</th><th class="num">Busy</th><th class="num">Wait per truck</th><th class="num">Wages</th><th class="num">Waiting cost</th><th class="num">Total</th><th></th></tr>';
   for(let n=lo;n<=hi;n++){const x=sol.all[n-1];h+=`<tr${x.n===best.n?' class="grp"':''}><td class="num">${n}</td><td class="num">${fmt(x.u*100,0)}%</td><td class="num">${fmt(x.Wq,1)} min</td><td class="num">€${fmt(x.costL,0)}</td><td class="num">€${fmt(x.costW,0)}</td><td class="num">€${fmt(x.cost,0)}</td><td>${x.n===best.n?'Best':''}</td></tr>`;}
   $('tRank').innerHTML=h;
 }
