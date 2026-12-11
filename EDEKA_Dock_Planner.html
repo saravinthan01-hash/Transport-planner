@@ -212,7 +212,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <div class="app"><div class="frame">
 <div class="top">
   <div class="brand"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/></svg></div>
-    <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">STEP 2 OF 3 · DOCK PLANNER</div></div></div>
+    <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">TOOL 2 · DOCK PLANNER</div></div></div>
   <div class="nav" id="nav"><button data-v="ov" class="on">Plan</button><button data-v="frm">How it works</button><button data-v="set">Settings</button></div>
   <div class="right">
     <a class="backlink" href="index.html" title="Back to the start page">← Back to start</a>
@@ -290,7 +290,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 
 <!-- SETTINGS -->
 <div class="view" id="v-set">
-<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Change a number and the whole tool solves again. Tags: <span class="src e">EDEKA</span> published by EDEKA · <span class="src l">Step 1</span> from the CO₂ planner · <span class="src s">Standard</span> common value or norm · <span class="src a">Assumption</span> our estimate.</p></div>
+<div class="pagehead"><div class="mini">INPUTS</div><h2>Settings</h2><p class="hint">Change a number and the whole tool solves again. Tags: <span class="src e">EDEKA</span> published by EDEKA · <span class="src l">Tool 1</span> from the CO₂ planner · <span class="src s">Standard</span> common value or norm · <span class="src a">Assumption</span> our estimate.</p></div>
 <div class="lower">
   <div class="glass"><h3>Numbers you can change</h3><table id="tPar"></table><p style="margin:12px 0 0"><button class="btn2" id="bReset">Reset all settings</button></p></div>
   <div class="glass" style="margin-top:16px"><h3>Advanced values (editable)</h3><table id="tFix"></table></div>
@@ -301,7 +301,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <script>
 // ---------- model ----------
 const DEF={
- trips:{v:400,l:'Store trips leaving Lauenau per day',u:'trucks',t:'l',n:'From step 1 (about 2,440 trips a week ÷ 6 days). Filled in live when step 1 was opened in this browser'},
+ trips:{v:400,l:'Store trips leaving Lauenau per day',u:'trucks',t:'l',n:'From tool 1 (about 2,440 trips a week ÷ 6 days). Filled in live when tool 1 was opened in this browser'},
  pal:{v:8500,l:'Pallets shipped per day',u:'pallets',t:'e',n:'EDEKA: about 8,500 pallets a day at Lauenau'},
  wave:{v:40,l:'Share of trips in the morning wave',u:'%',t:'a',n:'Stores want goods before opening, so departures bunch early'},
  waveH:{v:4,l:'Length of the morning wave',u:'h',t:'a',n:'03:00 to 07:00'},
@@ -383,7 +383,7 @@ function sim(n,B,seed,rec){
   return {T,N,c,wait,readyP,maxI,avgI:sumI/steps,fr,tEnd};
 }
 function simMany(n,B,k=150){let w=0,rp=0,mi=0,ai=0;for(let i=0;i<k;i++){const s=sim(n,B,1000+i*7919,false);w+=s.wait/k;rp+=s.readyP/k;mi+=s.maxI/k;ai+=s.avgI/k;}return {wait:w,readyP:rp,maxI:mi,avgI:ai};}
-// ---------- link to step 1 ----------
+// ---------- link to tool 1 ----------
 let linked=false;
 (function(){try{const p=JSON.parse(localStorage.getItem('edeka-co2-plan'));if(p&&p.days&&p.days.length===6&&p.days.every(d=>isFinite(d.trips)&&isFinite(d.D))){
   const tr=p.days.reduce((s,d)=>s+d.trips,0)/6,D=p.days.reduce((s,d)=>s+d.D,0)/6;DEF.trips.v=Math.round(tr);DEF.pal.v=Math.round(D);linked=true;resetP();}}catch(e){}})();
@@ -577,7 +577,7 @@ function render(){
   const sol=solve(), r=calc(N,B), best=sol.best;SOL=sol;
   $('nIn').max=P.nMax;$('nMaxT').textContent=P.nMax;$('nIn').value=N;$('nV').textContent=N+' loaders';
   $('planName').textContent=(mode==='best'?'Best plan':'Your plan')+(slots?' · fixed slots':' · free departures');
-  $('heroSub').textContent=`${fmt(r.trips,0)} store trips a day${linked?' (live from step 1)':''} · ${fmt(r.pal,0)} pallets · ${fmt(r.lamH,1)} trucks an hour in the ${hhmm(0)}–${hhmm(P.waveH*60)} wave · ${fmt(r.q,1)} pallets a truck · ${r.doors} outbound bays`;
+  $('heroSub').textContent=`${fmt(r.trips,0)} store trips a day${linked?' (live from tool 1)':''} · ${fmt(r.pal,0)} pallets · ${fmt(r.lamH,1)} trucks an hour in the ${hhmm(0)}–${hhmm(P.waveH*60)} wave · ${fmt(r.q,1)} pallets a truck · ${r.doors} outbound bays`;
   $('aN').textContent=N;
   $('aNS').innerHTML=N===best.n?`${N} loaders across <b>${r.doors} fixed outbound bays</b>, one loader team per truck. Lowest cost: €${fmt(best.cost,0)} per peak hour. Pick ${B} min ahead.`:`Best is <b>${best.n}</b> loaders (€${fmt(best.cost,0)}). Yours costs €${fmt(r.cost-best.cost,0)} more per peak hour.`;
   $('kCost').textContent='€'+fmt(r.cost,0);$('kCostS').textContent=`€${fmt(r.costL,0)} loaders + €${fmt(r.costW,0)} trucks waiting`;
@@ -638,7 +638,7 @@ function formulas(r,sol){
 /* ---------- settings ---------- */
 const LIM={trips:[10,3000],pal:[100,50000],wave:[5,100],waveH:[1,12],doors:[1,200],stage:[1,100],tDock:[0,60],tPal:[0.2,10],tIO:[0,30],cvp:[0,2],cva0:[0,2],cva1:[0,2],sig:[0,120],OT:[50,99.9],cL:[1,200],cT:[1,500],nMax:[1,300]};
 function renderParams(){
-  const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':d.t==='l'?'Step 1':'Assumption'}</span>`;
+  const tag=d=>`<span class="src ${d.t}">${d.t==='e'?'EDEKA':d.t==='s'?'Standard':d.t==='l'?'Tool 1':'Assumption'}</span>`;
   const row=k=>{const d=DEF[k];return `<tr><td>${d.l}</td><td class="num"><input type="number" step="any" min="${LIM[k][0]}" max="${LIM[k][1]}" data-k="${k}" value="${P[k]}"></td><td>${d.u}</td><td>${tag(d)}</td><td class="mini">${d.n}${k==='trips'&&linked?' (linked now)':''}</td></tr>`;};
   const hd='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Source</th><th>Note</th></tr>';
   $('tPar').innerHTML=hd+EDIT.map(row).join('');$('tFix').innerHTML=hd+Object.keys(DEF).filter(k=>!EDIT.includes(k)).map(row).join('');

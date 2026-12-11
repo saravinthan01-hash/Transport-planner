@@ -59,26 +59,26 @@ footer{margin-top:22px;font:400 10px var(--mono);text-transform:uppercase;letter
 </div>
 
 <div class="chain">
-<a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag" data-n="1">Step 1 · Load the trucks</div><h2>CO&#8322; Truck Planner</h2>
+<a class="card" href="EDEKA_CO2_Truck_Planner_dashboard.html"><div class="tag" data-n="1">Tool 1 · Load the trucks</div><h2>CO&#8322; Truck Planner</h2>
 <p class="q">How many stores can share one truck (2-stop trip) for the least CO&#8322;, while stores still get goods on time?</p>
 <dl><dt>Course tool</dt><dd>Linear programme (Solver)</dd><dt>Answer</dt><dd>62% of pallets on 2-stop trips: 201 t CO&#8322; a week instead of 266 t (&minus;25%)</dd><dt>Disruption</dt><dd>Breakdowns, storms, floods, sickness, peaks, accidents</dd></dl>
-<span class="go">Open step 1 &rarr;</span></a>
+<span class="go">Open tool 1 &rarr;</span></a>
 <div class="arrow"><b>&rarr;</b>truck plan</div>
-<a class="card" href="EDEKA_Dock_Planner.html"><div class="tag" data-n="2">Step 2 · Load at the DC</div><h2>Dock Planner</h2>
+<a class="card" href="EDEKA_Dock_Planner.html"><div class="tag" data-n="2">Tool 2 · Load at the DC</div><h2>Dock Planner</h2>
 <p class="q">How many loaders and how much pick-ahead time does the morning wave need, so trucks leave on time?</p>
 <dl><dt>Course tool</dt><dd>Process diagram, capacity, Little's Law, Kingman, time buffer (z&sigma;)</dd><dt>Answer</dt><dd>33 loaders, pallets ready 33 min ahead: &euro;878 per peak hour</dd><dt>Disruption</dt><dd>Loaders sick, bays broken, picking delays, peaks</dd></dl>
-<span class="go">Open step 2 &rarr;</span></a>
+<span class="go">Open tool 2 &rarr;</span></a>
 <div class="arrow"><b>&rarr;</b>trucks out on time</div>
-<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag" data-n="3">Step 3 · Plan the drivers</div><h2>Driver Shift Planner</h2>
+<a class="card" href="EDEKA_Driver_Shift_Planner.html"><div class="tag" data-n="3">Tool 3 · Plan the drivers</div><h2>Driver Shift Planner</h2>
 <p class="q">How many drivers should we plan each day when the real need is never exactly known?</p>
 <dl><dt>Course tool</dt><dd>Newsvendor (critical ratio, Q* = &mu; + z&sigma;)</dd><dt>Answer</dt><dd>199 drivers on Saturday (about 100 trucks &times; 2 shifts)</dd><dt>Disruption</dt><dd>Drivers absent, extra tours, unpredictable days</dd></dl>
-<span class="go">Open step 3 &rarr;</span></a>
+<span class="go">Open tool 3 &rarr;</span></a>
 </div>
 
 <div class="how"><h3>How to use it (2 minutes)</h3><ol>
-<li><b>Step 1:</b> open the CO&#8322; Truck Planner and press <b>Find the best plan</b>. It saves the plan for step 3.</li>
-<li><b>Step 2:</b> open the Dock Planner. It reads the trips from step 1 and finds how many loaders and how much pick-ahead time the morning wave needs.</li>
-<li><b>Step 3:</b> open the Driver Shift Planner. It reads the tour hours from step 1 and shows how many drivers to plan each day.</li>
+<li><b>Tool 1:</b> open the CO&#8322; Truck Planner and press <b>Find the best plan</b>. It saves the plan for tool 3.</li>
+<li><b>Tool 2:</b> open the Dock Planner. It reads the trips from tool 1 and finds how many loaders and how much pick-ahead time the morning wave needs.</li>
+<li><b>Tool 3:</b> open the Driver Shift Planner. It reads the tour hours from tool 1 and shows how many drivers to plan each day.</li>
 <li><b>Something goes wrong?</b> Press the red <b>Disruption switch</b> in any tool. Set what is happening (for example a holiday peak or a road closure) and the tool shows the best response.</li>
 <li>Every box, slider and switch is yours to change. Every number has its source or is marked as an estimate.</li>
 </ol></div>

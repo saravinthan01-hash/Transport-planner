@@ -190,7 +190,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <div class="app"><div class="frame">
 <div class="top">
   <div class="brand"><div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg></div>
-    <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">STEP 1 OF 3 · CO₂ TRUCK PLANNER</div></div></div>
+    <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">TOOL 1 · CO₂ TRUCK PLANNER</div></div></div>
   <div class="nav" id="nav"><button data-v="ov" class="on">Overview</button><button data-v="plan">Plan per day</button><button data-v="constraints">Constraints</button><button data-v="set">Settings</button></div>
   <div class="right">
     <a class="backlink" href="index.html" title="Back to the start page">← Back to start</a>
@@ -735,7 +735,7 @@ function disBanner(pl,bs){
     txt=`<span style="color:var(--bad)"><b>Not enough driver hours</b> on ${clash.map((z,k)=>`${z.d} (${need[k]} shift${need[k]===1?'':'s'} short${z.r.ontime<P.OT/100-1e-6?', on time '+fmt(z.r.ontime*100,1)+'%':''})`).join(', ')}.</span> `+
       (slipped?'The law comes first: the plan moves pallets to 2-stop trips to save hours, so some 2nd stores get goods late. ':'')+
       (stuck?'More 2-stop trips can\'t fix it because the trucks are already as full as they can be. ':'')+
-      `Fix: <b>${tot} extra driver shift${tot===1?'':'s'}</b> this week (step 3: overtime, agency drivers).`;}
+      `Fix: <b>${tot} extra driver shift${tot===1?'':'s'}</b> this week (tool 3: overtime, agency drivers).`;}
   else txt=`<span style="color:#1E8A4C"><b>The plan still meets every rule.</b></span> Busiest day uses ${fmt(Math.max(...pl.rows.map(r=>r.hrsW/r.cap))*100,0)}% of driver hours.`;
   $('disOut').innerHTML=txt+` This week: <b>${fmt(pl.a*100,0)}% of pallets on 2-stop</b> (${pl.a-normal.a>=0?'+':''}${fmt((pl.a-normal.a)*100,0)} pts), <b>${fmt(pl.trips,0)} trips</b> and <b>${fmt(pl.co2,1)} t CO₂</b> (${pl.co2-normal.co2>=0?'+':''}${fmt(pl.co2-normal.co2,1)} t) vs a normal week.`;
 }

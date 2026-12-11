@@ -245,7 +245,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <div class="app">
 <div class="top">
   <div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11h5M18.5 8.5v5"/></svg></div>
-  <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">STEP 3 OF 3 · DRIVER SHIFT PLANNER</div></div>
+  <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">TOOL 3 · DRIVER SHIFT PLANNER</div></div>
   <div class="nav" id="nav"><button data-v="plan" class="on">Plan</button><button data-v="how">How it works</button><button data-v="set">Settings</button></div>
   <div class="right"><a class="backlink" href="index.html" title="Back to the start page">← Back to start</a><button class="dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button><button id="bPrint">Print</button><div class="clock"><b id="clk">--:--:--</b><span>LAUENAU · LOCAL TIME</span></div></div>
 </div>
@@ -330,7 +330,7 @@ abbr.jg{text-decoration:underline dotted rgba(0,80,170,.7);text-underline-offset
 <div id="howBody"></div>
 </div>
 <div class="view" id="v-set">
-<div class="pagehead"><div class="mini">INPUTS</div><h2 class="ph">Settings</h2><p class="hint">Change a number and the whole plan solves again. Tags: <span class="tag s">Source</span> published figure or agreement · <span class="tag l">Step 1</span> from the CO₂ planner or law · <span class="tag e">Estimate</span> our assumption.</p></div>
+<div class="pagehead"><div class="mini">INPUTS</div><h2 class="ph">Settings</h2><p class="hint">Change a number and the whole plan solves again. Tags: <span class="tag s">Source</span> published figure or agreement · <span class="tag l">Tool 1</span> from the CO₂ planner or law · <span class="tag e">Estimate</span> our assumption.</p></div>
 <section class="glass srcbar">
   <div class="srchead"><b>Where the numbers come from</b>
     <div class="seg" id="srcSeg"><button data-s="planner">CO₂ Truck Planner</button><button data-s="history">Your past weeks</button></div>
@@ -610,13 +610,13 @@ const SET=[
  {k:'prem',l:'Overtime extra',u:'%',t:'s',n:'Collective agreement, commercial transport Lower Saxony (GVN/ver.di MTV §5): +25%',lim:[0,300]},
  {k:'late',l:'Cost of a late store delivery',u:'€ per tour',t:'e',n:'Empty shelves for a while, store staff waiting, a re-planned tour',lim:[0,20000]},
  {k:'max',l:'Most drivers available on one day',u:'drivers',t:'e',n:'Upper limit for the plan, e.g. drivers on the payroll',lim:[1,10000],int:1}];
-const TAGN={s:'Source',l:'Step 1',e:'Estimate'};
+const TAGN={s:'Source',l:'Tool 1',e:'Estimate'};
 function goView(v){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));scrollTo({top:0,behavior:'smooth'});render();}
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>goView(b.dataset.v)));
 function renderSet(){
   const box=$('tSet');if(!box||box.contains(document.activeElement))return;S.ov=S.ov||{};const pl=getPlan(),o=S.ov;
   let h='<tr><th>Input</th><th class="num">Value</th><th>Unit</th><th>Type</th><th>Why this number</th></tr>';
-  h+=`<tr><td>Tour hours per day (Mon–Sat)</td><td class="num hrsrow">${DAYS.map((d,i)=>`<label><span>${d}</span><input type="number" step="any" min="0" max="20000" data-h="${i}" value="${Math.round(pl.days[i].hrs*10)/10}"></label>`).join('')}</td><td>h of driving</td><td><span class="tag l">Step 1</span></td><td class="mini">Read from the CO₂ Truck Planner (${pl.live?'your last plan':'its best plan'}). Type your own hours to override${o.hrs&&o.hrs.some(x=>x!=null)?' · <button class="link" id="bHrsClr">use step 1 again</button>':''}</td></tr>`;
+  h+=`<tr><td>Tour hours per day (Mon–Sat)</td><td class="num hrsrow">${DAYS.map((d,i)=>`<label><span>${d}</span><input type="number" step="any" min="0" max="20000" data-h="${i}" value="${Math.round(pl.days[i].hrs*10)/10}"></label>`).join('')}</td><td>h of driving</td><td><span class="tag l">Tool 1</span></td><td class="mini">Read from the CO₂ Truck Planner (${pl.live?'your last plan':'its best plan'}). Type your own hours to override${o.hrs&&o.hrs.some(x=>x!=null)?' · <button class="link" id="bHrsClr">use tool 1 again</button>':''}</td></tr>`;
   SET.forEach(r=>{const v=r.o?pl[r.k]:S[r.k];h+=`<tr><td>${r.l}</td><td class="num"><input type="number" step="any" min="${r.lim[0]}" max="${r.lim[1]}" data-s="${r.k}" value="${v}"></td><td>${r.u}</td><td><span class="tag ${r.t}">${r.tn||TAGN[r.t]}</span></td><td class="mini">${r.n}</td></tr>`;});
   box.innerHTML=h;
   box.querySelectorAll('input[data-h]').forEach(inp=>inp.addEventListener('change',e=>{const i=+e.target.dataset.h;let v=parseFloat(e.target.value);o.hrs=o.hrs||[null,null,null,null,null,null];if(!isFinite(v)){o.hrs[i]=null;}else o.hrs[i]=Math.max(0,Math.min(20000,v));manual=manual.map(()=>null);save();e.target.blur();render();}));
