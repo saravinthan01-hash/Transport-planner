@@ -145,17 +145,30 @@ input[type=range]{width:100%;accent-color:#FFD500;height:28px}
 #tNb th{white-space:normal;vertical-align:bottom;line-height:1.3}#tNb td{white-space:nowrap}
 .right .dis{border:1px solid rgba(255,107,107,.45)!important;color:#FFB4B4!important;background:rgba(255,107,107,.08)!important}.right .dis.on{background:#FF6B6B!important;color:#1A0606!important;font-weight:700}.disbox{margin:10px 0 12px;padding:12px 16px;border-radius:14px;background:rgba(40,12,16,.72);border:1px solid rgba(255,107,107,.45);font-size:13.5px;line-height:1.5}.disbox[hidden]{display:none}.disbox .dh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}.disbox label{display:grid;grid-template-columns:minmax(160px,1.2fr) 1.4fr 70px;gap:10px;align-items:center;margin:4px 0}.disbox label i{display:block;font-style:normal;color:var(--mut);font-size:12px}.disbox label b{text-align:right;color:#FFB4B4}.disbox input[type=range]{width:100%;accent-color:#FF6B6B}.presets{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}.presets button{font:inherit;font-size:12px;padding:5px 10px;border-radius:99px;border:1px solid rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#FFD6D6;cursor:pointer}.dout{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,107,107,.25)}.srct td{white-space:normal!important}.srct td:last-child{min-width:260px}.srct td,.srct th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px}.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;white-space:nowrap}.tag.e{background:rgba(242,182,109,.16);color:#F2B66D}.tag.s{background:rgba(74,222,128,.14);color:#4ADE80}.tag.l{background:rgba(76,155,255,.16);color:#8EC1FF}@media(max-width:600px){.disbox label{grid-template-columns:1fr 60px}.disbox label input{grid-column:1/3;grid-row:2}}
 </style>
+<style id="ftx">
+.backlink{display:inline-flex;align-items:center;gap:6px;font:600 12.5px Inter,sans-serif;color:#9CCBFF;text-decoration:none;border:1px solid rgba(140,180,230,.25);border-radius:99px;padding:6px 12px;margin-right:6px;white-space:nowrap}
+.backlink:hover{color:#FFD500;border-color:#FFD500}
+.qline{font-size:16px;color:#EEF3FA;margin:6px 0 10px;max-width:900px;line-height:1.5}.qline b{color:#FFD500}
+.readme{position:relative;display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start;background:rgba(255,213,0,.07);border:1px solid rgba(255,213,0,.35);border-radius:14px;padding:12px 44px 12px 16px;margin:8px 0 14px;font-size:13.5px;color:#C8D2DE;max-width:1100px}
+.readme b.h{color:#FFD500;flex-basis:100%;font-size:12px;letter-spacing:.08em}
+.readme span{flex:1 1 220px;line-height:1.5}.readme span i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#FFD500;color:#0B1A2C;font-weight:700;font-size:12px;margin-right:6px}
+.readme button{position:absolute;top:8px;right:10px;background:none;border:0;color:#929AA4;font-size:18px;cursor:pointer}
+abbr.jg{text-decoration:underline dotted rgba(156,203,255,.8);text-underline-offset:3px;cursor:help}
+#jgTip{position:fixed;z-index:9999;max-width:280px;background:#0E2238;border:1px solid rgba(140,180,230,.35);color:#EEF3FA;font:13px/1.45 Inter,sans-serif;padding:8px 10px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.4);display:none;pointer-events:none}
+</style>
 </head>
 <body>
 <div class="app">
 <div class="top">
   <div class="bicon"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD500" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11h5M18.5 8.5v5"/></svg></div>
-  <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">DRIVER SHIFT PLANNER</div></div>
-  <div class="right"><button class="dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button><button id="bHow">How it works</button><button id="bSrc">Sources</button><button id="bPrint">Print</button></div>
+  <div><div class="bname">EDEKA<span>.</span></div><div class="bsub">STEP 3 OF 3 · DRIVER SHIFT PLANNER</div></div>
+  <div class="right"><a class="backlink" href="index.html" title="Back to the start page">← Back to start</a><button class="dis" id="bDis" title="Turn a disruption on or off">Disruption switch</button><button id="bHow">How it works</button><button id="bSrc">Sources</button><button id="bPrint">Print</button></div>
 </div>
 
 <section class="hero glass">
   <div class="hhead"><h1>Next week's driver plan</h1><div class="total"><span id="tot" class="num">0</span><small>driver days in the week</small><span class="tsep"></span><span id="totT" class="num tt">0</span><small id="totTs">trucks on the busiest day</small></div></div>
+    <p class="qline">This page answers: <b>how many drivers to plan for each day next week</b>, when the real need is never exactly known.</p>
+    <div class="readme" data-k="drv"><b class="h">HOW TO READ THIS PAGE</b><span><i>1</i>Each day card is the answer: drivers to plan that day. A driver day = one driver working one shift.</span><span><i>2</i>Drag the yellow line or move the slider to see what more or fewer drivers cost.</span><span><i>3</i>The red Disruption switch tests sickness, strikes or peaks.</span><button title="Hide this note" aria-label="Hide">×</button></div>
   <div class="disbox" id="disBox" hidden>
     <div class="dh"><b>Disruption</b><span class="mini">Set what is happening next week. The plan re-optimises.</span></div>
     <label><span>Drivers absent <i>sickness, strike, holidays</i></span><input type="range" id="dAbs" min="0" max="30" step="5"><b id="dAbsV"></b></label>
@@ -308,7 +321,7 @@ function plan(){const {Co,Cu,CR}=costs(),st=stats();
 function tween(e,to){const from=+(e.dataset.v||to);e.dataset.v=to;if(from===to||matchMedia('(prefers-reduced-motion: reduce)').matches){e.textContent=fmt(to);return;}
   cancelAnimationFrame(e._r);const t0=performance.now();const st=n=>{const f=Math.min(1,(n-t0)/450),k=1-Math.pow(1-f,3);e.textContent=fmt(from+(to-from)*k);if(f<1)e._r=requestAnimationFrame(st);};e._r=requestAnimationFrame(st);}
 function buildCards(){
-  $('days').innerHTML=DAYS.map((d,i)=>`<div class="day" data-i="${i}"><div class="dtop"><span class="d">${d.toUpperCase()}</span><button class="chip" data-busy="${i}" title="Mark as a busy week (holiday, promotion)">+10% busy</button></div>
+  $('days').innerHTML=DAYS.map((d,i)=>`<div class="day" data-i="${i}"><div class="dtop"><span class="d">${d.toUpperCase()}</span><button class="chip" data-busy="${i}" title="Plan this day as if it were 10% busier (holiday, promotion)">What if 10% busier?</button></div>
     <div class="qrow"><div class="q num" id="q${i}">0</div><div class="tr" id="t${i}"></div></div><div class="bar"><i class="avg" id="ba${i}"></i><i class="sp" id="bs${i}"></i></div><div class="s" id="s${i}"></div><div class="res" id="r${i}"></div></div>`).join('');
   document.querySelectorAll('.day').forEach(c=>c.addEventListener('click',e=>{if(e.target.closest('.chip'))return;sel=+c.dataset.i;render();}));
   document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.busy;S.busy[i]=S.busy[i]?0:10;manual[i]=null;save();render();toast(S.busy[i]?`${LONG[i]} marked as busy: +10% demand`:`${LONG[i]} back to normal`);}));
@@ -457,6 +470,36 @@ addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f
 $('drop').addEventListener('click',e=>{if(e.target.closest('button'))return;$('file').click();});$('file').addEventListener('change',e=>{if(e.target.files[0])readFile(e.target.files[0]);e.target.value='';});
 let tT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('show'),2200);}
 buildCards();fillC();render();
+</script>
+<div id="jgTip"></div>
+<script>
+(function(){
+const G={'binding':'This limit is reached, so it decides the answer. Loosen it and the answer gets better.','slack':'This limit is not reached: there is room to spare.',
+'σ':'Sigma: how much a value usually swings around its average.','Critical ratio':'Share of days you want fully covered = cost of being short ÷ (cost of being short + cost of an idle driver).',
+'CR':'Critical ratio: cost of being short ÷ (cost short + cost idle). It sets how many days are fully covered.','z':'How many σ of safety to add, read from the normal table.',
+'Kingman':'A rule for waiting in line: wait grows with how uneven arrivals are × how busy the resource is × how long each job takes.',"Little's Law":'Things waiting = how many arrive per hour × how long each one waits.',
+'FTL':'Full truckload. Here: a 2-stop trip, one truck serving two stores.','LTL':'Less than truckload. Here: a 1-stop trip, one truck for one store.',
+'qualifier':'Order qualifier: what customers expect as a minimum. Here: goods arrive on time.','Feasible':'The plan keeps every limit.','bottleneck':'The busiest resource. It limits how much the whole process can handle.',
+'Q*':'The number to plan: average + z × σ.','μ':'Mu: the average.'};
+const keys=Object.keys(G).sort((a,b)=>b.length-a.length);
+const esc=k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const rx=new RegExp('(^|[^A-Za-z0-9_])('+keys.map(esc).join('|')+')(?![A-Za-z0-9_])');
+const tip=document.getElementById('jgTip');let busy=false;
+function wrap(){if(busy)return;busy=true;obs.disconnect();
+ document.querySelectorAll('.view.on, .app').forEach(root=>{
+  const seen=new Set();const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!p||p.closest('svg,script,style,button,input,select,textarea,abbr,option,.seg,.nav,#jgTip,.tag'))return NodeFilter.FILTER_REJECT;if(p.offsetParent===null&&getComputedStyle(p).position!=='fixed')return NodeFilter.FILTER_REJECT;return rx.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_SKIP;}});
+  const list=[];while(w.nextNode())list.push(w.currentNode);
+  list.forEach(n=>{const box=n.parentElement.closest('.glass,section,.pagehead,.hero,.readme')||root;const m=n.nodeValue.match(rx);if(!m)return;const key=m[2];const tag=key+'|'+(box.dataset.jgid||(box.dataset.jgid=Math.random()));if(seen.has(tag))return;seen.add(tag);
+   const i=m.index+m[1].length;const a=document.createElement('abbr');a.className='jg';a.dataset.t=G[key];a.textContent=key;const rest=n.splitText(i);rest.nodeValue=rest.nodeValue.slice(key.length);n.parentNode.insertBefore(a,rest);});});
+ busy=false;obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+let tmr=null;const obs=new MutationObserver(()=>{clearTimeout(tmr);tmr=setTimeout(wrap,250);});
+document.addEventListener('mouseover',e=>{const a=e.target.closest&&e.target.closest('abbr.jg');if(!a)return;tip.textContent=a.dataset.t;tip.style.display='block';});
+document.addEventListener('mousemove',e=>{if(tip.style.display!=='block')return;let x=e.clientX+14,y=e.clientY+14;if(x+290>innerWidth)x=e.clientX-294;if(y+120>innerHeight)y=e.clientY-110;tip.style.left=x+'px';tip.style.top=y+'px';});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('abbr.jg'))tip.style.display='none';});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('abbr.jg');if(a){tip.textContent=a.dataset.t;tip.style.display='block';tip.style.left=Math.min(innerWidth-300,e.clientX)+'px';tip.style.top=(e.clientY+16)+'px';}else tip.style.display='none';});
+setTimeout(wrap,600);document.addEventListener('click',()=>{clearTimeout(tmr);tmr=setTimeout(wrap,300);});obs.observe(document.body,{childList:true,subtree:true,characterData:true});
+document.querySelectorAll('.readme').forEach(r=>{const k='edeka-readme-'+r.dataset.k;try{if(localStorage.getItem(k))r.remove();}catch(e){}const b=r.querySelector('button');if(b)b.addEventListener('click',()=>{r.remove();try{localStorage.setItem(k,'1');}catch(e){}});});
+})();
 </script>
 </body>
 </html>
